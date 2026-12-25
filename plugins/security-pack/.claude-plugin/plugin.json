@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "security-pack",
+  "version": "1.0.0-alpha.0",
+  "description": "Application and agent security: secrets management, authentication, MCP and container security, secret scanning, env file and dangerous command guards, prompt injection scanning on reads.",
+  "author": {
+    "name": "AndreHahm",
+    "url": "https://github.com/AndreHahm"
+  },
+  "metadata": {
+    "status": "skeleton",
+    "rules": [
+      "rules/security.md"
+    ],
+    "standards": [
+      "standards/security.md",
+      "standards/secrets-management.md",
+      "standards/authentication.md",
+      "standards/mcp-security.md",
+      "standards/container-security.md"
+    ],
+    "hooks": [
+      "hooks/secret-scanner.py",
+      "hooks/env-file-guard.py",
+      "hooks/dangerous-command-blocker.py",
+      "hooks/read-injection-scanner.py",
+      "hooks/internal-config-leakage.py",
+      "hooks/private-terms-guard.py"
+    ],
+    "agents": [
+      "agents/red-team.md"
+    ],
+    "skills": [
+      "skills/audit"
+    ]
+  }
+}

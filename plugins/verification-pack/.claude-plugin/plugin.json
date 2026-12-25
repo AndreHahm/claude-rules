@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "verification-pack",
+  "version": "1.0.0-alpha.0",
+  "description": "Evidence before done: verification and completion gates, found-fix scope, render gate for visible changes, TDD gate, test isolation, and guards against weakened tests and coverage exclusions.",
+  "author": {
+    "name": "AndreHahm",
+    "url": "https://github.com/AndreHahm"
+  },
+  "metadata": {
+    "status": "skeleton",
+    "rules": [
+      "rules/verification.md",
+      "rules/found-fix.md",
+      "rules/frontend-render-gate.md",
+      "rules/testing.md"
+    ],
+    "standards": [
+      "standards/verification.md",
+      "standards/confidence-and-evidence.md",
+      "standards/completion-gates.md",
+      "standards/found-fix.md",
+      "standards/frontend-render-gate.md",
+      "standards/testing.md"
+    ],
+    "hooks": [
+      "hooks/tdd-gate.py",
+      "hooks/commit-test-weakening.py",
+      "hooks/coverage-exclusion-guard.py",
+      "hooks/found-fix-rationalization-blocker.py",
+      "hooks/frontend-render-gate.py",
+      "hooks/test-isolation-guard.py",
+      "hooks/test-isolation-push-gate.py",
+      "hooks/mock-internal-blocker.py",
+      "hooks/test-aaa-markers.py"
+    ],
+    "agents": [],
+    "skills": [
+      "skills/test",
+      "skills/tdd"
+    ]
+  }
+}

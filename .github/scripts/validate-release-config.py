@@ -13,6 +13,7 @@ CONFIG_PATH: Final = "release-please-config.json"
 MANIFEST_PATH: Final = ".release-please-manifest.json"
 DEFAULT_CHANGELOG: Final = "CHANGELOG.md"
 INITIAL_VERSION: Final = "initial-version"
+PLUGIN_MANIFESTS: Final = "plugins/*/.claude-plugin/plugin.json"
 SUPPORTED_TYPES: Final = frozenset({"json"})
 SEMVER: Final = re.compile(
     r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?", re.ASCII
@@ -144,6 +145,29 @@ def package_problems(
     return problems
 
 
+def listed_paths(root: Path, packages: dict[str, object]) -> set[Path]:
+    listed: set[Path] = set()
+    for name, raw in packages.items():
+        extras = as_object(raw, name).get("extra-files", [])
+        if not isinstance(extras, list):
+            continue
+        for entry in extras:
+            path = as_object(entry, name).get("path")
+            if isinstance(path, str):
+                listed.add((root / name / path).resolve())
+    return listed
+
+
+def unlisted_plugin_problems(root: Path, packages: dict[str, object]) -> list[str]:
+    listed = listed_paths(root, packages)
+    return [
+        f"{manifest.relative_to(root).as_posix()}: not in any extra-files list, "
+        "so a release leaves its version behind"
+        for manifest in sorted(root.glob(PLUGIN_MANIFESTS))
+        if manifest.resolve() not in listed
+    ]
+
+
 def findings(root: Path) -> list[str]:
     config = as_object(load_json(root / CONFIG_PATH, CONFIG_PATH), CONFIG_PATH)
     manifest = as_object(load_json(root / MANIFEST_PATH, MANIFEST_PATH), MANIFEST_PATH)
@@ -157,6 +181,7 @@ def findings(root: Path) -> list[str]:
         )
     for name, raw in packages.items():
         problems.extend(package_problems(root, name, raw, manifest))
+    problems.extend(unlisted_plugin_problems(root, packages))
     return problems
 
 

@@ -151,6 +151,44 @@ def test_an_unreleased_package_without_a_valid_initial_version_is_reported(
     assert problems == [message]
 
 
+def test_a_plugin_manifest_missing_from_extra_files_is_named(
+    validator: ModuleType, tmp_path: Path
+) -> None:
+    # Arrange
+    root = repo(tmp_path)
+    write_json(root, "plugins/pack/.claude-plugin/plugin.json", {"version": VERSION})
+
+    # Act
+    problems = validator.findings(root)
+
+    # Assert
+    assert problems == [
+        "plugins/pack/.claude-plugin/plugin.json: not in any extra-files list, "
+        "so a release leaves its version behind"
+    ]
+
+
+def test_a_plugin_manifest_listed_in_extra_files_passes(
+    validator: ModuleType, tmp_path: Path
+) -> None:
+    # Arrange
+    listed = "plugins/pack/.claude-plugin/plugin.json"
+    root = repo(
+        tmp_path,
+        extra_files=[
+            {"type": "json", "path": "package.json", "jsonpath": "$.version"},
+            {"type": "json", "path": listed, "jsonpath": "$.version"},
+        ],
+    )
+    write_json(root, listed, {"version": VERSION})
+
+    # Act
+    problems = validator.findings(root)
+
+    # Assert
+    assert problems == []
+
+
 def test_a_drifted_version_is_named(validator: ModuleType, tmp_path: Path) -> None:
     # Arrange
     root = repo(tmp_path)
@@ -181,6 +219,10 @@ def test_a_drifted_version_is_named(validator: ModuleType, tmp_path: Path) -> No
         ),
         (
             {"type": "json", "path": "package.json"},
+            "extra-files[0]: needs a path and a jsonpath string",
+        ),
+        (
+            {"type": "json", "jsonpath": "$.version"},
             "extra-files[0]: needs a path and a jsonpath string",
         ),
         (

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "infra-pack",
+  "version": "1.0.0-alpha.0",
+  "description": "Infrastructure and deployment: Docker dependencies, twelve-factor, Terraform testing, zero-downtime deploys, and context guards for Docker, kubectl, Terraform workspaces, AWS profiles and gcloud config.",
+  "author": {
+    "name": "AndreHahm",
+    "url": "https://github.com/AndreHahm"
+  },
+  "metadata": {
+    "status": "skeleton",
+    "rules": [
+      "rules/docker-dependencies.md"
+    ],
+    "standards": [
+      "standards/docker-dependencies.md",
+      "standards/infrastructure.md",
+      "standards/terraform-testing.md",
+      "standards/twelve-factor.md",
+      "standards/zero-downtime-deployments.md"
+    ],
+    "hooks": [
+      "hooks/docker-context-guard.py",
+      "hooks/docker-ephemeral-guard.py",
+      "hooks/dockerfile-compose-quality.py",
+      "hooks/colima-temp-mount-guard.py",
+      "hooks/kubectl-context-guard.py",
+      "hooks/terraform-workspace-guard.py",
+      "hooks/aws-profile-guard.py",
+      "hooks/gcloud-config-guard.py"
+    ],
+    "agents": [],
+    "skills": [
+      "skills/deploy",
+      "skills/infra"
+    ]
+  }
+}

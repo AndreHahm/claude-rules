@@ -4,7 +4,7 @@ Maximum TypeScript strictness bundle: immutability by default, branded types, OR
 
 ## Status
 
-**Skeleton.** The manifest at [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) enumerates the files this plugin would distribute, but the files themselves still live in the top-level config tree.
+**Skeleton.** The manifest at [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) lists the files this plugin would distribute under its `metadata` key, but the files themselves still live in the top-level config tree.
 
 ## Highlights
 
@@ -25,9 +25,10 @@ Maximum TypeScript strictness bundle: immutability by default, branded types, OR
 
 When the flat-to-plugin migration ships:
 
-1. Move the files listed in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) into this directory under matching subpaths.
+1. Move the files listed under `metadata` in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) into this directory under matching subpaths.
 2. Update the top-level rule loader to discover via the plugin manifest.
-3. Remove the `status: skeleton` marker. The version stays as release-please writes it.
+3. Register the moved hooks in `hooks/hooks.json`, and point the manifest's `agents` and `skills` fields at the moved files with `./` paths.
+4. Remove `status` from `metadata`. The version stays as release-please writes it.
 
 ## Cross-references
 

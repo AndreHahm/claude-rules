@@ -239,8 +239,8 @@ You do not tag anything. Every push to `main` runs
 or updates one release pull request. That pull request raises the version in
 [`.release-please-manifest.json`](.release-please-manifest.json),
 [`package.json`](package.json),
-[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) and both
-plugin manifests, and prepends the new section to
+[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) and every
+plugin manifest, and prepends the new section to
 [`CHANGELOG.md`](CHANGELOG.md). CI runs on it like on any other pull request.
 Merging it tags `vX.Y.Z` and publishes the GitHub release.
 

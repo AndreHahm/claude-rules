@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "python-pack",
+  "version": "1.0.0-alpha.0",
+  "description": "Python defaults: the Python language rule and standard, and the mutation guard for Python sources.",
+  "author": {
+    "name": "AndreHahm",
+    "url": "https://github.com/AndreHahm"
+  },
+  "metadata": {
+    "status": "skeleton",
+    "rules": [
+      "rules/lang/python.md"
+    ],
+    "standards": [
+      "standards/python.md"
+    ],
+    "hooks": [
+      "hooks/python-mutation-guard.py"
+    ],
+    "agents": [],
+    "skills": []
+  }
+}

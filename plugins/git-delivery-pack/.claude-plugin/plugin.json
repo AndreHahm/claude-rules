@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "git-delivery-pack",
+  "version": "1.0.0-alpha.0",
+  "description": "Git and pull request delivery: branch model, conventional commits, changelog, author identity, multi-account CLIs, PR comment discipline, bot review convergence, merge and force-push guards.",
+  "author": {
+    "name": "AndreHahm",
+    "url": "https://github.com/AndreHahm"
+  },
+  "metadata": {
+    "status": "skeleton",
+    "rules": [
+      "rules/git-workflow.md",
+      "rules/pr-comment-discipline.md",
+      "rules/ai-review-convergence.md",
+      "rules/no-committed-symlinks.md"
+    ],
+    "standards": [
+      "standards/git-workflow.md",
+      "standards/changelog.md",
+      "standards/code-review.md",
+      "standards/pr-comment-discipline.md",
+      "standards/pr-comment-channels.md",
+      "standards/ai-review-convergence.md",
+      "standards/git-identity.md",
+      "standards/github-accounts.md",
+      "standards/gitlab-accounts.md",
+      "standards/multi-account-cli.md",
+      "standards/no-committed-symlinks.md"
+    ],
+    "hooks": [
+      "hooks/conventional-commits.py",
+      "hooks/git-author-guard.py",
+      "hooks/pr-merge-blocker.py",
+      "hooks/force-push-during-review.py",
+      "hooks/dirty-tree-push-guard.py",
+      "hooks/staged-scope-guard.py",
+      "hooks/symlink-commit-blocker.py",
+      "hooks/gh-token-guard.py",
+      "hooks/glab-token-guard.py",
+      "hooks/gh-short-sha-guard.py",
+      "hooks/ci-rerun-guard.py",
+      "hooks/gh-run-watch-blocker.py",
+      "hooks/bulk-resolve-blocker.py",
+      "hooks/pr-comment-discipline.py",
+      "hooks/review-state-guard.py",
+      "hooks/release-surface-guard.py"
+    ],
+    "agents": [],
+    "skills": [
+      "skills/deliver",
+      "skills/respond",
+      "skills/pr-summary"
+    ]
+  }
+}

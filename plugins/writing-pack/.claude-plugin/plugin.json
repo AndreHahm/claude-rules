@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "writing-pack",
+  "version": "1.0.0-alpha.0",
+  "description": "Prose discipline for docs, commits and PRs: anti-slop structure bans, writing precision, normative keywords, tone, banned phrases and characters, no AI attribution or process language.",
+  "author": {
+    "name": "AndreHahm",
+    "url": "https://github.com/AndreHahm"
+  },
+  "metadata": {
+    "status": "skeleton",
+    "rules": [
+      "rules/anti-slop.md",
+      "rules/writing-precision.md",
+      "rules/normative-keywords.md",
+      "rules/no-ai-process-leak.md",
+      "rules/language.md"
+    ],
+    "standards": [
+      "standards/tone-and-writing.md",
+      "standards/anti-slop.md",
+      "standards/ai-vocabulary.md",
+      "standards/writing-precision.md",
+      "standards/normative-keywords.md",
+      "standards/no-ai-process-leak.md",
+      "standards/language.md"
+    ],
+    "hooks": [
+      "hooks/ai-slop-blocker.py",
+      "hooks/banned-phrases-blocker.py",
+      "hooks/banned-prose-chars.py",
+      "hooks/ai-attribution-blocker.py",
+      "hooks/ai-process-leak-blocker.py",
+      "hooks/normative-keyword-discipline.py",
+      "hooks/english-only-reminder.py"
+    ],
+    "agents": [],
+    "skills": []
+  }
+}

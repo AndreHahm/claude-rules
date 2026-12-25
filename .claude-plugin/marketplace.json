@@ -23,7 +23,9 @@
         "wcag",
         "ai-act"
       ],
-      "status": "skeleton"
+      "metadata": {
+        "status": "skeleton"
+      }
     },
     {
       "name": "ts-strictness-pack",
@@ -38,7 +40,146 @@
         "orm",
         "lint"
       ],
-      "status": "skeleton"
+      "metadata": {
+        "status": "skeleton"
+      }
+    },
+    {
+      "name": "writing-pack",
+      "source": "./plugins/writing-pack",
+      "version": "1.0.0-alpha.0",
+      "description": "Prose discipline for docs, commits and PRs: anti-slop structure bans, writing precision, normative keywords, tone, banned phrases and characters, no AI attribution or process language.",
+      "category": "writing",
+      "tags": [
+        "writing",
+        "prose",
+        "tone",
+        "anti-slop",
+        "normative-keywords"
+      ],
+      "metadata": {
+        "status": "skeleton"
+      }
+    },
+    {
+      "name": "git-delivery-pack",
+      "source": "./plugins/git-delivery-pack",
+      "version": "1.0.0-alpha.0",
+      "description": "Git and pull request delivery: branch model, conventional commits, changelog, author identity, multi-account CLIs, PR comment discipline, bot review convergence, merge and force-push guards.",
+      "category": "workflow",
+      "tags": [
+        "git",
+        "pull-requests",
+        "conventional-commits",
+        "release",
+        "review"
+      ],
+      "metadata": {
+        "status": "skeleton"
+      }
+    },
+    {
+      "name": "security-pack",
+      "source": "./plugins/security-pack",
+      "version": "1.0.0-alpha.0",
+      "description": "Application and agent security: secrets management, authentication, MCP and container security, secret scanning, env file and dangerous command guards, prompt injection scanning on reads.",
+      "category": "security",
+      "tags": [
+        "security",
+        "secrets",
+        "authentication",
+        "mcp",
+        "containers",
+        "prompt-injection"
+      ],
+      "metadata": {
+        "status": "skeleton"
+      }
+    },
+    {
+      "name": "verification-pack",
+      "source": "./plugins/verification-pack",
+      "version": "1.0.0-alpha.0",
+      "description": "Evidence before done: verification and completion gates, found-fix scope, render gate for visible changes, TDD gate, test isolation, and guards against weakened tests and coverage exclusions.",
+      "category": "quality",
+      "tags": [
+        "verification",
+        "testing",
+        "tdd",
+        "completion-gates",
+        "coverage"
+      ],
+      "metadata": {
+        "status": "skeleton"
+      }
+    },
+    {
+      "name": "infra-pack",
+      "source": "./plugins/infra-pack",
+      "version": "1.0.0-alpha.0",
+      "description": "Infrastructure and deployment: Docker dependencies, twelve-factor, Terraform testing, zero-downtime deploys, and context guards for Docker, kubectl, Terraform workspaces, AWS profiles and gcloud config.",
+      "category": "infrastructure",
+      "tags": [
+        "docker",
+        "kubernetes",
+        "terraform",
+        "aws",
+        "gcp",
+        "deployment"
+      ],
+      "metadata": {
+        "status": "skeleton"
+      }
+    },
+    {
+      "name": "embedded-pack",
+      "source": "./plugins/embedded-pack",
+      "version": "1.0.0-alpha.0",
+      "description": "Firmware and hardware work: embedded C, ESP-IDF, RTL and FPGA, hardware-software protocols, safe firmware updates, hardware fidelity, and guards on actions that touch real hardware.",
+      "category": "embedded",
+      "tags": [
+        "embedded",
+        "firmware",
+        "esp-idf",
+        "fpga",
+        "hardware"
+      ],
+      "metadata": {
+        "status": "skeleton"
+      }
+    },
+    {
+      "name": "knowledge-vault-pack",
+      "source": "./plugins/knowledge-vault-pack",
+      "version": "1.0.0-alpha.0",
+      "description": "Second-brain vault as the source of truth for agent memory: knowledge notes, superseding stale memories, project glossaries, capture queue, compile, recall and session capture hooks.",
+      "category": "knowledge",
+      "tags": [
+        "knowledge",
+        "memory",
+        "vault",
+        "notes",
+        "glossary"
+      ],
+      "metadata": {
+        "status": "skeleton"
+      }
+    },
+    {
+      "name": "python-pack",
+      "source": "./plugins/python-pack",
+      "version": "1.0.0-alpha.0",
+      "description": "Python defaults: the Python language rule and standard, and the mutation guard for Python sources.",
+      "category": "language",
+      "tags": [
+        "python",
+        "uv",
+        "immutability",
+        "typing"
+      ],
+      "metadata": {
+        "status": "skeleton"
+      }
     }
   ]
 }

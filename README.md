@@ -244,8 +244,9 @@ Releases go through a pull request. Every push to `main` runs
 updates one release pull request. It derives the next version from the
 Conventional Commits since the last release, writes it into
 [`.release-please-manifest.json`](.release-please-manifest.json),
-[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) and both
-plugin manifests, and prepends the new section to
+[`package.json`](package.json),
+[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) and every
+plugin manifest, and prepends the new section to
 [`CHANGELOG.md`](CHANGELOG.md). Merging that pull request tags the version and
 publishes the GitHub release. The settings live in
 [`release-please-config.json`](release-please-config.json).

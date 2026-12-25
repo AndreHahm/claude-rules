@@ -68,13 +68,21 @@ ide/
 
 # Plugins and telemetry
 # Claude Code installs third-party plugins into plugins/, so the directory is
-# ignored by default. The two packs authored here are negated back in, because
+# ignored by default. Each pack authored here is negated back in, because
 # .claude-plugin/marketplace.json points at them as plugin sources, and so is
 # the README that indexes them.
 plugins/*
 !plugins/README.md
 !plugins/compliance-pack/
 !plugins/ts-strictness-pack/
+!plugins/python-pack/
+!plugins/writing-pack/
+!plugins/git-delivery-pack/
+!plugins/security-pack/
+!plugins/verification-pack/
+!plugins/infra-pack/
+!plugins/embedded-pack/
+!plugins/knowledge-vault-pack/
 telemetry/
 .caveman-active
 .agentkit/
