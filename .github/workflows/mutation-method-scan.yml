@@ -1,0 +1,80 @@
+name: Mutation method scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Mutation scan
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Read the Python version from .mise.toml
+        id: mise
+        run: |
+          version="$(python3 .github/scripts/mise-tool-version.py python)"
+          echo "python=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: ${{ steps.mise.outputs.python }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install the locked toolchain
+        run: |
+          uv sync --locked
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Make hook executable
+        run: chmod +x hooks/mutation-method-blocker.py
+
+      - name: Collect changed JS/TS files
+        id: collect
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            git diff --name-only --diff-filter=AM "origin/$BASE_REF"...HEAD > candidates.txt
+          else
+            git ls-files > candidates.txt
+          fi
+          grep -E '\.(ts|tsx|js|jsx|mjs|cjs|mts|cts)$' candidates.txt \
+            | { grep -v '^tests/corpus/' || [ "$?" -eq 1 ]; } \
+            > scan-targets.txt || [ "$?" -eq 1 ]
+          count=$(wc -l < scan-targets.txt | tr -d ' ')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "Will scan $count file(s)"
+
+      - name: Run mutation-method-blocker
+        if: steps.collect.outputs.count != '0'
+        env:
+          MUTATION_METHOD_BATCH_MODE: "1"
+        shell: bash
+        run: python3 hooks/mutation-method-blocker.py < scan-targets.txt

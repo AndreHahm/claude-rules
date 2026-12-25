@@ -1,0 +1,144 @@
+################################################################################
+# Claude Code runtime data
+################################################################################
+
+# Internal state (OAuth, sessions, feature flags)
+.claude.json
+.claude/
+.credentials.json
+
+# Background daemon and job runner
+daemon*
+jobs/
+
+# Generated native-messaging host wrapper (hardcodes a machine-local versioned path)
+chrome/
+
+# Session and conversation data
+debug/
+projects/
+plans/
+sessions/
+specs/
+todos/
+tasks/
+reports/
+state/
+file-history/
+shell-snapshots/
+backups/
+checkpoints/
+paste-cache/
+session-env/
+history.jsonl
+.compact-context
+.compact-context.d/
+.freeze-scope
+.settings-hygiene-blocklist
+.last-cleanup
+.bypass-state.json
+.pr-session-ledger/
+.session-locks.json
+settings.local.json
+solo-repos.txt
+machine-identifiers.txt
+comment-waivers.txt
+hardware-profile.json
+
+# Caches
+cache/
+image-cache/
+stats-cache.json
+mcp-needs-auth-cache.json
+policy-limits.json
+policy-limits.json.*
+
+# Runtime state Claude Code writes into this directory. Skills synced from the
+# account land under skills/synced/ and are vendor content, not work authored
+# here, so they stay out of history and out of the session capture's file list.
+remote-settings.json
+remote-settings.json.*
+skills/synced/
+feedback/
+
+# IDE and editor integration
+ide/
+.vscode/
+.idea/
+
+# Plugins and telemetry
+# Claude Code installs third-party plugins into plugins/, so the directory is
+# ignored by default. The two packs authored here are negated back in, because
+# .claude-plugin/marketplace.json points at them as plugin sources, and so is
+# the README that indexes them.
+plugins/*
+!plugins/README.md
+!plugins/compliance-pack/
+!plugins/ts-strictness-pack/
+telemetry/
+.caveman-active
+.agentkit/
+
+# Logs
+changes.log
+*.log
+logs/
+
+################################################################################
+# Secrets and Locals
+################################################################################
+*.key
+*.pem
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+credentials.json
+*.local
+*.local.*
+
+################################################################################
+# macOS
+################################################################################
+.DS_Store
+._*
+
+################################################################################
+# Linux
+################################################################################
+.directory
+.Trash-*
+.fuse_hidden*
+.nfs*
+
+################################################################################
+# General
+################################################################################
+*.tmp
+*.temp
+*.bak
+*.orig
+*~
+
+################################################################################
+# Python tooling
+################################################################################
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage/
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+################################################################################
+# Node tooling
+################################################################################
+node_modules/
+*.tsbuildinfo
+.eslintcache

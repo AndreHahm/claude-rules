@@ -1,0 +1,6 @@
+{
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "aws configure set --profile work region us-east-1"
+  }
+}

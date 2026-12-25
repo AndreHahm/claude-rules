@@ -1,0 +1,25 @@
+# The single pin for the Python, Node and actionlint versions this repository
+# is developed and tested on. Change a version here and nowhere else.
+#
+# Read by:
+#   mise install                           installs every tool, for contributors on mise
+#   make install                           passes the python version to uv sync
+#   .github/scripts/mise-tool-version.py   gives CI the python version for setup-uv
+#                                          and the actionlint version for go install
+#   actions/setup-node                     reads the node version via node-version-file
+#   renovate.json                          bumps the actionlint version
+#
+# actionlint uses the explicit aqua backend: mise deprecated the bare
+# `actionlint` short name, and this is the upstream rhysd/actionlint CI builds.
+#
+# Contributors without mise need nothing else: `uv python install` with the
+# python version below, then `make install`, builds the same environment.
+# Keep each version on one line as `tool = "version"`, because the Makefile
+# reads the python line with sed and Renovate matches the actionlint line.
+#
+# uv and pnpm are pinned where their own tools read them: uv in the
+# required-version of pyproject.toml, pnpm in the packageManager of package.json.
+[tools]
+python = "3.14"
+node = "26"
+"aqua:rhysd/actionlint" = "1.7.12"

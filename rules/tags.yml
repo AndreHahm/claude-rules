@@ -1,0 +1,35 @@
+---
+tags:
+  accessibility: WCAG, assistive technology and accessibility testing
+  agent-behavior: How the agent works, verifies, asks and reports in a session
+  ai: Building or governing AI and LLM systems
+  api: HTTP, GraphQL and realtime interface design
+  architecture: System and module structure, design principles and patterns
+  compliance: Legal and regulatory obligations
+  concurrency: Races, locks, idempotency and safe repeated or parallel execution
+  contract: Interfaces and agreements that other parties depend on
+  database: Schemas, queries, migrations and data stores
+  documentation: Docs, specs, changelogs and doc accuracy
+  embedded: Firmware, microcontrollers, FPGA and hardware interfaces
+  frontend: Browser UI, rendering and visual design
+  git: Git, pull requests, commits and repository hosting
+  go: Go language
+  i18n: Internationalization and localization
+  infrastructure: Containers, deployment, IaC and runtime environments
+  jvm: Java, Kotlin and other JVM languages
+  knowledge: Notes, memory, glossaries and the knowledge vault
+  messaging: Queues, events and distributed delivery
+  mobile: Mobile app development
+  observability: Logging, metrics, tracing and SRE practice
+  performance: Latency, throughput, complexity and budgets
+  privacy: Personal data handling and privacy law
+  python: Python language
+  reliability: Resilience, failure handling and safe rollout
+  review: Code review and review-comment handling
+  rust: Rust language
+  security: Threats, secrets, authentication and hardening
+  testing: Tests, test strategy and test environments
+  tooling: Shell, CLIs, accounts and local machine hygiene
+  typescript: TypeScript language
+  verification: Evidence, gates and proof that work is done
+  writing: Prose style, tone and wording rules

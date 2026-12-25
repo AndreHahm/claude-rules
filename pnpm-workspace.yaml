@@ -1,0 +1,7 @@
+overrides:
+  re2js: 2.9.1
+  katex: 0.19.1
+
+auditConfig:
+  ignoreGhsas:
+    - GHSA-fc5q-39xc-vjpf

@@ -1,0 +1,6 @@
+{
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "aws ec2 terminate-instances --instance-ids i-abc123"
+  }
+}

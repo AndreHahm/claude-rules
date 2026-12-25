@@ -1,0 +1,6 @@
+{
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "AWS_PROFILE=work aws sts get-caller-identity"
+  }
+}

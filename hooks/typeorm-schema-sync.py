@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.audit_log import record as _audit  # noqa: E402
+
+
+TS_EXT_RE = re.compile(r"\.(?:ts|tsx|js|jsx|mjs|cjs)$", re.IGNORECASE)
+SKIP_PATH_HINTS = (
+    "/test/",
+    "/tests/",
+    "/__tests__/",
+    "/__mocks__/",
+    "/spec/",
+    ".spec.",
+    ".test.",
+    "/e2e/",
+    "/fixtures/",
+)
+
+SYNCHRONIZE_TRUE_RE = re.compile(
+    r"\bsynchronize\s*:\s*true\b",
+)
+DROP_SCHEMA_TRUE_RE = re.compile(
+    r"\bdropSchema\s*:\s*true\b",
+)
+SYNC_CALL_RE = re.compile(
+    r"\b(?:dataSource|connection|conn|ds|appDataSource|orm)\s*"
+    r"\.\s*synchronize\s*\(",
+)
+DROP_DB_CALL_RE = re.compile(
+    r"\b(?:dataSource|connection|conn|ds|appDataSource|orm)\s*"
+    r"\.\s*dropDatabase\s*\(",
+)
+
+INDEX_DECORATOR_RE = re.compile(
+    r"@Index\s*\(\s*(?P<args>[^)]*)\)",
+    re.DOTALL,
+)
+UNIQUE_DECORATOR_RE = re.compile(
+    r"@Unique\s*\(\s*(?P<args>[^)]*)\)",
+    re.DOTALL,
+)
+CHECK_DECORATOR_RE = re.compile(
+    r"@Check\s*\(\s*(?P<args>[^)]*)\)",
+    re.DOTALL,
+)
+
+from _lib.bypass import is_bypassed  # noqa: E402
+from _lib.hook_input import read_hook_payload  # noqa: E402
+from _lib.edit_resolution import payload_fragments  # noqa: E402
+
+
+def is_skipped_path(path: str) -> bool:
+    if not path:
+        return False
+    if not TS_EXT_RE.search(path):
+        return True
+    p = path.lower()
+    if any(seg in p for seg in SKIP_PATH_HINTS):
+        return True
+    return False
+
+
+def first_arg_is_string_literal(args: str) -> bool:
+    return args.lstrip()[:1] in ("'", '"', "`")
+
+
+def has_top_level_comma(args: str) -> bool:
+    depth = 0
+    for ch in args:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            return True
+    return False
+
+
+def find_decorator_without_name(
+    text: str, pattern: re.Pattern, label: str
+) -> list[str]:
+    findings: list[str] = []
+    for match in pattern.finditer(text):
+        args = match.group("args").strip()
+        if not args:
+            findings.append(
+                f"{label}() without an explicit name. Pass a string as the first "
+                f"argument: {label}('<EntityName>_<column>_idx', [...])"
+            )
+            continue
+        if not first_arg_is_string_literal(args):
+            findings.append(
+                f"{label}({args[:60]}...) without an explicit name. Pass a string "
+                f"literal as the first argument to override TypeORM's SHA1 default"
+            )
+    return findings
+
+
+def find_check_without_name(text: str) -> list[str]:
+    findings: list[str] = []
+    for match in CHECK_DECORATOR_RE.finditer(text):
+        args = match.group("args").strip()
+        if not args:
+            findings.append(
+                "@Check() without arguments. Pass a name and an expression: "
+                "@Check('<Entity>_<purpose>_chk', '<expression>')"
+            )
+            continue
+        if not has_top_level_comma(args):
+            findings.append(
+                f"@Check({args[:60]}...) without an explicit name argument. "
+                f"TypeORM @Check requires two arguments: name first, then expression"
+            )
+    return findings
+
+
+def find(text: str) -> list[str]:
+    findings: list[str] = []
+    if SYNCHRONIZE_TRUE_RE.search(text):
+        findings.append(
+            "synchronize: true in a DataSource/Connection config. The flag rewrites "
+            "the schema without writing a migration. Remove it or set "
+            "TYPEORM_SCHEMA_SYNC_DISABLE=1 if this is a local-only data source"
+        )
+    if DROP_SCHEMA_TRUE_RE.search(text):
+        findings.append(
+            "dropSchema: true in a DataSource/Connection config. The flag drops "
+            "every table on boot. Acceptable only in test fixtures"
+        )
+    for match in SYNC_CALL_RE.finditer(text):
+        findings.append(
+            f"{match.group(0)}) call in application code. Use migrations: "
+            f"`typeorm migration:generate` followed by `typeorm migration:run`"
+        )
+    for match in DROP_DB_CALL_RE.finditer(text):
+        findings.append(
+            f"{match.group(0)}) call in application code. Never call dropDatabase "
+            f"from application code. Use a dedicated test fixture or operational script"
+        )
+    findings.extend(find_decorator_without_name(text, INDEX_DECORATOR_RE, "@Index"))
+    findings.extend(find_decorator_without_name(text, UNIQUE_DECORATOR_RE, "@Unique"))
+    findings.extend(find_check_without_name(text))
+    return findings
+
+
+def collect(tool: str, tool_input: dict) -> list[tuple[str, str, str]]:
+    fp = tool_input.get("file_path", "") or ""
+    if is_skipped_path(fp):
+        return []
+    return [(fp, name, text) for name, text in payload_fragments(tool, tool_input)]
+
+
+from _lib.hook_profile import should_run  # noqa: E402
+
+
+def _disabled() -> bool:
+    if not should_run("typeorm-schema-sync"):
+        sys.exit(0)
+    if os.environ.get("TYPEORM_SCHEMA_SYNC_DISABLE") == "1":
+        _audit(
+            hook="typeorm-schema-sync",
+            decision="bypass",
+            bypass_env="TYPEORM_SCHEMA_SYNC_DISABLE",
+        )
+        return True
+    return is_bypassed("typeorm-schema-sync")
+
+
+def _collect_findings(items: list[tuple[str, str, str]]) -> list[str]:
+    all_findings: list[str] = []
+    for path, field, text in items:
+        hits = find(text)
+        if hits:
+            all_findings.append(f"  - {field} ({path or 'unknown'}):")
+            for h in hits:
+                all_findings.append(f"      {h}")
+    return all_findings
+
+
+def _block_message(all_findings: list[str]) -> str:
+    return (
+        "Blocked: TypeORM schema-sync defect. "
+        "Rule: ~/.claude/rules/lang/orm-migrations.md.\n"
+        + "\n".join(all_findings)
+        + "\n\nFix: set synchronize to false, write migrations with "
+        "`typeorm migration:generate`, and pass explicit names to every "
+        "@Index/@Unique/@Check decorator.\n"
+        "Bypass (local dev only): set TYPEORM_SCHEMA_SYNC_DISABLE=1."
+    )
+
+
+def main() -> int:
+    if _disabled():
+        return 0
+
+    payload = read_hook_payload("typeorm-schema-sync")
+
+    tool = payload.get("tool_name", "")
+    tool_input = payload.get("tool_input", {}) or {}
+
+    items = collect(tool, tool_input)
+    if not items:
+        return 0
+
+    all_findings = _collect_findings(items)
+    if not all_findings:
+        return 0
+
+    print(_block_message(all_findings), file=sys.stderr)
+    _audit(
+        hook="typeorm-schema-sync",
+        decision="block",
+        tool=tool,
+        reason="typeorm schema-sync defect",
+        command_excerpt=" | ".join(all_findings)[:240] if all_findings else None,
+    )
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

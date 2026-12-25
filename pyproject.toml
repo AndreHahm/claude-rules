@@ -1,0 +1,119 @@
+[project]
+name = "claude-rules"
+version = "0.1.0"
+requires-python = ">=3.13"
+
+[dependency-groups]
+dev = [
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "pytest-xdist==3.9.0",
+  "pytest-randomly==5.1.0",
+  "Faker==40.83.0",
+  "coverage==7.18.0",
+  "ruff==0.17.8",
+  "mypy==2.5.0",
+  "yamllint==1.38.0",
+  "zizmor==1.33.1",
+  "pre-commit==4.7.0",
+  "PyYAML==6.0.5",
+  "types-PyYAML==6.0.12.20261220",
+]
+
+[tool.uv]
+package = false
+# The one uv version for local work and CI. setup-uv installs it, uv refuses to
+# run on any other, and a custom manager in renovate.json bumps it.
+required-version = "==0.13.15"
+
+# Native TOML configuration, so values keep their types instead of being read
+# as INI strings. Coverage settings live in [tool.coverage] below, which the
+# --cov-config option points at.
+[tool.pytest]
+minversion = "7.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+  "--strict-markers",
+  "--strict-config",
+  "-ra",
+  "--tb=short",
+  "--cov=hooks",
+  "--cov=.github/scripts",
+  "--cov=scripts",
+  "--cov=tools",
+  "--cov=skills",
+  "--cov-config=pyproject.toml",
+  "--cov-fail-under=100",
+  "--cov-report=term-missing",
+  "--cov-report=xml",
+  "--cov-report=html",
+]
+markers = [
+  "unit: pure-function tests with no I/O",
+  "integration: tests that exercise real services (db, redis, network)",
+  "slow: tests that take more than 5 seconds",
+  "smoke: critical-path post-deploy verification",
+  "perf: latency / throughput regression checks",
+]
+filterwarnings = [
+  "error",
+  "ignore::DeprecationWarning:coverage.*",
+  "ignore::PendingDeprecationWarning",
+  "ignore::coverage.exceptions.CoverageWarning",
+]
+xfail_strict = true
+
+# Hook subprocesses load this table too: tests/_helpers/cov_env.py points
+# COVERAGE_PROCESS_START at this file and sets CLAUDE_COVERAGE_ROOT, so every
+# path below resolves to the repository from any working directory.
+# Substitution only works inside quoted strings.
+[tool.coverage.run]
+branch = true
+parallel = true
+# Shards and the combined file live in .coverage/, never in the repo root.
+# tests/_helpers/cov_env.py points subprocesses at the same file.
+data_file = "${CLAUDE_COVERAGE_ROOT-.}/.coverage/coverage"
+source = [
+  "${CLAUDE_COVERAGE_ROOT-.}/hooks",
+  "${CLAUDE_COVERAGE_ROOT-.}/.github/scripts",
+  "${CLAUDE_COVERAGE_ROOT-.}/scripts",
+  "${CLAUDE_COVERAGE_ROOT-.}/tools",
+  "${CLAUDE_COVERAGE_ROOT-.}/skills",
+]
+disable_warnings = ["include-ignored"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = false
+
+[tool.coverage.paths]
+source = ["."]
+
+# Explicit lint configuration.
+#
+# Without it ruff applies whatever its current release ships as the default
+# rule set, and that set is not stable across versions: 0.15 enabled 59 rules,
+# 0.16 enables 413. Upgrading the linter then silently redefines what the gate
+# enforces, which turned a clean tree into 808 findings that had nothing to do
+# with any code change.
+#
+# The selection below is the set the repository has always been held to.
+# Widening it is a deliberate change that arrives with the fixes it demands,
+# never as a side effect of a version bump.
+#
+# Formatter options are deliberately absent. The tree is formatted with ruff
+# defaults, and pinning a different line length here would rewrite 172 files
+# for no reason.
+#
+# analyzers/ruff.toml is a separate configuration for the end-of-turn
+# analyzers, passed explicitly with --config, and does not extend this one.
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

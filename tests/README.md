@@ -1,0 +1,42 @@
+# Tests
+
+**TL;DR:** pytest suites for every hook, script and tool, run with `make test` or `make test-cov`. Coverage is 100% branch coverage with nothing excluded, and CI enforces it. `make test-all` adds the smoke cases, the hook benchmark, the mutation scan, the linters, the type checker and the drift gate.
+
+## Running the suite
+
+| Command | What it runs |
+|:--------|:-------------|
+| `make test` | pytest in parallel, no coverage gate |
+| `make test-fast` | pytest serial, no coverage, stops at the first failure |
+| `make test-cov` | pytest with branch coverage, fails under 100% |
+| `make test-smoke` | every hook against its smoke fixtures, as CI does |
+| `make test-analyzers` | every analyzer catalog rule against the real tools, local only |
+| `make test-all` | `test-cov`, `test-smoke`, `benchmark`, `mutation-scan`, `lint`, `typecheck` and `validate` |
+
+pytest, coverage and ruff read their settings from [`pyproject.toml`](../pyproject.toml). Coverage data is written to `.coverage/`, which is gitignored. A test that starts a hook or script as a subprocess must pass `COVERAGE_PROCESS_START` and `PYTHONPATH` on to it, or its lines are never measured. [`_helpers/cov_env.py`](_helpers/cov_env.py) builds that environment, and [`_subprocess_cov/sitecustomize.py`](_subprocess_cov/sitecustomize.py) starts coverage inside the child.
+
+## Layout
+
+| Path | What it holds |
+|:-----|:--------------|
+| [`conftest.py`](conftest.py) | Shared fixtures: `tool_use` builds a hook payload, `run_hook` runs a hook on it, `scratch_repo_root` and `repo_scratch` give a throwaway git repository, and an autouse fixture isolates ambient hook state |
+| [`_helpers/`](_helpers/) | Support modules. [`hook_assertions.py`](_helpers/hook_assertions.py) holds `assert_blocked`, `assert_allowed` and `assert_modified`. [`git_checkout.py`](_helpers/git_checkout.py) holds `@requires_git_checkout` |
+| [`hooks/`](hooks/) | One folder per hook, named after the hook, plus `_lib/` for the shared hook libraries and suites that run every hook, such as the bypass and malformed-input checks |
+| [`scripts/`](scripts/) | Tests for [`.github/scripts/`](../.github/scripts/) and [`scripts/`](../scripts/) |
+| [`fixtures/`](fixtures/) | Hook payloads in JSON, the hardware-agent corpus, and the smoke cases in `hook-smoke-cases.json` |
+| [`corpus/`](corpus/) | The mutation-method-blocker corpus |
+| [`conformance/`](conformance/README.md) | The mutation-method-blocker conformance suite: each case declares the expected verdict |
+| Folders named after a tool | Tests for the matching file in [`tools/`](../tools/), such as [`slop-scan/`](slop-scan/) |
+| [`statusline/`](statusline/) | Tests for [`scripts/statusline.py`](../scripts/statusline.py) |
+| [`trust-patterns/`](trust-patterns/README.md) | Fixtures for the `/audit trust` scan |
+| [`ai_review/`](ai_review/), [`security/`](security/), [`shell_segments/`](shell_segments/), [`skills/`](skills/) | Tests for [`hooks/_lib/ai_review.py`](../hooks/_lib/ai_review.py), the mutation blocker's security cases, shell segment parsing, and skill templates |
+
+A test whose code lists tracked files with `git ls-files` takes `@requires_git_checkout`. It skips outside a git checkout and still runs when `CI` is set, so a broken CI checkout fails.
+
+## Drift gate
+
+`make validate` walks every registry against what is on disk and fails when the two disagree. That covers a rule or standard missing from [`rules/index.yml`](../rules/index.yml), a skill or agent missing from [`docs/skills.md`](../docs/skills.md) or [`docs/agents.md`](../docs/agents.md), a test-shaped file left in [`hooks/`](../hooks/) where the bypass smoke test would execute it, and a count check whose pattern stopped matching. That last one matters most: a check that matches nothing cannot fail, so it reports success while verifying nothing, which is how a stale number survives a green run.
+
+## CI
+
+Every pull request runs eight CI jobs on `ubuntu-26.04`: lint, workflow lint, typecheck, hook tests, the Python suite at 100% branch coverage with nothing excluded, a release-config check that every release-please version field matches the current version, CodeQL, and dependency review. Each job records its network egress with harden-runner. GitHub's own actions are pinned to a release tag and third-party actions to a commit SHA. Dependabot keeps the actions and the Node packages current; [`renovate.json`](../renovate.json) covers the Python pins, the uv version, the pre-commit hooks, the actionlint version, and the runner image label.

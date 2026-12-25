@@ -1,0 +1,15 @@
+- id: mutation-method-blocker
+  name: mutation-method-blocker
+  description: |
+    Block in-place mutations (Array, Map/Set, TypedArray, Date setters, Object
+    utilities, parameter reassignment, let-could-be-const) in JavaScript and
+    TypeScript files. Honors the built-in allowlists and
+    third-party tool directives such as eslint-disable; it has no allow
+    marker of its own. The --batch argument reads the file paths pre-commit passes.
+  entry: hooks/mutation-method-blocker.py
+  language: script
+  types_or: [javascript, jsx, ts, tsx]
+  require_serial: false
+  pass_filenames: true
+  args: [--batch]
+  stages: [pre-commit, manual]

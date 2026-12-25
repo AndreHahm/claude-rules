@@ -1,0 +1,19 @@
+{
+  "name": "claude-rules",
+  "version": "1.0.0-alpha.0",
+  "private": true,
+  "description": "An opinionated config for Claude Code: rules, runtime hooks, and slash-command skills.",
+  "license": "MIT",
+  "author": "Andre Hahm",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrehahm/claude-rules.git"
+  },
+  "engines": {
+    "node": ">=26.13"
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "0.25.0"
+  },
+  "packageManager": "pnpm@12.16.1"
+}

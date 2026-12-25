@@ -1,0 +1,6 @@
+{
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "mise exec node@22 -- node --version"
+  }
+}

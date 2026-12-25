@@ -1,0 +1,108 @@
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
+HOOK = ROOT / "hooks" / "mutation-method-blocker.py"
+sys.path.insert(0, str(ROOT / "hooks"))
+
+from _lib.mutation_detectors_assignments import detect_optional_chain_assignment  # noqa: E402
+
+
+def _run_hook(
+    payload: dict, env_overrides: dict[str, str] | None = None
+) -> tuple[int, str]:
+    env = {
+        **os.environ,
+        "CLAUDE_BYPASS_STATE": os.devnull,
+        "CLAUDE_HOOK_AUDIT_DISABLE": "1",
+    }
+    if env_overrides:
+        env.update(env_overrides)
+    else:
+        env.pop("MUTATION_METHOD_EXPERIMENTAL_OPTIONAL_CHAIN_ASSIGN", None)
+    proc = subprocess.run(
+        [sys.executable, str(HOOK)],
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+        timeout=15,
+        env=env,
+    )
+    return proc.returncode, proc.stderr
+
+
+def _payload(content: str) -> dict:
+    return {
+        "tool_name": "Write",
+        "tool_input": {"file_path": "/tmp/expflag.ts", "content": content},
+    }
+
+
+def test_optional_chain_assignment_off_by_default() -> None:
+    # Arrange
+    payload = _payload("user?.name = 'alice';\n")
+
+    # Act
+    code, err = _run_hook(payload)
+
+    # Assert
+    assert code == 0
+    assert "experimental.optional-chain" not in err
+
+
+def test_optional_chain_assignment_blocked_when_flag_set() -> None:
+    # Arrange
+    payload = _payload("user?.name = 'alice';\n")
+
+    # Act
+    code, err = _run_hook(
+        payload,
+        env_overrides={"MUTATION_METHOD_EXPERIMENTAL_OPTIONAL_CHAIN_ASSIGN": "1"},
+    )
+
+    # Assert
+    assert code == 2
+    assert "[experimental.optional-chain-assignment] user?.name" in err
+
+
+def test_optional_chain_detector_match_shape() -> None:
+    # Arrange
+    text = "obj?.prop = value;\n"
+
+    # Act
+    matches = detect_optional_chain_assignment(text, "ts", "/tmp/x.ts")
+
+    # Assert
+    assert len(matches) == 1
+    m = matches[0]
+    assert m.detector == "experimental.optional-chain-assignment"
+    assert m.line == 1
+    assert "obj" in m.metadata.get("receiver", "")
+    assert m.metadata.get("prop") == "prop"
+
+
+def test_optional_chain_detector_skips_declarations() -> None:
+    # Arrange
+    text = "const a = obj?.prop;\n"
+
+    # Act
+    matches = detect_optional_chain_assignment(text, "ts", "/tmp/x.ts")
+
+    # Assert
+    assert matches == []
+
+
+def test_optional_chain_detector_skips_equality() -> None:
+    # Arrange
+    text = "if (obj?.prop === value) {}\n"
+
+    # Act
+    matches = detect_optional_chain_assignment(text, "ts", "/tmp/x.ts")
+
+    # Assert
+    assert matches == []

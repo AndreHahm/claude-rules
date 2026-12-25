@@ -1,0 +1,6 @@
+{
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "cd @WORK_DIR@/no-identity && git commit -m test"
+  }
+}

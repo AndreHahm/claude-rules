@@ -1,0 +1,405 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Read the Python version from .mise.toml
+        id: mise
+        run: |
+          version="$(python3 .github/scripts/mise-tool-version.py python)"
+          echo "python=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: ${{ steps.mise.outputs.python }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install the locked toolchain
+        run: |
+          uv sync --locked
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Python lint (ruff check)
+        run: make lint-py
+
+      - name: Python format check (ruff format)
+        run: make format-check
+
+      - name: Validate counts
+        run: python3 .github/scripts/validate-counts.py
+
+      - name: Validate markdown link discipline
+        run: python3 .github/scripts/validate-markdown-links.py
+
+      - name: Validate public content carries no work history
+        run: python3 .github/scripts/validate-public-content.py
+
+      - name: Validate every hook advisory reaches the model
+        run: python3 .github/scripts/validate-hook-warnings.py
+
+      - name: Validate JSON, index.yml and Markdown structure
+        run: make validate-structure
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .mise.toml
+          cache: pnpm
+
+      - name: Install pinned Node tooling
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Audit Node tooling
+        run: |
+          pnpm audit --json > "$RUNNER_TEMP/audit.json" || true
+          python3 .github/scripts/audit-node-toolchain.py < "$RUNNER_TEMP/audit.json"
+
+      - name: Verify registry signatures
+        run: pnpm audit signatures
+
+      - name: Markdownlint
+        run: make lint-md
+
+      - name: Validate agent definitions
+        run: python3 .github/scripts/validate-agents.py
+
+      - name: Validate settings.json
+        run: python3 .github/scripts/validate-settings.py
+
+      - name: Validate command blocker patterns
+        run: python3 .github/scripts/validate-patterns.py
+
+      - name: Validate skill definitions
+        run: python3 .github/scripts/validate-skills.py
+
+      - name: Lint skill structure
+        run: python3 tools/lint-skills.py --strict
+
+      - name: Validate cross-references
+        run: python3 .github/scripts/validate-cross-refs.py
+
+      - name: Validate registry drift
+        run: python3 .github/scripts/validate-registry-drift.py
+
+      - name: Validate generated rule index
+        run: python3 .github/scripts/generate-index.py --check
+
+      - name: Validate standard versions
+        env:
+          STANDARDS_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 .github/scripts/validate-standard-versions.py
+
+      - name: Validate instruction budget
+        run: python3 .github/scripts/validate-instruction-budget.py
+
+      - name: Validate normative keywords
+        run: python3 .github/scripts/validate-normative-keywords.py
+
+      - name: Validate checklist counts
+        run: python3 .github/scripts/validate-checklist-counts.py
+
+  workflow-lint:
+    name: Workflow lint (actionlint + yamllint)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Read the Python version from .mise.toml
+        id: mise
+        run: |
+          version="$(python3 .github/scripts/mise-tool-version.py python)"
+          echo "python=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: ${{ steps.mise.outputs.python }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install the locked toolchain
+        run: |
+          uv sync --locked
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.26"
+          cache: false
+
+      - name: Install actionlint
+        run: |
+          version="$(python3 .github/scripts/mise-tool-version.py aqua:rhysd/actionlint)"
+          go install "github.com/rhysd/actionlint/cmd/actionlint@v${version}"
+
+      - name: actionlint
+        run: actionlint -color
+
+      - name: yamllint
+        run: |
+          yamllint -d '{extends: default, rules: {line-length: disable, document-start: disable, truthy: {check-keys: false}}}' .github/
+
+      # Catches what actionlint does not: template injection into run blocks,
+      # over-broad token permissions, unpinned action refs, credential
+      # persistence into artifacts, and artifact poisoning via workflow_run.
+      #
+      # The gate is set at low because the workflows currently pass at low.
+      # Setting it where the tree already sits is what makes the next
+      # regression visible; a threshold above the current state gates nothing.
+      - name: zizmor
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: zizmor --persona=regular --min-severity=low .github/workflows/
+
+  typecheck:
+    name: Typecheck (mypy --strict)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Read the Python version from .mise.toml
+        id: mise
+        run: |
+          version="$(python3 .github/scripts/mise-tool-version.py python)"
+          echo "python=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: ${{ steps.mise.outputs.python }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install the locked toolchain
+        run: |
+          uv sync --locked
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      # Calls the Makefile so the strict-typed file list lives in exactly one
+      # place. Repeating it here is how it silently drifted before.
+      - name: mypy --strict
+        run: make typecheck
+
+  hooks:
+    name: Hook tests
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Read the Python version from .mise.toml
+        id: mise
+        run: |
+          version="$(python3 .github/scripts/mise-tool-version.py python)"
+          echo "python=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: ${{ steps.mise.outputs.python }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install the locked toolchain
+        run: |
+          uv sync --locked
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Run hook smoke tests
+        run: make test-smoke
+
+      - name: Hook performance check
+        run: make benchmark
+
+  pytest:
+    name: Python unit + integration
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Read the Python version from .mise.toml
+        id: mise
+        run: |
+          version="$(python3 .github/scripts/mise-tool-version.py python)"
+          echo "python=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: ${{ steps.mise.outputs.python }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install the locked toolchain
+        run: |
+          uv sync --locked
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Symlink checkout to ~/.claude
+        run: |
+          mkdir -p "$HOME"
+          if [ ! -e "$HOME/.claude" ]; then
+            ln -s "$GITHUB_WORKSPACE" "$HOME/.claude"
+          fi
+
+      - name: Install poppler for the figure check
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+
+      - name: make test-cov
+        run: make test-cov
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: |
+            coverage.xml
+            htmlcov/
+          retention-days: 14
+
+  release-config:
+    name: Release config
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Every release-please version field matches the current version
+        run: python3 .github/scripts/validate-release-config.py
+
+  codeql:
+    name: CodeQL (Python)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: python
+          queries: security-extended
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: codeql-python
+
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Dependency Review
+        uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: high
