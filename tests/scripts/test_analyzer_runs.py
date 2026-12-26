@@ -11,7 +11,8 @@ HOOKS_DIR = REPO_ROOT / "hooks"
 if str(HOOKS_DIR) not in sys.path:
     sys.path.insert(0, str(HOOKS_DIR))
 
-from _lib.analyzer_runs import ANALYZERS, analyzers_for, config, run  # noqa: E402
+from _lib.analyzer_commands import config  # noqa: E402
+from _lib.analyzer_runs import ANALYZERS, analyzers_for, run  # noqa: E402
 
 
 def _stub_tool(directory: Path, name: str, body: str) -> None:
@@ -383,3 +384,67 @@ def test_a_present_companion_binary_lets_the_pass_run(tmp_path, monkeypatch):
 
     # Assert
     assert (result.failure, result.findings) == ("", ())
+
+
+@pytest.mark.parametrize(
+    ("name", "text", "names"),
+    [
+        ("a.sh", "echo $1\n", ("shellcheck",)),
+        ("a.bash", "echo $1\n", ("shellcheck",)),
+        ("a.ksh", "echo $1\n", ("shellcheck",)),
+        ("a.dash", "echo $1\n", ("shellcheck",)),
+        ("a.zsh", "echo $1\n", ("shellcheck",)),
+        ("deploy", "#!/usr/bin/env bash\n", ("shellcheck",)),
+        ("deploy", "#!/bin/zsh\n", ("shellcheck",)),
+        ("deploy", "#!/usr/bin/env python3\n", ()),
+        ("deploy", "echo $1\n", ()),
+        ("a.txt", "#!/bin/sh\n", ()),
+    ],
+)
+def test_shell_files_are_picked_by_suffix_or_shebang(tmp_path, name, text, names):
+    # Arrange
+    source = tmp_path / name
+    source.write_text(text, encoding="utf-8")
+
+    # Act
+    picked = tuple(a.name for a in analyzers_for(source))
+
+    # Assert
+    assert picked == names
+
+
+def test_shellcheck_runs_without_project_rc_in_json1(tmp_path):
+    # Arrange
+    with_shebang = tmp_path / "deploy"
+    with_shebang.write_text("#!/bin/sh\necho $1\n", encoding="utf-8")
+    without = tmp_path / "lib.ksh"
+    without.write_text("echo $1\n", encoding="utf-8")
+
+    # Act
+    read = _build("shell", with_shebang, tmp_path)
+    forced = _build("shell", without, tmp_path)
+
+    # Assert
+    assert (read.argv, read.cwd, forced.argv) == (
+        ("tool-bin", "--norc", "--format=json1", str(with_shebang)),
+        tmp_path,
+        ("tool-bin", "--norc", "--format=json1", "--shell=ksh", str(without)),
+    )
+
+
+def test_a_zsh_script_is_skipped_without_starting_shellcheck(tmp_path, monkeypatch):
+    # Arrange
+    monkeypatch.setattr("_lib.analyzer_runs._execute", _refuse_to_execute)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    source = tmp_path / "setup.zsh"
+    source.write_text("print -r -- $1\n", encoding="utf-8")
+
+    # Act
+    result = run(ANALYZERS["shell"], source)
+
+    # Assert
+    assert (result.skipped, result.failure, result.findings) == (
+        "shellcheck skipped: ShellCheck does not support Zsh",
+        "",
+        (),
+    )

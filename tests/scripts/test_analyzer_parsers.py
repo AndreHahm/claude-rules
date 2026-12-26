@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HOOKS_DIR = REPO_ROOT / "hooks"
 if str(HOOKS_DIR) not in sys.path:
@@ -16,6 +18,7 @@ from _lib.analyzer_parsers import (  # noqa: E402
     parse_golangci,
     parse_oxlint,
     parse_ruff,
+    parse_shellcheck,
     parse_swiftlint,
     parse_ty,
 )
@@ -252,6 +255,87 @@ def test_parse_oxlint_rejects_the_ignored_file_notice():
 
     # Act
     findings = parse_oxlint(output)
+
+    # Assert
+    assert findings is None
+
+
+def _shellcheck_comment(code: object, line: object, file: object) -> dict[str, object]:
+    return {
+        "file": file,
+        "line": line,
+        "endLine": line,
+        "column": 6,
+        "endColumn": 8,
+        "level": "info",
+        "code": code,
+        "message": "Double quote to prevent globbing and word splitting.",
+        "fix": None,
+    }
+
+
+def test_parse_shellcheck_reads_json1_comments():
+    # Arrange
+    output = json.dumps(
+        {
+            "comments": [
+                _shellcheck_comment(2086, 3, "/r/deploy"),
+                _shellcheck_comment(2034, 5, "/r/deploy"),
+            ]
+        }
+    )
+
+    # Act
+    findings = parse_shellcheck(output)
+
+    # Assert
+    assert findings == (
+        RawFinding(
+            "/r/deploy",
+            3,
+            "SC2086",
+            "Double quote to prevent globbing and word splitting.",
+        ),
+        RawFinding(
+            "/r/deploy",
+            5,
+            "SC2034",
+            "Double quote to prevent globbing and word splitting.",
+        ),
+    )
+
+
+def test_parse_shellcheck_reads_an_empty_report():
+    # Arrange
+    output = '{"comments":[]}'
+
+    # Act
+    findings = parse_shellcheck(output)
+
+    # Assert
+    assert findings == ()
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        "not json",
+        "[]",
+        "{}",
+        '{"comments": {}}',
+        '{"comments": ["x"]}',
+        json.dumps({"comments": [_shellcheck_comment("2086", 3, "/r/a")]}),
+        json.dumps({"comments": [_shellcheck_comment(2086, "3", "/r/a")]}),
+        json.dumps({"comments": [_shellcheck_comment(2086, 3, None)]}),
+        json.dumps({"comments": [_shellcheck_comment(True, 3, "/r/a")]}),
+    ],
+)
+def test_parse_shellcheck_rejects_malformed_output(output):
+    # Arrange
+    raw = output
+
+    # Act
+    findings = parse_shellcheck(raw)
 
     # Assert
     assert findings is None

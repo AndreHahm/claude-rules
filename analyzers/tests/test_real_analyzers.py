@@ -161,6 +161,20 @@ FIXTURES: dict[str, tuple[str, str]] = {
             "}\n"
         ),
     ),
+    "shell": (
+        "deploy",
+        (
+            "#!/usr/bin/env bash\n"
+            "rm $(ls)\n"
+            "items=(a b)\n"
+            "echo ${items[@]}\n"
+            "echo $1\n"
+            'rm -rf "$target/"\n'
+            'stamp() { local now=$(date); echo "$now"; }\n'
+            "cd /tmp\n"
+            "unused=3\n"
+        ),
+    ),
     "kotlin": (
         "A.kt",
         ("data class User(val id: String, var name: String)\n"),
@@ -197,3 +211,31 @@ def test_every_catalog_rule_fires_on_its_fixture(tmp_path, key):
     # Assert
     fired = frozenset(f.rule for f in result.findings)
     assert (result.failure, _expected(key) - fired) == ("", frozenset())
+
+
+def test_shellcheck_reads_a_plain_sh_file_as_bash(tmp_path):
+    # Arrange
+    source = tmp_path / "lib.sh"
+    source.write_text("items=(a b)\necho ${items[@]}\n", encoding="utf-8")
+
+    # Act
+    result = run(ANALYZERS["shell"], source)
+
+    # Assert
+    assert (result.failure, {f.rule for f in result.findings}) == ("", {"SC2068"})
+
+
+def test_shellcheck_skips_a_zsh_script(tmp_path):
+    # Arrange
+    source = tmp_path / "setup"
+    source.write_text("#!/bin/zsh\nprint -r -- $1\n", encoding="utf-8")
+
+    # Act
+    result = run(ANALYZERS["shell"], source)
+
+    # Assert
+    assert (result.skipped, result.failure, result.findings) == (
+        "shellcheck skipped: ShellCheck does not support Zsh",
+        "",
+        (),
+    )

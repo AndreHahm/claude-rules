@@ -24,11 +24,13 @@ from _lib.source_scope import in_scope  # noqa: E402
 HOOK_ID = "immutability-analyzers"
 ENV_DISABLE = "IMMUTABILITY_ANALYZERS_DISABLE"
 MAX_FILES_PER_STOP = 40
+SHELL_ANALYZER = "shellcheck"
+SHELL_ALLOWED_SEGMENTS = ("/bin/",)
 HEADER = (
     "Analyzers found problems in files edited this turn. Fix every blocking item, "
     "or add the tool's own suppression comment naming why. See "
     "~/.claude/standards/immutability.md, Enforcement and Analyzer Catalog, "
-    "for mutation rules and C bug checks."
+    "for mutation rules and bug checks."
 )
 
 
@@ -47,15 +49,18 @@ def _skipped() -> bool:
     return is_bypassed(HOOK_ID)
 
 
+def _allowed_segments(analyzers: tuple[Analyzer, ...]) -> tuple[str, ...]:
+    shell_only = all(a.name == SHELL_ANALYZER for a in analyzers)
+    return SHELL_ALLOWED_SEGMENTS if shell_only else ()
+
+
 def _record(batch: AnalyzerBatch, payload: dict[str, object]) -> int:
     raw = str(tool_input_of(payload).get("file_path") or "")
     path = Path(raw).resolve() if raw else None
-    if (
-        path is not None
-        and path.is_file()
-        and analyzers_for(path)
-        and in_scope(str(path))
-    ):
+    if path is None or not path.is_file():
+        return 0
+    analyzers = analyzers_for(path)
+    if analyzers and in_scope(str(path), allowed_segments=_allowed_segments(analyzers)):
         batch.record(path)
     return 0
 

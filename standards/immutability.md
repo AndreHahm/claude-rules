@@ -7,7 +7,7 @@ tags: [architecture]
 core: null
 triggers: [immutable, immutability, mutation, mutate, readonly, read-only, frozen, freeze, defensive copy, persistent data structure, structural sharing, append-only, event sourcing, audit trail, ledger, value object, copy-on-write, frozen dataclass, final field, record type, static mut, refcell, const correctness, constexpr, static const, mutable constant, data class, val, var, init accessor, record struct, must_be_immutable, freezed, package-level var, global state, mutable default]
 enforced-by: [hooks/mutation-method-blocker.py, hooks/python-mutation-guard.py, hooks/polyglot-immutability-guard.py, hooks/immutability-analyzers.py]
-version: 1.5.0
+version: 1.6.0
 ---
 
 # Immutability Across Languages
@@ -55,7 +55,7 @@ Every value starts readonly. Mutability is a decision with a reason, written whe
 | C# | `record`, `readonly record struct`, `init` accessors, `ImmutableArray`, `FrozenDictionary` | `with { K = v }` | The polyglot hook; analyzers IDE0044 and CA2227 | Exposing a `List<T>` field as a property |
 | Swift | `let`, `struct` value semantics | `var copy = value` then mutate the copy | Compiler warnings as errors; the polyglot hook warns on `static var` | Shared `static var` and top-level `var` |
 | Dart | `final`, `const` constructors, `@immutable`, `@freezed` | `copyWith` | The analyzer with `must_be_immutable` and `prefer_final_fields`; the polyglot hook for widget fields | `@unfreezed`, `makeCollectionsUnmodifiable: false` |
-| Shell | `readonly`, `declare -r`, `local -r`, zsh `typeset -r` | Assign a new name | ShellCheck | Reassigning an exported variable another script reads |
+| Shell | `readonly`, `declare -r`, `local -r`, zsh `typeset -r` | Assign a new name | ShellCheck through [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) for sh, bash, dash and ksh; Zsh has no analyzer | Reassigning an exported variable another script reads |
 | Elixir and Clojure | Immutable by default | Every update returns a new value | The language | ETS tables, process state, atoms; see [`idempotency.md`](idempotency.md) |
 
 ### Severity: collections block, attributes warn
@@ -161,7 +161,7 @@ Immutability costs allocations. The cost matters in a narrow set of places and i
 | [`../hooks/mutation-method-blocker.py`](../hooks/mutation-method-blocker.py) | TypeScript and JavaScript: array, collection, property, prototype, destructuring and loop-target writes, plus framework state rules |
 | [`../hooks/python-mutation-guard.py`](../hooks/python-mutation-guard.py) | Python, parsed with `ast`: mutable defaults, parameter mutation, `object.__setattr__` outside init hooks, `global`, module-level and class-level containers, an UPPER_CASE constant bound twice in one scope, and dataclasses without `frozen=True` as advisory |
 | [`../hooks/polyglot-immutability-guard.py`](../hooks/polyglot-immutability-guard.py) | Go, Rust, C, C++, Swift, Kotlin, C#, Dart |
-| [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, ty, oxlint, detekt and swiftlint on every edited file; see Analyzer Catalog |
+| [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, ty, oxlint, ShellCheck, detekt and swiftlint on every edited file; see Analyzer Catalog |
 | Type checkers | `tsc` with the strict flag set, `mypy --strict`, `pyright` or `ty`, the Rust, Swift and Kotlin compilers |
 | Linters | `prefer-readonly-parameter-types` from typescript-eslint or oxlint, `ruff` B006 and RUF012, `golangci-lint`, `clang-tidy`, detekt, the Dart analyzer |
 | Review | [`../checklists/checklist.md`](../checklists/checklist.md) categories 1 and 5 |
@@ -171,6 +171,8 @@ Checks that need type information stay with the real tool: aliasing returns in G
 ## Analyzer Catalog
 
 The same hook runs a second clang-tidy pass for C and C++ bug checks with [`../analyzers/clang-tidy-bugs.yaml`](../analyzers/clang-tidy-bugs.yaml); its rules are listed in the table below beside the immutability rules. A `compile_commands.json` gives it the real include paths, so a project exports one.
+
+ShellCheck runs on sh, bash, dash and ksh files, picked by suffix or by the shebang of an extensionless file, including scripts under `bin/`. Its rules are shell bug checks for quoting, unset variables and unchecked failures. It runs with `--norc`, so a project `.shellcheckrc` cannot disable them. A file with no shebang is read as bash, or as ksh or dash when its suffix says so. A Zsh file is listed as advisory, because ShellCheck does not support Zsh.
 
 Literal 100% detection is impossible from source alone: writes through aliased pointers, reflection, FFI and native code escape every tool. The guarantee is narrower and checkable: every rule below is enforced, and each one is proven by a fixture that makes the real tool report it.
 
@@ -231,6 +233,14 @@ Three layers enforce the directives:
 | JavaScript, TypeScript | `oxlint` | `react/immutability` | Blocks |
 | TypeScript | `oxlint` | `typescript/prefer-readonly` | Blocks |
 | TypeScript | `oxlint` | `typescript/prefer-readonly-parameter-types` | Warns |
+| Shell | `shellcheck` | `SC2046` | Blocks |
+| Shell | `shellcheck` | `SC2068` | Blocks |
+| Shell | `shellcheck` | `SC2086` | Blocks |
+| Shell | `shellcheck` | `SC2115` | Blocks |
+| Shell | `shellcheck` | `SC2154` | Blocks |
+| Shell | `shellcheck` | `SC2155` | Blocks |
+| Shell | `shellcheck` | `SC2164` | Blocks |
+| Shell | `shellcheck` | `SC2034` | Warns |
 | Kotlin | `detekt` | `DataClassShouldBeImmutable` | Blocks |
 | Swift | `swiftlint` | `shared_static_var` | Warns |
 | Swift | `swiftlint` | `top_level_var` | Warns |
