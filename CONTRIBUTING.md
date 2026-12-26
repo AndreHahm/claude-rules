@@ -16,47 +16,11 @@ so the type is not cosmetic.
 ```bash
 git clone https://github.com/andrehahm/claude-rules.git
 cd claude-rules
-
-make install
+scripts/setup/install-macos.sh install --dev     # macOS
+scripts/setup/install-linux.sh install --dev     # Debian or Ubuntu
 ```
 
-The repository is developed on macOS and Linux, and both are supported.
-[`.mise.toml`](.mise.toml) pins Python 3.14, Node 26 and actionlint,
-and it is the only place they are pinned: the CI workflows read every version
-from it, so a bump there changes what CI runs. `mise install` provides all
-three. Without mise, `uv python install 3.14` provides the Python, and
-`make install` reads the version from `.mise.toml` and passes it to uv, so
-`.venv` is built on 3.14 even when a newer Python is installed.
-
-uv itself is pinned exactly by `required-version` in
-[`pyproject.toml`](pyproject.toml): CI installs that version, and any other
-version of uv stops with `Required uv version ... does not match the running
-version`. Install the pinned version with `uv self update <version>`. pnpm is
-pinned by `packageManager` in [`package.json`](package.json).
-
-The setup also needs git and make, plus these system packages for the tests:
-
-| Package | macOS | Debian or Ubuntu | Needed by |
-|---------|-------|------------------|-----------|
-| poppler | `brew install poppler` | `sudo apt install poppler-utils` | [`tools/figure-check.py`](tools/figure-check.py) and its tests |
-| ImageMagick | Not needed, `sips` is built in | `sudo apt install imagemagick` | The change-marker check of [`hooks/frontend-render-gate.py`](hooks/frontend-render-gate.py) |
-| actionlint | `mise install`, or `brew install actionlint` | `mise install`, or the release binary from [rhysd/actionlint](https://github.com/rhysd/actionlint/releases) matching the version in `.mise.toml` | `make lint-actions`, which skips with a notice when it is missing |
-
-Never install Homebrew on Linux; use the distribution's package manager.
-
-`make install` runs `uv sync --locked` on the Python that `.mise.toml` names,
-which builds `.venv` from [`uv.lock`](uv.lock), and `pnpm install
---frozen-lockfile --ignore-scripts`, which builds `node_modules` from [`pnpm-lock.yaml`](pnpm-lock.yaml). The Python tools
-are declared once in the `dev` group of [`pyproject.toml`](pyproject.toml), and
-both lockfiles carry every transitive package with its integrity hash. CI
-installs from the same two lockfiles, so a version bump lands in one place and
-cannot drift between your machine and the pipeline. After changing a pin, run
-`uv lock` or `pnpm install` and commit the lockfile with it. The pnpm
-version comes from `packageManager` in [`package.json`](package.json), which
-is the version CI installs. Node 26 no longer bundles `corepack`, so install
-that pnpm version yourself.
-
-The Node toolchain exists only to run `markdownlint-cli2` for `make lint-md`.
+[`SETUP.md`](SETUP.md) owns every install step and version for macOS and Linux, including the manual path without the script. The script installs the pinned toolchain, runs `make install`, which builds `.venv` and `node_modules` from the two lockfiles, and registers the git hooks with `prek install`. After changing a pin, run `uv lock` or `pnpm install` and commit the lockfile with it.
 
 ## The Local Gate
 
@@ -77,7 +41,7 @@ That expands to:
 | `make test-smoke` | every hook run against its fixtures by [`hook-smoke.py`](.github/scripts/hook-smoke.py), with the cases in [`hook-smoke-cases.json`](tests/fixtures/hook-smoke-cases.json) |
 | `make benchmark` | every registered PreToolUse hook under 500 ms |
 | `make mutation-scan` | the in-place mutation scan CI runs over every tracked JS and TS file |
-| `make lint` | ruff, actionlint, yamllint, zizmor, markdownlint, lint-skills |
+| `make lint` | ruff, actionlint, yamllint, zizmor, markdownlint, lint-skills, ShellCheck over the setup scripts |
 | `make typecheck` | mypy --strict |
 | `make validate` | `make validate-structure`, which parses every tracked JSON file and the rule index, checks the index paths and unclosed code fences, then every gating `validate-*` script under [`.github/scripts/`](.github/scripts). [`validate-clarity.py`](.github/scripts/validate-clarity.py) is advisory, always exits 0, and runs by hand |
 
@@ -86,9 +50,9 @@ targets are listed by `make help`.
 
 [`.pre-commit-config.yaml`](.pre-commit-config.yaml) mirrors the same tools
 at the versions pinned in [`pyproject.toml`](pyproject.toml); a
-different ruff locally gives a green commit and a red pipeline. Install it
-once with `pre-commit install && pre-commit install --hook-type commit-msg`,
-and run it by hand with `pre-commit run --all-files`. Its `local` hooks run the
+different ruff locally gives a green commit and a red pipeline. [prek](https://github.com/j178/prek) runs it: register it
+once with `uv run prek install`, which installs both the pre-commit and the
+commit-msg hook, and run it by hand with `uv run prek run --all-files`. Its `local` hooks run the
 repository's own guardrails against the staged diff, the same scripts the
 Claude Code runtime hooks call, so a commit made outside the agent still gets
 the checks.
@@ -110,8 +74,9 @@ current version. That is the manifest version once a release exists, and the
 ## Commit Messages
 
 [Conventional Commits](https://www.conventionalcommits.org/), enforced by
-[`hooks/conventional-commits.py`](hooks/conventional-commits.py) and consumed
-by release-please. The type decides whether a release pull request opens and
+[`hooks/conventional-commits.py`](hooks/conventional-commits.py), in a Claude
+Code session and as the git `commit-msg` hook that `prek install` registers,
+and consumed by release-please. The type decides whether a release pull request opens and
 where the entry lands in [`CHANGELOG.md`](CHANGELOG.md):
 
 | Type | Opens a release | Changelog section | Use for |

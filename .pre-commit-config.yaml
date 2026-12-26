@@ -56,12 +56,23 @@ repos:
 
   - repo: local
     hooks:
+      - id: conventional-commits
+        name: conventional commit message
+        entry: python3 hooks/conventional-commits.py
+        language: system
+        stages: [commit-msg]
       - id: validate-markdown-links
         name: markdown link discipline
         entry: python3 .github/scripts/validate-markdown-links.py
         language: system
         pass_filenames: false
         files: \.md$
+
+      - id: shellcheck
+        name: ShellCheck over the setup scripts
+        entry: shellcheck -x
+        language: system
+        files: ^scripts/setup/.*\.sh$
 
       - id: validate-counts
         name: README counts match the tree

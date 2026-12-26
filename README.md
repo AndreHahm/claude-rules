@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick Start</a> |
+  <a href="SETUP.md">Setup</a> |
   <a href="CONTRIBUTING.md">Contributing</a> |
   <a href="SECURITY.md">Security</a> |
   <a href="https://github.com/andrehahm/claude-rules/issues">Issues</a> |
@@ -97,50 +98,16 @@ The guide in [`docs/skills.md`](docs/skills.md#workflow-decision-guide) picks th
 
 ## Quick Start
 
-### Prerequisites
-
-The config runs on macOS and Linux. The Linux column names the Debian and Ubuntu package; other distributions use their own package manager, never Homebrew.
-
-| Tool | Version | macOS | Linux |
-|:-----|:--------|:------|:------|
-| Claude Code | Latest | [docs.anthropic.com](https://docs.anthropic.com/en/docs/claude-code) | [docs.anthropic.com](https://docs.anthropic.com/en/docs/claude-code) |
-| Git | >= 2.0 | Pre-installed | `sudo apt install git` |
-| Python for the hooks | 3.12 or newer, the `python3` on `PATH` | `brew install python`, since the system `python3` is older | Pre-installed on Ubuntu 24.04 and newer |
-| Python for development | 3.14, pinned in [`.mise.toml`](.mise.toml), which `make install` passes to uv, and the only version CI tests | `mise install` | `mise install`, or `uv python install 3.14` |
-| jq | >= 1.6 | `brew install jq` | `sudo apt install jq` |
-| poppler | tested with 26.12 | `brew install poppler` | `sudo apt install poppler-utils` |
-| ImageMagick | 6 or 7 | Not needed, `sips` is built in | `sudo apt install imagemagick` |
-| RTK | >= 0.23.0 | `brew install rtk` | A release binary from the [RTK installation guide](https://www.rtk-ai.app/docs/getting-started/installation/) |
-
-`cargo install rtk` installs an unrelated crate of the same name; `rtk gain` prints a savings dashboard only for the right one. poppler serves [`tools/figure-check.py`](tools/figure-check.py) and its tests. The image downscaler serves the change-marker check of [`frontend-render-gate.py`](hooks/frontend-render-gate.py): `sips` on macOS, ImageMagick on Linux.
-
-### Setup
-
-Clone the repository, then symlink its contents into the Claude config directory so the config stays in sync with git:
+[`SETUP.md`](SETUP.md) lists every tool, command and setting for macOS and Linux. The short path:
 
 ```bash
-git clone git@github.com:andrehahm/claude-rules.git
+git clone https://github.com/andrehahm/claude-rules.git
 cd claude-rules
-ln -sf "$(pwd)/"* "$HOME/.claude/"
+scripts/setup/install-macos.sh install     # macOS
+scripts/setup/install-linux.sh install     # Debian or Ubuntu
 ```
 
-### Verify
-
-Feed a hook the force-push fixture. It refuses and exits 2, the code Claude Code reads as a block:
-
-```bash
-python3 ~/.claude/hooks/dangerous-command-blocker.py < ~/.claude/tests/fixtures/bash-force-push.json; echo "exit $?"
-```
-
-Expected output:
-
-```text
-BLOCKED: Use --force-with-lease instead of --force
-Command: git push --force origin main
-exit 2
-```
-
-The rules and skills load in the next Claude Code session you open.
+The script installs the missing tools, links the clone into `$HOME/.claude` and runs the verify step from [`SETUP.md`](SETUP.md#verify). The rules and skills load in the next Claude Code session you open.
 
 ## Configuration
 
@@ -272,7 +239,7 @@ pull request before it is merged.
 
 ## Contributing
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md) covers the setup, the local gate, and the
+[`SETUP.md`](SETUP.md) covers the setup, and [`CONTRIBUTING.md`](CONTRIBUTING.md) the local gate and the
 conventions. The short version:
 
 ```bash
@@ -304,6 +271,7 @@ Each top-level folder documents itself:
 |:-----|:------|
 | Bug report or feature request | [GitHub Issues](https://github.com/andrehahm/claude-rules/issues) |
 | Security report | [Private security advisory](https://github.com/andrehahm/claude-rules/security/advisories/new) |
+| Setup | [Setup guide](SETUP.md) |
 | Contributing | [Contribution guide](CONTRIBUTING.md) |
 | Conduct | [Code of conduct](CODE_OF_CONDUCT.md) |
 
