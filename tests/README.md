@@ -35,7 +35,7 @@ A test whose code lists tracked files with `git ls-files` takes `@requires_git_c
 
 ## Drift gate
 
-`make validate` walks every registry against what is on disk and fails when the two disagree. That covers a rule or standard missing from [`rules/index.yml`](../rules/index.yml), a skill or agent missing from [`docs/skills.md`](../docs/skills.md) or [`docs/agents.md`](../docs/agents.md), a test-shaped file left in [`hooks/`](../hooks/) where the bypass smoke test would execute it, and a count check whose pattern stopped matching. That last one matters most: a check that matches nothing cannot fail, so it reports success while verifying nothing, which is how a stale number survives a green run.
+`make validate` walks every registry against what is on disk and fails when the two disagree. That covers a rule or standard missing from [`rules/index.yml`](../rules/index.yml), a skill or agent missing from [`docs/skills.md`](../docs/skills.md) or [`docs/agents.md`](../docs/agents.md), a test-shaped file left in [`hooks/`](../hooks/) where the bypass smoke test would execute it, a [`SETUP.md`](../SETUP.md) tool table that the setup scripts no longer match, and a count check whose pattern stopped matching. That last one matters most: a check that matches nothing cannot fail, so it reports success while verifying nothing, which is how a stale number survives a green run.
 
 ## CI
 

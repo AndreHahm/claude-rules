@@ -1,0 +1,629 @@
+from __future__ import annotations
+
+import hashlib
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SETUP_DIR = REPO_ROOT / "scripts" / "setup"
+LINUX = "install-linux.sh"
+MACOS = "install-macos.sh"
+PIN_FILES = (".mise.toml", "pyproject.toml", "package.json", "hooks/rtk-rewrite.py")
+REAL_TOOLS = (
+    "awk",
+    "basename",
+    "cat",
+    "cp",
+    "cut",
+    "date",
+    "dirname",
+    "git",
+    "grep",
+    "head",
+    "ln",
+    "mkdir",
+    "mktemp",
+    "mv",
+    "python3",
+    "readlink",
+    "rm",
+    "sed",
+    "sh",
+    "tar",
+    "tr",
+)
+GIT_ENV = {
+    "GIT_AUTHOR_NAME": "Setup Test",
+    "GIT_AUTHOR_EMAIL": "setup@test.invalid",
+    "GIT_COMMITTER_NAME": "Setup Test",
+    "GIT_COMMITTER_EMAIL": "setup@test.invalid",
+    "GIT_CONFIG_GLOBAL": os.devnull,
+    "GIT_CONFIG_NOSYSTEM": "1",
+}
+BLOCKING_HOOK = "import sys\nsys.exit(2)\n"
+
+
+def _pin(name: str) -> str:
+    text = (REPO_ROOT / name).read_text()
+    if name == "pyproject.toml":
+        line = next(
+            line for line in text.splitlines() if line.startswith("required-version")
+        )
+        return line.split('"==')[1].rstrip('"')
+    return text.split('"packageManager": "pnpm@')[1].split('"')[0]
+
+
+UV_PIN = _pin("pyproject.toml")
+PNPM_PIN = _pin("package.json")
+
+
+class Machine:
+    """A fake clone, a temporary HOME and a PATH of real tools plus stubs."""
+
+    def __init__(self, root: Path, system: str) -> None:
+        self.repo = root / "clone"
+        self.home = root / "home"
+        self.bin = root / "bin"
+        self.calls = root / "calls.log"
+        for folder in (self.repo, self.home, self.bin):
+            folder.mkdir()
+        self.calls.touch()
+        for tool in REAL_TOOLS:
+            found = shutil.which(tool)
+            assert found, f"{tool} is needed by the setup script tests"
+            (self.bin / tool).symlink_to(found)
+        digest_tool = next(
+            name for name in ("sha256sum", "shasum") if shutil.which(name)
+        )
+        (self.bin / digest_tool).symlink_to(shutil.which(digest_tool))
+        self.stub("uname", f'case "$1" in -m) echo x86_64 ;; *) echo {system} ;; esac')
+        # A regular user by default, whoever runs the suite; a test that needs
+        # root replaces this with its own stub.
+        user_id = self.bin / "id"
+        user_id.write_text("#!/bin/sh\necho 1000\n")
+        user_id.chmod(0o755)
+        self._clone()
+
+    def _clone(self) -> None:
+        shutil.copytree(SETUP_DIR, self.repo / "scripts" / "setup")
+        for name in PIN_FILES:
+            target = self.repo / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(REPO_ROOT / name, target)
+        (self.repo / "hooks" / "dangerous-command-blocker.py").write_text(BLOCKING_HOOK)
+        fixture = self.repo / "tests" / "fixtures" / "bash-force-push.json"
+        fixture.parent.mkdir(parents=True)
+        fixture.write_text("{}\n")
+        (self.repo / "settings.json").write_text("{}\n")
+        (self.repo / ".gitignore").write_text("build/\n")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "init")
+
+    def env(self) -> dict[str, str]:
+        return {"HOME": str(self.home), "PATH": str(self.bin), "LC_ALL": "C", **GIT_ENV}
+
+    def git(self, *args: str) -> None:
+        subprocess.run(
+            ["git", *args], cwd=self.repo, env={**os.environ, **GIT_ENV}, check=True
+        )
+
+    def stub(self, name: str, body: str) -> None:
+        path = self.bin / name
+        if path.is_symlink():
+            path.unlink()
+        path.write_text(f'#!/bin/sh\necho "{name} $*" >> "{self.calls}"\n{body}\n')
+        path.chmod(0o755)
+
+    def tool(self, name: str, version: str) -> None:
+        self.stub(name, f'echo "{name} {version}"')
+
+    def present_tier1(self) -> None:
+        for name in ("curl", "npx", "rtk"):
+            self.tool(name, "1.4.0")
+        self.tool("uv", UV_PIN)
+
+    def present_tier2(self) -> None:
+        self.stub("dpkg", "exit 0")
+        for name in ("make", "pdftoppm", "convert", "shellcheck", "ssh-keygen"):
+            self.tool(name, "1.0.0")
+        self.stub(
+            "mise",
+            'case "$1" in ls) exit 0 ;; exec) shift 2; '
+            f'if [ "$1" = pnpm ]; then echo {PNPM_PIN}; fi ;; esac',
+        )
+
+    def run(
+        self, script: str, *args: str, stdin: str = ""
+    ) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["/bin/sh", str(self.repo / "scripts" / "setup" / script), *args],
+            env=self.env(),
+            input=stdin,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+
+    def logged(self) -> str:
+        return self.calls.read_text()
+
+    def shell(self, snippet: str) -> subprocess.CompletedProcess[str]:
+        library = self.repo / "scripts" / "setup" / "setup-common.sh"
+        return subprocess.run(
+            ["/bin/sh", "-c", f'set -eu; . "{library}"; {snippet}'],
+            env=self.env(),
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+
+
+@pytest.fixture
+def linux(tmp_path: Path) -> Machine:
+    machine = Machine(tmp_path, "Linux")
+    machine.stub("apt-get", "exit 0")
+    machine.stub("sudo", '"$@"')
+    return machine
+
+
+@pytest.fixture
+def macos(tmp_path: Path) -> Machine:
+    machine = Machine(tmp_path, "Darwin")
+    machine.stub("brew", "exit 0")
+    return machine
+
+
+@pytest.mark.parametrize(
+    ("script", "system", "message"),
+    [
+        (LINUX, "Darwin", "this script is for Linux"),
+        (MACOS, "Linux", "this script is for macOS"),
+    ],
+)
+def test_each_script_refuses_the_other_platform(tmp_path, script, system, message):
+    # Arrange
+    machine = Machine(tmp_path, system)
+
+    # Act
+    result = machine.run(script, "install", "--dry-run")
+
+    # Assert
+    assert (result.returncode, message in result.stderr) == (1, True)
+
+
+def test_macos_stops_without_homebrew_and_never_installs_it(tmp_path):
+    # Arrange
+    machine = Machine(tmp_path, "Darwin")
+
+    # Act
+    result = machine.run(MACOS, "install", "--yes")
+
+    # Assert
+    assert result.returncode == 1
+    assert "Homebrew is missing" in result.stderr
+    assert machine.logged().splitlines() == ["uname -s"]
+
+
+def test_linux_stops_without_apt_get(tmp_path):
+    # Arrange
+    machine = Machine(tmp_path, "Linux")
+
+    # Act
+    result = machine.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert (result.returncode, "no apt-get" in result.stderr) == (1, True)
+
+
+@pytest.mark.parametrize("args", [(), ("remove",), ("install", "--force")])
+def test_unknown_arguments_print_usage_and_exit_2(linux, args):
+    # Arrange
+    expected = "Usage: install-linux.sh install|update"
+
+    # Act
+    result = linux.run(LINUX, *args)
+
+    # Assert
+    assert (result.returncode, expected in result.stderr) == (2, True)
+
+
+def test_help_prints_usage_and_succeeds(linux):
+    # Arrange
+    flag = "--help"
+
+    # Act
+    result = linux.run(LINUX, flag)
+
+    # Assert
+    assert (result.returncode, "--dev" in result.stdout) == (0, True)
+
+
+def test_dry_run_lists_missing_tools_and_changes_nothing(linux):
+    # Arrange
+    linux.tool("uv", UV_PIN)
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert result.returncode == 0
+    assert "missing  curl, from apt: curl ca-certificates" in result.stdout
+    assert (
+        "+ sudo apt-get install -y --no-install-recommends nodejs npm" in result.stdout
+    )
+    assert (
+        "+ download the newest rtk-x86_64-unknown-linux-musl.tar.gz from rtk-ai/rtk"
+        in result.stdout
+    )
+    assert linux.logged().count("apt-get") == 0
+    assert not (linux.home / ".claude").exists()
+
+
+def test_install_links_tracked_entries_and_skips_dotfiles_and_ignored_files(linux):
+    # Arrange
+    linux.present_tier1()
+    (linux.repo / "build").mkdir()
+
+    # Act
+    result = linux.run(LINUX, "install", "--yes")
+
+    # Assert
+    claude = linux.home / ".claude"
+    assert result.returncode == 0, result.stderr
+    assert sorted(path.name for path in claude.iterdir()) == [
+        "hooks",
+        "package.json",
+        "pyproject.toml",
+        "scripts",
+        "settings.json",
+        "tests",
+    ]
+    assert os.readlink(claude / "hooks") == str(linux.repo.resolve() / "hooks")
+    assert "the force-push fixture was blocked with exit 2" in result.stdout
+
+
+def test_a_second_install_changes_nothing_and_says_so(linux):
+    # Arrange
+    linux.present_tier1()
+    linux.run(LINUX, "install", "--yes")
+    before = linux.logged()
+
+    # Act
+    result = linux.run(LINUX, "install")
+
+    # Assert
+    assert result.returncode == 0
+    assert "Nothing to change." in result.stdout
+    assert "Apply the changes" not in result.stdout
+    assert "apt-get" not in linux.logged()[len(before) :]
+
+
+def test_a_real_file_in_the_config_folder_moves_to_a_backup(linux):
+    # Arrange
+    linux.present_tier1()
+    claude = linux.home / ".claude"
+    claude.mkdir()
+    (claude / "settings.json").write_text("mine\n")
+
+    # Act
+    result = linux.run(LINUX, "install", "--yes")
+
+    # Assert
+    backups = list(linux.home.glob(".claude-backup-*"))
+    assert result.returncode == 0, result.stderr
+    assert len(backups) == 1
+    assert (backups[0] / "settings.json").read_text() == "mine\n"
+    assert (claude / "settings.json").is_symlink()
+
+
+def test_a_config_folder_that_is_the_clone_is_left_alone(linux):
+    # Arrange
+    linux.present_tier1()
+    (linux.home / ".claude").symlink_to(linux.repo)
+
+    # Act
+    result = linux.run(LINUX, "install", "--yes")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert "is the clone itself" in result.stdout
+    assert not list(linux.home.glob(".claude-backup-*"))
+
+
+def test_declining_the_confirmation_changes_nothing(linux):
+    # Arrange
+    linux.present_tier1()
+
+    # Act
+    result = linux.run(LINUX, "install", stdin="n\n")
+
+    # Assert
+    assert result.returncode == 1
+    assert "aborted; nothing was changed" in result.stderr
+    assert not (linux.home / ".claude").exists()
+
+
+def test_update_refuses_a_dirty_clone(linux):
+    # Arrange
+    linux.present_tier1()
+    (linux.repo / "notes.txt").write_text("draft\n")
+
+    # Act
+    result = linux.run(LINUX, "update", "--dry-run")
+
+    # Assert
+    assert (result.returncode, "uncommitted changes" in result.stderr) == (1, True)
+
+
+def test_update_pulls_and_upgrades_the_managed_packages(linux):
+    # Arrange
+    linux.present_tier1()
+    linux.stub("curl", 'echo "https://github.com/rtk-ai/rtk/releases/tag/v1.4.0"')
+
+    # Act
+    result = linux.run(LINUX, "update", "--dry-run")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert "+ git -C" in result.stdout and "pull --ff-only" in result.stdout
+    assert (
+        "+ sudo apt-get install -y --no-install-recommends --only-upgrade git curl"
+        in result.stdout
+    )
+    assert "present  rtk 1.4.0" in result.stdout
+
+
+def test_update_replaces_an_rtk_older_than_the_newest_release(linux):
+    # Arrange
+    linux.present_tier1()
+    linux.tool("rtk", "1.3.0")
+    linux.stub("curl", 'echo "https://github.com/rtk-ai/rtk/releases/tag/v1.4.0"')
+
+    # Act
+    result = linux.run(LINUX, "update", "--dry-run")
+
+    # Assert
+    assert "missing  rtk 1.4.0, found 1.3.0" in result.stdout
+
+
+def test_the_uv_pin_comes_from_pyproject(linux):
+    # Arrange
+    linux.present_tier1()
+    pyproject = linux.repo / "pyproject.toml"
+    pyproject.write_text(pyproject.read_text().replace(f'"=={UV_PIN}"', '"==9.9.9"'))
+    linux.git("commit", "-q", "-am", "bump uv")
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert f"missing  uv 9.9.9, found {UV_PIN}" in result.stdout
+    assert "+ uv self update 9.9.9" in result.stdout
+
+
+def test_a_moved_pin_stops_the_script(linux):
+    # Arrange
+    pyproject = linux.repo / "pyproject.toml"
+    pyproject.write_text(
+        pyproject.read_text().replace("required-version", "pinned-version")
+    )
+    linux.git("commit", "-q", "-am", "move pin")
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert (
+        result.returncode,
+        "no uv required-version in pyproject.toml" in result.stderr,
+    ) == (1, True)
+
+
+def test_dev_adds_the_tier_2_tools(linux):
+    # Arrange
+    linux.present_tier1()
+
+    # Act
+    plain = linux.run(LINUX, "install", "--dry-run")
+    dev = linux.run(LINUX, "install", "--dev", "--dry-run")
+
+    # Assert
+    for line in (
+        "missing  make",
+        "missing  ImageMagick",
+        "missing  mise, newest release",
+        "missing  libatomic1",
+        "missing  ssh-keygen, from apt: openssh-client",
+        f"pnpm {PNPM_PIN}",
+    ):
+        assert (line in plain.stdout, line in dev.stdout) == (False, True)
+    assert "+ mise exec -- make install" in dev.stdout
+
+
+def test_dev_on_a_current_machine_only_syncs_the_lockfiles(linux):
+    # Arrange
+    linux.present_tier1()
+    linux.present_tier2()
+    linux.run(LINUX, "install", "--yes")
+    linux.git("config", "prek.managedhook", "commit-msg")
+
+    # Act
+    result = linux.run(LINUX, "install", "--dev")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert "Nothing to change." in result.stdout
+    assert "mise exec -- make install" in linux.logged()
+    assert "missing" not in result.stdout
+
+
+def test_a_prek_hook_file_from_older_git_counts_as_registered(linux):
+    # Arrange
+    linux.present_tier1()
+    linux.present_tier2()
+    linux.run(LINUX, "install", "--yes")
+    hook = linux.repo / ".git" / "hooks" / "commit-msg"
+    hook.write_text("#!/bin/sh\nexec prek hook-impl\n")
+
+    # Act
+    result = linux.run(LINUX, "install", "--dev")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert "present  git hooks registered with prek" in result.stdout
+
+
+def test_root_runs_apt_get_without_sudo(linux):
+    # Arrange
+    linux.present_tier1()
+    (linux.bin / "curl").unlink()
+    linux.stub("id", "echo 0")
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert (
+        "+ apt-get install -y --no-install-recommends curl ca-certificates"
+        in result.stdout
+    )
+    assert "sudo" not in result.stdout
+
+
+def test_a_missing_optional_tool_is_reported_not_installed(linux):
+    # Arrange
+    linux.present_tier1()
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert (
+        "Optional tools not installed: gh ast-grep agent-browser notify-send"
+        in result.stdout
+    )
+
+
+def test_macos_installs_missing_tools_with_homebrew(macos):
+    # Arrange
+    macos.tool("uv", UV_PIN)
+    macos.tool("make", "3.81")
+
+    # Act
+    result = macos.run(MACOS, "install", "--dev", "--dry-run")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    for line in (
+        "+ brew install node",
+        "+ brew install rtk",
+        "+ brew install mise",
+        "+ brew install poppler",
+    ):
+        assert line in result.stdout
+
+
+def test_macos_upgrades_an_rtk_below_the_hook_minimum(macos):
+    # Arrange
+    macos.present_tier1()
+    macos.tool("rtk", "0.20.0")
+
+    # Act
+    result = macos.run(MACOS, "install", "--dry-run")
+
+    # Assert
+    assert "+ brew upgrade rtk" in result.stdout
+
+
+def test_macos_update_upgrades_only_outdated_formulae(macos):
+    # Arrange
+    macos.present_tier1()
+    macos.stub("brew", 'if [ "$1 $3" = "outdated node" ]; then echo node; fi')
+
+    # Act
+    result = macos.run(MACOS, "update", "--dry-run")
+
+    # Assert
+    assert "+ brew upgrade node\n" in result.stdout
+
+
+def test_macos_stops_when_make_is_missing(macos):
+    # Arrange
+    macos.present_tier1()
+
+    # Act
+    result = macos.run(MACOS, "install", "--dev", "--dry-run")
+
+    # Assert
+    assert (result.returncode, "xcode-select --install" in result.stderr) == (1, True)
+
+
+@pytest.mark.parametrize(
+    ("have", "want", "verdict"),
+    [
+        ("3.14", "3.13", 0),
+        ("3.13", "3.13", 0),
+        ("3.12", "3.13", 1),
+        ("1.10.0", "1.9", 0),
+        ("0.9", "0.23", 1),
+    ],
+)
+def test_version_ge_compares_each_dotted_part_as_a_number(linux, have, want, verdict):
+    # Arrange
+    snippet = f"version_ge {have} {want}"
+
+    # Act
+    result = linux.shell(snippet)
+
+    # Assert
+    assert result.returncode == verdict
+
+
+def test_a_checksum_mismatch_stops_before_anything_is_unpacked(linux, tmp_path):
+    # Arrange
+    archive = tmp_path / "tool.tar.gz"
+    archive.write_bytes(b"payload")
+    sums = tmp_path / "sums"
+    sums.write_text(f"{'0' * 64}  ./tool.tar.gz\n")
+
+    # Act
+    result = linux.shell(f'verify_checksum "{archive}" "{sums}" tool.tar.gz')
+
+    # Assert
+    assert (result.returncode, "checksum mismatch" in result.stderr) == (1, True)
+
+
+def test_a_matching_checksum_passes(linux, tmp_path):
+    # Arrange
+    archive = tmp_path / "tool.tar.gz"
+    archive.write_bytes(b"payload")
+    sums = tmp_path / "sums"
+    sums.write_text(f"{hashlib.sha256(b'payload').hexdigest()}  tool.tar.gz\n")
+
+    # Act
+    result = linux.shell(f'verify_checksum "{archive}" "{sums}" tool.tar.gz')
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+
+
+def test_an_asset_missing_from_the_checksum_file_stops(linux, tmp_path):
+    # Arrange
+    sums = tmp_path / "sums"
+    sums.write_text(f"{'0' * 64}  other.tar.gz\n")
+
+    # Act
+    result = linux.shell(f'verify_checksum /dev/null "{sums}" tool.tar.gz')
+
+    # Assert
+    assert (result.returncode, "no checksum for tool.tar.gz" in result.stderr) == (
+        1,
+        True,
+    )

@@ -39,6 +39,8 @@ ANY_HEREDOC_RE = re.compile(
 )
 SHORT_CLUSTER_RE = re.compile(r"-[a-zA-Z]+")
 COMMIT_INVOCATION_RE = re.compile(r"\bgit\b[^\n|;&]*?\bcommit\b")
+# Messages git writes itself, for a merge or for a commit that autosquash folds.
+GIT_GENERATED_RE = re.compile(r"^(Merge |fixup! |squash! |amend! )")
 
 
 def _read_payload() -> tuple[str, str]:
@@ -238,11 +240,39 @@ def _validate(message: str, command: str) -> int:
     return _block(body, reason, command)
 
 
-def main() -> int:
+def _git_message(path: str) -> str | None:
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        sys.stderr.write(f"{HOOK_NAME}: cannot read {path}: {error}\n")
+        return None
+    kept = [line for line in text.splitlines() if not line.startswith("#")]
+    return "\n".join(kept).strip()
+
+
+# The git commit-msg hook mode: git passes the path of the message file.
+def _check_message_file(path: str) -> int:
+    command = f"commit-msg {path}"
+    message = _git_message(path)
+    if message is None:
+        return _block(
+            "BLOCKED: the commit message file could not be read.\n",
+            "message file unreadable",
+            command,
+        )
+    if not message or GIT_GENERATED_RE.match(message):
+        return 0
+    return _validate(message, command)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
     if os.environ.get(ENV_DISABLE) == "1":
         return 0
     if is_bypassed(HOOK_NAME):
         return 0
+    if args:
+        return _check_message_file(args[0])
     command, cwd = _read_payload()
     if not COMMIT_RE.search(strip_git_global_options(command)):
         return 0

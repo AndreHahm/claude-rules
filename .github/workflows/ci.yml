@@ -55,6 +55,16 @@ jobs:
       - name: Python format check (ruff format)
         run: make format-check
 
+      - name: Install ShellCheck when the runner image lacks it
+        run: |
+          if ! command -v shellcheck >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends shellcheck
+          fi
+
+      - name: Shell lint (ShellCheck)
+        run: make lint-sh
+
       - name: Validate counts
         run: python3 .github/scripts/validate-counts.py
 
@@ -130,6 +140,9 @@ jobs:
 
       - name: Validate checklist counts
         run: python3 .github/scripts/validate-checklist-counts.py
+
+      - name: Validate SETUP.md against the setup scripts
+        run: python3 .github/scripts/validate-setup-drift.py
 
   workflow-lint:
     name: Workflow lint (actionlint + yamllint)

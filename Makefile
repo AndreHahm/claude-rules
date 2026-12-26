@@ -23,6 +23,7 @@ TYPECHECK_PATHS := hooks/mutation-method-blocker.py \
                    .github/scripts/generate-index.py \
                    .github/scripts/validate-standard-versions.py \
                    .github/scripts/validate-release-config.py \
+                   .github/scripts/validate-setup-drift.py \
                    hooks/markdown-link-discipline.py \
                    hooks/frontend-render-gate.py \
                    hooks/coverage-exclusion-guard.py \
@@ -116,7 +117,7 @@ PYTEST_N   ?= auto
 PYTEST_OPTS = $(if $(PYTEST_K),-k '$(PYTEST_K)',) $(if $(PYTEST_M),-m '$(PYTEST_M)',)
 
 .PHONY: help install test test-fast test-cov test-analyzers test-smoke benchmark mutation-scan test-all \
-        lint lint-py lint-yaml lint-actions lint-workflows lint-md lint-skills \
+        lint lint-py lint-yaml lint-actions lint-workflows lint-md lint-skills lint-sh \
         format format-check typecheck validate validate-structure index index-check standard-versions \
         clean clean-pyc clean-cov
 
@@ -131,7 +132,8 @@ help:
 	@echo "  benchmark    Hold every hook under 500 ms, as CI does"
 	@echo "  mutation-scan  Scan tracked JS and TS files for in-place mutation, as CI does"
 	@echo "  test-all     test-cov + test-smoke + benchmark + mutation-scan + lint + typecheck + validate"
-	@echo "  lint         All linters: ruff + actionlint + yamllint + zizmor + markdownlint + lint-skills"
+	@echo "  lint         All linters: ruff + actionlint + yamllint + zizmor + markdownlint + lint-skills + shellcheck"
+	@echo "  lint-sh      ShellCheck over the setup scripts; fails when ShellCheck is not installed"
 	@echo "  lint-skills  tools/lint-skills.py --strict over every skill"
 	@echo "  lint-md      markdownlint-cli2 over the rules, standards, skills, docs and top-level Markdown"
 	@echo "  lint-py      ruff check over LINT_PATHS"
@@ -185,7 +187,11 @@ mutation-scan:
 
 test-all: test-cov test-smoke benchmark mutation-scan lint typecheck validate
 
-lint: lint-py lint-yaml lint-actions lint-workflows lint-md lint-skills
+lint: lint-py lint-yaml lint-actions lint-workflows lint-md lint-skills lint-sh
+
+lint-sh:
+	@command -v shellcheck >/dev/null || { echo "shellcheck is not installed; SETUP.md lists it" >&2; exit 1; }
+	shellcheck -x scripts/setup/*.sh
 
 lint-skills:
 	$(PYTHON) tools/lint-skills.py --strict
@@ -202,7 +208,7 @@ standard-versions:
 lint-md:
 	pnpm exec markdownlint-cli2 "rules/*.md" "rules/lang/*.md" "standards/*.md" \
 	  "skills/*/SKILL.md" "checklists/*.md" "CLAUDE.md" "README.md" \
-	  "CONTRIBUTING.md" "SECURITY.md" "CODE_OF_CONDUCT.md" "docs/*.md" "docs/templates/*.md" \
+	  "CONTRIBUTING.md" "SETUP.md" "SECURITY.md" "CODE_OF_CONDUCT.md" "docs/*.md" "docs/templates/*.md" \
 	  "examples/README.md" "plugins/README.md" "scripts/README.md" \
 	  "tests/README.md" "tools/README.md"
 
@@ -227,7 +233,8 @@ validate: validate-structure index-check standard-versions
 	              validate-cross-refs validate-registry-drift \
 	              validate-normative-keywords validate-checklist-counts \
 	              validate-instruction-budget validate-public-content \
-	              validate-hook-warnings validate-release-config; do \
+	              validate-hook-warnings validate-release-config \
+	              validate-setup-drift; do \
 	  printf '%-34s ' "$$script"; \
 	  if output=$$($(PYTHON) .github/scripts/$$script.py 2>&1); then \
 	    echo PASS; \
