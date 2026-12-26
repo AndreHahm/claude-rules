@@ -19,6 +19,7 @@ from hooks._lib import (  # noqa: E402
     comment_regions,
     dangerous_command_push,
     hook_profile,
+    llvm_tools,
     outgoing_commits,
     suppression,
 )
@@ -219,7 +220,8 @@ def test_clang_tidy_falls_back_to_a_known_install_when_not_on_path(
     installed = tmp_path / "clang-tidy"
     installed.write_text("", encoding="utf-8")
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
-    monkeypatch.setattr(analyzer_runs, "CLANG_TIDY_FALLBACKS", (str(installed),))
+    monkeypatch.setattr(llvm_tools, "LLVM_PREFIXES", (str(tmp_path),))
+    monkeypatch.setattr(llvm_tools, "LLVM_VERSIONED", str(tmp_path / "none-*"))
 
     # Act
     result = analyzer_runs.resolve_binary("clang-tidy")
@@ -237,12 +239,8 @@ def test_clang_tidy_falls_back_to_the_newest_versioned_linux_install(
         folder.mkdir(parents=True)
         (folder / "clang-tidy").write_text("", encoding="utf-8")
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
-    monkeypatch.setattr(analyzer_runs, "CLANG_TIDY_FALLBACKS", ())
-    monkeypatch.setattr(
-        analyzer_runs,
-        "CLANG_TIDY_VERSIONED",
-        str(tmp_path / "llvm-*" / "bin" / "clang-tidy"),
-    )
+    monkeypatch.setattr(llvm_tools, "LLVM_PREFIXES", ())
+    monkeypatch.setattr(llvm_tools, "LLVM_VERSIONED", str(tmp_path / "llvm-*" / "bin"))
 
     # Act
     result = analyzer_runs.resolve_binary("clang-tidy")
@@ -256,7 +254,7 @@ def test_an_llvm_path_without_a_version_sorts_last():
     path = "/opt/llvm/bin/clang-tidy"
 
     # Act
-    version = analyzer_runs._llvm_version(path)
+    version = llvm_tools.llvm_version(path)
 
     # Assert
     assert version == 0
