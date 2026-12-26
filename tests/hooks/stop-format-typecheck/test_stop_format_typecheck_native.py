@@ -1,9 +1,17 @@
 from __future__ import annotations
+import json
 import shutil
+import sys
 from pathlib import Path
 import pytest
 from faker import Faker
-from _stop_format_typecheck_helpers import _format_calls, _run
+from _lib import llvm_tools
+from _stop_format_typecheck_helpers import (
+    _format_calls,
+    _load,
+    _make_recording_stub,
+    _run,
+)
 
 GRADLE_PLUGIN = (
     'plugins {\n    id("org.jlleitschuh.gradle.ktlint") version "14.2.0"\n}\n'
@@ -71,6 +79,49 @@ def test_c_sources_are_left_alone_without_a_clang_format_file(
 
     # Assert
     assert (result.returncode, calls) == (0, [])
+
+
+def test_c_sources_are_left_alone_when_clang_format_is_installed_nowhere(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, faker: Faker
+) -> None:
+    # Arrange
+    module = _load("_sft_llvm_missing")
+    monkeypatch.setenv("PATH", str(Path(sys.executable).parent))
+    monkeypatch.setattr(llvm_tools, "LLVM_PREFIXES", ())
+    monkeypatch.setattr(llvm_tools, "LLVM_VERSIONED", str(tmp_path / "llvm-*" / "bin"))
+    text = f"{faker.word()}\n"
+    source = tmp_path / "a.c"
+    source.write_text(text, encoding="utf-8")
+
+    # Act
+    module._format_all({"c": [str(source)]})
+
+    # Assert
+    assert source.read_text(encoding="utf-8") == text
+
+
+def test_clang_format_is_found_beside_a_versioned_llvm_install(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, faker: Faker
+) -> None:
+    # Arrange
+    module = _load("_sft_llvm")
+    llvm_bin = tmp_path / "llvm-18" / "bin"
+    llvm_bin.mkdir(parents=True)
+    log = tmp_path / "calls.json"
+    _make_recording_stub(llvm_bin, "clang-format", log)
+    monkeypatch.setenv("PATH", str(Path(sys.executable).parent))
+    monkeypatch.setattr(llvm_tools, "LLVM_PREFIXES", ())
+    monkeypatch.setattr(llvm_tools, "LLVM_VERSIONED", str(tmp_path / "llvm-*" / "bin"))
+    source = tmp_path / "a.c"
+    source.write_text(f"{faker.word()}\n", encoding="utf-8")
+
+    # Act
+    module._format_all({"c": [str(source)]})
+
+    # Assert
+    assert json.loads(log.read_text()) == [
+        {"tool": "clang-format", "args": ["-i", str(source)]}
+    ]
 
 
 @pytest.mark.parametrize(

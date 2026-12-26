@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-import glob
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -42,15 +40,10 @@ from .analyzer_parsers import (
     parse_ty,
 )
 from .install_hints import InstallHint, apt, brew, release
+from .llvm_tools import LLVM_TOOLS, find_llvm_tool
 from .shell_scripts import shebang_language, zsh_precheck
 
 TOOL_TIMEOUT_S = 240
-CLANG_TIDY_FALLBACKS = (
-    "/opt/homebrew/opt/llvm/bin/clang-tidy",
-    "/usr/local/opt/llvm/bin/clang-tidy",
-)
-CLANG_TIDY_VERSIONED = "/usr/lib/llvm-*/bin/clang-tidy"
-LLVM_VERSION = re.compile(r"llvm-(\d+)")
 CLANG_TIDY_HINT = InstallHint(brew("llvm"), apt("clang-tidy"))
 CLIPPY_INSTALL = "run `rustup component add clippy`"
 SQLFLUFF_INSTALL = "run `uv tool install sqlfluff`"
@@ -87,27 +80,9 @@ class RunResult:
 
 
 def resolve_binary(binary: str) -> str | None:
-    found = shutil.which(binary)
-    if found or binary != "clang-tidy":
-        return found
-    return next(
-        (
-            candidate
-            for candidate in _clang_tidy_candidates()
-            if Path(candidate).is_file()
-        ),
-        None,
-    )
-
-
-def _llvm_version(path: str) -> int:
-    match = LLVM_VERSION.search(path)
-    return int(match.group(1)) if match else 0
-
-
-def _clang_tidy_candidates() -> tuple[str, ...]:
-    versioned = sorted(glob.glob(CLANG_TIDY_VERSIONED), key=_llvm_version, reverse=True)
-    return (*CLANG_TIDY_FALLBACKS, *versioned)
+    if binary in LLVM_TOOLS:
+        return find_llvm_tool(binary)
+    return shutil.which(binary)
 
 
 def _rules(*names: str) -> frozenset[str]:

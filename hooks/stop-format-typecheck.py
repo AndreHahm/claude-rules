@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _lib.hook_warning import emit_warning  # noqa: E402
+from _lib.llvm_tools import find_llvm_tool  # noqa: E402
 from _lib.project_scope import walk_up  # noqa: E402
 
 from _lib.bypass import is_bypassed  # noqa: E402
@@ -245,7 +246,6 @@ BUCKET_COMMANDS = {
     "prettier": ("prettier", "--write"),
     "go": ("gofmt", "-w"),
     "shell": ("shfmt", "-w"),
-    "c": ("clang-format", "-i"),
     "kotlin": ("ktlint", "--format"),
     "sql": ("sqlfluff", "fix"),
 }
@@ -280,6 +280,12 @@ def _format_rust(files: list[str]) -> None:
         _format_with("rustfmt", path)
 
 
+def _format_c(files: list[str]) -> None:
+    binary = find_llvm_tool("clang-format")
+    if binary is not None:
+        _run_quietly([binary, "-i", *files])
+
+
 def _format_swift(files: list[str]) -> None:
     if shutil.which("swift-format"):
         _format_with("swift-format", "format", "--in-place", *files)
@@ -290,6 +296,7 @@ def _format_swift(files: list[str]) -> None:
 BUCKET_RUNNERS = {
     "python": _format_python,
     "rust": _format_rust,
+    "c": _format_c,
     "swift": _format_swift,
 }
 
