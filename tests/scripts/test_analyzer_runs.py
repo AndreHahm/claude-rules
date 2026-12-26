@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dataclasses
 import sys
 from pathlib import Path
 
@@ -221,3 +222,81 @@ def test_a_tool_that_cannot_start_is_a_failure(tmp_path, monkeypatch):
 
     # Assert
     assert result.failure.startswith("swiftlint could not start:")
+
+
+def _refuse_to_execute(_invocation):
+    raise AssertionError("a skipped analyzer must not start a process")
+
+
+def test_a_precheck_reason_skips_without_starting_the_tool(tmp_path, monkeypatch):
+    # Arrange
+    _stub_tool(tmp_path, "swiftlint", "exit 9")
+    monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
+    monkeypatch.setattr("_lib.analyzer_runs._execute", _refuse_to_execute)
+    analyzer = dataclasses.replace(
+        ANALYZERS["swift"], precheck=lambda _path: "no project file"
+    )
+    source = tmp_path / "a.swift"
+    source.write_text("var x = 1\n", encoding="utf-8")
+
+    # Act
+    result = run(analyzer, source)
+
+    # Assert
+    assert (result.skipped, result.failure, result.findings) == (
+        "swiftlint skipped: no project file",
+        "",
+        (),
+    )
+
+
+def test_a_precheck_skip_needs_no_installed_tool(tmp_path, monkeypatch):
+    # Arrange
+    monkeypatch.setenv("PATH", str(tmp_path))
+    analyzer = dataclasses.replace(
+        ANALYZERS["swift"], precheck=lambda _path: "no project file"
+    )
+    source = tmp_path / "a.swift"
+    source.write_text("var x = 1\n", encoding="utf-8")
+
+    # Act
+    result = run(analyzer, source)
+
+    # Assert
+    assert (result.skipped, result.failure) == (
+        "swiftlint skipped: no project file",
+        "",
+    )
+
+
+def test_an_advisory_timeout_is_a_skip(tmp_path, monkeypatch):
+    # Arrange
+    _stub_tool(tmp_path, "swiftlint", "sleep 5")
+    monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
+    monkeypatch.setattr("_lib.analyzer_runs.TOOL_TIMEOUT_S", 1)
+    analyzer = dataclasses.replace(ANALYZERS["swift"], timeout_is_advisory=True)
+    source = tmp_path / "a.swift"
+    source.write_text("var x = 1\n", encoding="utf-8")
+
+    # Act
+    result = run(analyzer, source)
+
+    # Assert
+    assert (result.skipped, result.failure) == (
+        "swiftlint did not finish within 1 seconds",
+        "",
+    )
+
+
+def test_existing_analyzers_keep_the_blocking_defaults():
+    # Arrange
+    probe = Path("a.x")
+
+    # Act
+    settings = {
+        (analyzer.precheck(probe), analyzer.timeout_is_advisory)
+        for analyzer in ANALYZERS.values()
+    }
+
+    # Assert
+    assert settings == {("", False)}

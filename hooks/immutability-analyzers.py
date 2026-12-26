@@ -86,6 +86,8 @@ def _review_file(path: Path) -> Review:
         result = run(analyzer, path)
         if result.failure:
             blocking = [*blocking, f"{path}: {result.failure}"]
+        if result.skipped:
+            advisory = [*advisory, f"{path}: {result.skipped}"]
         verdicts = [
             _classify(analyzer, f, changed)
             for f in result.findings

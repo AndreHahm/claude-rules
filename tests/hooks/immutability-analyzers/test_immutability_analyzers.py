@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import dataclasses
+import importlib.util
 import json
 import os
 import subprocess
@@ -308,3 +310,36 @@ def test_an_edited_hdl_file_is_not_queued(run_hook, workspace):
 
     # Assert
     assert (result.code, result.stdout) == (0, "")
+
+
+def _load_hook(monkeypatch):
+    script = Path(__file__).resolve().parents[3] / "hooks" / f"{HOOK}.py"
+    spec = importlib.util.spec_from_file_location("immutability_analyzers_mod", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, module)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_a_skipped_analyzer_is_listed_as_advisory_and_never_blocks(
+    tmp_path, monkeypatch
+):
+    # Arrange
+    module = _load_hook(monkeypatch)
+    analyzer = dataclasses.replace(
+        module.analyzers_for(Path("a.swift"))[0],
+        precheck=lambda _path: "no project file",
+    )
+    monkeypatch.setattr(module, "analyzers_for", lambda _path: (analyzer,))
+    source = tmp_path / "a.swift"
+    source.write_text("let x = 1\n", encoding="utf-8")
+
+    # Act
+    review = module._review_file(source.resolve())
+
+    # Assert
+    assert review == module.Review(
+        blocking=(),
+        advisory=(f"{source.resolve()}: swiftlint skipped: no project file",),
+    )

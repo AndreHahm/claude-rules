@@ -7,7 +7,7 @@ tags: [architecture]
 core: null
 triggers: [immutable, immutability, mutation, mutate, readonly, read-only, frozen, freeze, defensive copy, persistent data structure, structural sharing, append-only, event sourcing, audit trail, ledger, value object, copy-on-write, frozen dataclass, final field, record type, static mut, refcell, const correctness, constexpr, static const, mutable constant, data class, val, var, init accessor, record struct, must_be_immutable, freezed, package-level var, global state, mutable default]
 enforced-by: [hooks/mutation-method-blocker.py, hooks/python-mutation-guard.py, hooks/polyglot-immutability-guard.py, hooks/immutability-analyzers.py]
-version: 1.2.0
+version: 1.3.0
 ---
 
 # Immutability Across Languages
@@ -178,7 +178,7 @@ Three layers enforce the directives:
 
 1. Write-time hooks block the change before it lands; see Enforcement.
 2. [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) records every in-scope file edited in a turn and, at the end of the turn, runs that language's analyzer with the configuration in [`../analyzers/`](../analyzers/). The configuration is passed explicitly, so a project's own lint config cannot drop a directive.
-3. Findings on lines changed against `HEAD` block the end of the turn; findings on untouched lines are listed as advisory, so a legacy file never blocks an unrelated edit. A missing or crashing analyzer blocks. When identical findings survive one block, they are shown to the user instead of blocking again.
+3. Findings on lines changed against `HEAD` block the end of the turn; findings on untouched lines are listed as advisory, so a legacy file never blocks an unrelated edit. A missing or crashing analyzer blocks. A file the tool cannot analyze by design is listed as advisory with the reason. When identical findings survive one block, they are shown to the user instead of blocking again.
 
 | Language | Tool | Rule | Severity |
 |----------|------|------|----------|
