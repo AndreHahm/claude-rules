@@ -41,24 +41,45 @@ FORMATTER_CONFIGS = {
         "prettier.config.cjs",
         "prettier.config.mjs",
     ),
+    "oxfmt": (".oxfmtrc.json", ".oxfmtrc.jsonc", "oxfmt.config.ts", "oxfmt.config.mts"),
     "python": ("ruff.toml", ".ruff.toml"),
     "shfmt": (),
+    "clang-format": (".clang-format", "_clang-format"),
+    "ktlint": (),
+    "swift-format": (".swift-format",),
+    "sqlfluff": (".sqlfluff",),
 }
 MANIFEST_MENTIONS = {
-    "prettier": ("package.json", re.compile(r'"prettier"')),
+    "prettier": (("package.json", re.compile(r'"prettier"')),),
     "python": (
-        "pyproject.toml",
-        re.compile(r"""\[tool\.(?:ruff|black)\b|["'](?:ruff|black)\b"""),
-    ),
-    "shfmt": (
-        ".editorconfig",
-        re.compile(
-            r"^\s*\[[^\]]*\b(?:sh|bash|zsh)\b|^\s*(?:shell_variant|binary_next_line"
-            r"|switch_case_indent|space_redirects|keep_padding|function_next_line)\b",
-            re.MULTILINE,
+        (
+            "pyproject.toml",
+            re.compile(r"""\[tool\.(?:ruff|black)\b|["'](?:ruff|black)\b"""),
         ),
     ),
+    "shfmt": (
+        (
+            ".editorconfig",
+            re.compile(
+                r"^\s*\[[^\]]*\b(?:sh|bash|zsh)\b|^\s*(?:shell_variant|binary_next_line"
+                r"|switch_case_indent|space_redirects|keep_padding|function_next_line)\b",
+                re.MULTILINE,
+            ),
+        ),
+    ),
+    "ktlint": (
+        (".editorconfig", re.compile(r"^\s*ktlint_\w+\s*=", re.MULTILINE)),
+        (
+            "build.gradle.kts",
+            re.compile(r'id\(\s*"org\.jlleitschuh\.gradle\.ktlint"\s*\)'),
+        ),
+        ("build.gradle.kts", re.compile(r"com\.diffplug\.spotless[\s\S]*\bktlint\(")),
+    ),
+    "sqlfluff": (
+        ("pyproject.toml", re.compile(r"^\s*\[tool\.sqlfluff\b", re.MULTILINE)),
+    ),
 }
+WEB_TOOLS = ("oxfmt", "prettier")
 TSC_TIMEOUT_SECONDS = 60
 FORMATTER_TIMEOUT_SECONDS = 60
 
@@ -75,10 +96,33 @@ PRETTIER_EXTS = {
     "yaml",
     "yml",
 }
+OXFMT_EXTS = PRETTIER_EXTS | {
+    "mjs",
+    "cjs",
+    "mts",
+    "cts",
+    "jsonc",
+    "json5",
+    "less",
+    "pcss",
+    "postcss",
+    "graphql",
+    "gql",
+    "graphqls",
+    "toml",
+    "markdown",
+    "htm",
+    "xhtml",
+    "vue",
+}
 PYTHON_EXTS = {"py"}
 GO_EXTS = {"go"}
 RUST_EXTS = {"rs"}
 SHELL_EXTS = {"sh", "bash", "zsh"}
+C_EXTS = {"c", "h", "cc", "cpp", "cxx", "hh", "hpp"}
+KOTLIN_EXTS = {"kt", "kts"}
+SWIFT_EXTS = {"swift"}
+SQL_EXTS = {"sql"}
 TS_EXTS = {"ts", "tsx"}
 
 
@@ -112,23 +156,37 @@ def _claim(batch: Path) -> list[str]:
         claimed.unlink(missing_ok=True)
 
 
-def _manifest_configures(tool: str, directory: Path) -> bool:
-    name, mention = MANIFEST_MENTIONS.get(tool, ("", None))
-    manifest = directory / name
-    if mention is None or not manifest.is_file():
+def _mentions(manifest: Path, pattern: re.Pattern[str]) -> bool:
+    if not manifest.is_file():
         return False
-    return mention.search(manifest.read_text(encoding="utf-8")) is not None
+    text = manifest.read_text(encoding="utf-8", errors="replace")
+    return pattern.search(text) is not None
+
+
+def _configured_in(tool: str, directory: Path) -> bool:
+    return any(
+        (directory / marker).is_file() for marker in FORMATTER_CONFIGS[tool]
+    ) or any(
+        _mentions(directory / name, pattern)
+        for name, pattern in MANIFEST_MENTIONS.get(tool, ())
+    )
 
 
 def configured(tool: str, path: Path) -> bool:
-    markers = FORMATTER_CONFIGS.get(tool)
-    if markers is None:
+    if tool not in FORMATTER_CONFIGS:
         return True
     return any(
-        any((directory / marker).is_file() for marker in markers)
-        or _manifest_configures(tool, directory)
+        _configured_in(tool, directory)
         for directory in walk_up(path.parent, limit=CONFIG_SEARCH_LIMIT)
     )
+
+
+def _web_tool(path: Path) -> str | None:
+    for directory in walk_up(path.parent, limit=CONFIG_SEARCH_LIMIT):
+        tool = next((t for t in WEB_TOOLS if _configured_in(t, directory)), None)
+        if tool is not None:
+            return tool
+    return None
 
 
 def _run_quietly(argv: list[str]) -> None:
@@ -159,17 +217,44 @@ def _find_ts_workspace(path: Path) -> Path | None:
 
 
 EXTENSION_BUCKETS = (
-    (PRETTIER_EXTS, "prettier"),
     (PYTHON_EXTS, "python"),
     (GO_EXTS, "go"),
     (RUST_EXTS, "rust"),
     (SHELL_EXTS, "shell"),
+    (C_EXTS, "c"),
+    (KOTLIN_EXTS, "kotlin"),
+    (SWIFT_EXTS, "swift"),
+    (SQL_EXTS, "sql"),
 )
-BUCKET_TOOL = {"prettier": "prettier", "shell": "shfmt"}
+BUCKET_TOOL = {
+    "shell": "shfmt",
+    "c": "clang-format",
+    "kotlin": "ktlint",
+    "swift": "swift-format",
+    "sql": "sqlfluff",
+}
+BUCKET_COMMANDS = {
+    "oxfmt": ("oxfmt", "--write"),
+    "prettier": ("prettier", "--write"),
+    "go": ("gofmt", "-w"),
+    "shell": ("shfmt", "-w"),
+    "c": ("clang-format", "-i"),
+    "kotlin": ("ktlint", "--format"),
+    "sql": ("sqlfluff", "fix"),
+}
+
+
+def _web_bucket(path: Path, ext: str) -> str | None:
+    tool = _web_tool(path)
+    if tool == "oxfmt" or (tool == "prettier" and ext in PRETTIER_EXTS):
+        return tool
+    return None
 
 
 def _bucket(path: Path) -> str | None:
     ext = path.suffix.lstrip(".").lower()
+    if ext in OXFMT_EXTS:
+        return _web_bucket(path, ext)
     name = next((bucket for exts, bucket in EXTENSION_BUCKETS if ext in exts), None)
     if name is None or not configured(BUCKET_TOOL.get(name, name), path):
         return None
@@ -183,17 +268,32 @@ def _format_python(files: list[str]) -> None:
         _format_with("black", "--quiet", *files)
 
 
-def _format_all(buckets: dict[str, list[str]]) -> None:
-    if buckets.get("prettier"):
-        _format_with("prettier", "--write", *buckets["prettier"])
-    if buckets.get("python"):
-        _format_python(buckets["python"])
-    if buckets.get("go"):
-        _format_with("gofmt", "-w", *buckets["go"])
-    for path in buckets.get("rust", []):
+def _format_rust(files: list[str]) -> None:
+    for path in files:
         _format_with("rustfmt", path)
-    if buckets.get("shell"):
-        _format_with("shfmt", "-w", *buckets["shell"])
+
+
+def _format_swift(files: list[str]) -> None:
+    if shutil.which("swift-format"):
+        _format_with("swift-format", "format", "--in-place", *files)
+    elif shutil.which("swift"):
+        _format_with("swift", "format", "--in-place", *files)
+
+
+BUCKET_RUNNERS = {
+    "python": _format_python,
+    "rust": _format_rust,
+    "swift": _format_swift,
+}
+
+
+def _format_all(buckets: dict[str, list[str]]) -> None:
+    for name, files in buckets.items():
+        command = BUCKET_COMMANDS.get(name)
+        if command is None:
+            BUCKET_RUNNERS[name](files)
+        else:
+            _format_with(*command, *files)
 
 
 def _tsc_report(workspace: Path) -> str | None:
