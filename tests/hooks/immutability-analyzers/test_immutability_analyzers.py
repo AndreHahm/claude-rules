@@ -39,11 +39,9 @@ def _git(repo: Path, *args: str) -> None:
 def workspace(tmp_path: Path) -> dict[str, object]:
     stubs = tmp_path / "stubs"
     stubs.mkdir()
-    pyright = stubs / "pyright"
-    pyright.write_text(
-        "#!/bin/sh\necho '{\"generalDiagnostics\": []}'\n", encoding="utf-8"
-    )
-    pyright.chmod(0o755)
+    ty = stubs / "ty"
+    ty.write_text("#!/bin/sh\necho '[]'\n", encoding="utf-8")
+    ty.chmod(0o755)
     ruff_dir = str(Path(sys.executable).parent)
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -252,22 +250,20 @@ def test_other_events_do_nothing(run_hook, workspace):
 
 def test_rules_outside_the_catalog_are_ignored(run_hook, workspace, tmp_path):
     # Arrange
-    pyright = Path(workspace["env"]["PATH"].split(os.pathsep)[0]) / "pyright"
-    report = {
-        "generalDiagnostics": [
-            {
-                "file": "X",
-                "rule": "reportMissingImports",
-                "range": {"start": {"line": 0}},
-                "message": "m",
-            }
-        ]
-    }
-    pyright.write_text(f"#!/bin/sh\necho '{json.dumps(report)}'\n", encoding="utf-8")
+    ty = Path(workspace["env"]["PATH"].split(os.pathsep)[0]) / "ty"
     source = workspace["repo"] / "core.py"
     source.write_text(CLEAN_PY, encoding="utf-8")
-    report["generalDiagnostics"][0]["file"] = str(source.resolve())
-    pyright.write_text(f"#!/bin/sh\necho '{json.dumps(report)}'\n", encoding="utf-8")
+    report = [
+        {
+            "check_name": "unresolved-import",
+            "description": "m",
+            "location": {
+                "path": str(source.resolve()),
+                "positions": {"begin": {"line": 1}},
+            },
+        }
+    ]
+    ty.write_text(f"#!/bin/sh\necho '{json.dumps(report)}'\n", encoding="utf-8")
     _record(run_hook, workspace["env"], source)
 
     # Act

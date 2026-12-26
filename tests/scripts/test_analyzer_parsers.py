@@ -14,9 +14,9 @@ from _lib.analyzer_parsers import (  # noqa: E402
     parse_checkstyle,
     parse_clang_tidy,
     parse_golangci,
-    parse_pyright,
     parse_ruff,
     parse_swiftlint,
+    parse_ty,
 )
 
 
@@ -88,34 +88,59 @@ def test_parse_ruff_reads_codes():
     assert findings == (RawFinding("/r/a.py", 12, "B006", "Do not use mutable"),)
 
 
-def test_parse_pyright_converts_zero_based_lines():
+def _ty_entry(check: str, description: str, line: int) -> dict[str, object]:
+    return {
+        "check_name": check,
+        "description": description,
+        "location": {"path": "a.py", "positions": {"begin": {"line": line}}},
+    }
+
+
+def test_parse_ty_reads_gitlab_output_and_splits_final_assignments():
     # Arrange
     output = json.dumps(
-        {
-            "generalDiagnostics": [
-                {
-                    "file": "/r/a.py",
-                    "rule": "reportConstantRedefinition",
-                    "range": {"start": {"line": 9}},
-                    "message": "constant",
-                },
-                {
-                    "file": "/r/a.py",
-                    "range": {"start": {"line": 0}},
-                    "message": "import unresolved",
-                },
-            ]
-        }
+        [
+            _ty_entry(
+                "invalid-assignment",
+                "invalid-assignment: Reassignment of `Final` symbol `X` is not allowed",
+                3,
+            ),
+            _ty_entry(
+                "invalid-assignment",
+                "invalid-assignment: Cannot assign to final attribute `X` on type `A`",
+                6,
+            ),
+            _ty_entry(
+                "invalid-assignment",
+                "invalid-assignment: Object of type `str` is not assignable to `int`",
+                9,
+            ),
+            _ty_entry("final-without-value", "final-without-value: no value", 12),
+        ]
     )
 
     # Act
-    findings = parse_pyright(output)
+    findings = parse_ty(output)
 
     # Assert
-    assert findings == (
-        RawFinding("/r/a.py", 10, "reportConstantRedefinition", "constant"),
-        RawFinding("/r/a.py", 1, "pyright", "import unresolved"),
-    )
+    assert findings is not None
+    assert [(f.path, f.line, f.rule) for f in findings] == [
+        ("a.py", 3, "invalid-assignment-final"),
+        ("a.py", 6, "invalid-assignment-final"),
+        ("a.py", 9, "invalid-assignment"),
+        ("a.py", 12, "final-without-value"),
+    ]
+
+
+def test_parse_ty_rejects_output_that_is_not_json():
+    # Arrange
+    output = "ty failed"
+
+    # Act
+    findings = parse_ty(output)
+
+    # Assert
+    assert findings is None
 
 
 def test_parse_checkstyle_reads_detekt_xml():

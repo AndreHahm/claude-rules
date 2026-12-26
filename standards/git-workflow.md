@@ -7,7 +7,7 @@ tags: [git]
 core: rules/git-workflow.md
 triggers: [git, commit, branch, merge, rebase, ci, pipeline, release, tag, lint, format, build, pull request, open pr, second pr, cherry-pick, follow-up pr]
 enforced-by: [hooks/staged-scope-guard.py, hooks/bulk-resolve-blocker.py, hooks/conventional-commits.py, hooks/doc-sync-guard.py, hooks/force-push-during-review.py, hooks/gh-run-watch-blocker.py, hooks/gh-short-sha-guard.py, hooks/git-author-guard.py, hooks/large-file-blocker.py, hooks/review-state-guard.py, hooks/workflow-guard.py, hooks/pr-comment-discipline.py, hooks/dirty-tree-push-guard.py]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Git Workflow
@@ -112,7 +112,7 @@ Detect the correct commands from the project's package manager, lockfile, and sc
 |-----------|-----------|
 | Formatter | `prettier`, `black`, `gofmt`, `rustfmt` in scripts or devDependencies |
 | Linter | `eslint`, `ruff`, `golangci-lint`, `clippy` in scripts or devDependencies |
-| Type check | `tsc --noEmit`, `mypy`, `pyright` in scripts or devDependencies |
+| Type check | `tsc --noEmit`, `mypy`, `pyright`, `ty` in scripts or devDependencies |
 | Test | `test` or `test:unit` script, `pytest`, `go test`, `cargo test` |
 | Build | `build` script, `go build`, `cargo build` |
 

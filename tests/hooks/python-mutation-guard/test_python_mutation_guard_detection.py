@@ -158,3 +158,40 @@ def test_honors_a_suppression_directive_on_a_mutable_default(tool_use, run_hook)
 
     # Assert
     assert_allowed(result)
+
+
+def test_blocks_a_reassigned_module_constant(tool_use, run_hook):
+    # Arrange
+    payload = tool_use(
+        "Write",
+        {
+            "file_path": "/repo/app/services/limits.py",
+            "content": "LIMIT = 1\nLIMIT = 2\n",
+        },
+    )
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_blocked(result, "constant LIMIT is reassigned; a constant is assigned once")
+
+
+def test_allows_a_constant_chosen_per_type_checking_branch(tool_use, run_hook):
+    # Arrange
+    content = (
+        "from typing import TYPE_CHECKING\n"
+        "if TYPE_CHECKING:\n"
+        "    LIMIT = 1\n"
+        "else:\n"
+        "    LIMIT = 2\n"
+    )
+    payload = tool_use(
+        "Write", {"file_path": "/repo/app/services/limits.py", "content": content}
+    )
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_allowed(result)

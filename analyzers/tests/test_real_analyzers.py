@@ -121,9 +121,19 @@ FIXTURES: dict[str, tuple[str, str]] = {
             "    at: list[int] = list(range(3))\n"
         ),
     ),
-    "python-pyright": (
+    "python-ty": (
         "a.py",
-        ("MAX_SIZE = 10\nMAX_SIZE = 11\n"),
+        (
+            "from typing import Final\n"
+            "MAX_SIZE: Final = 10\n"
+            "MAX_SIZE = 11\n"
+            "class Base:\n"
+            "    LIMIT: Final = 1\n"
+            "class Child(Base):\n"
+            "    LIMIT = 2\n"
+            "UNSET: Final[int]\n"
+            'count: int = ""\n'
+        ),
     ),
     "kotlin": (
         "A.kt",

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import json
 import os
 import shutil
@@ -20,9 +21,6 @@ EXT_TO_LANG: dict[str, str] = {
 AST_SUPPORTED_LANGS: frozenset[str] = frozenset({"js", "jsx", "ts", "tsx"})
 AST_GREP_TIMEOUT_S = 2.0
 AST_GREP_TEXT_LIMIT = 200
-
-_AST_GREP_PATH: str | None = None
-_AST_GREP_RESOLVED: bool = False
 
 
 @dataclass(frozen=True)
@@ -196,17 +194,11 @@ def window_around(
     return "\n".join(lines[start:end])
 
 
+@functools.cache
 def ast_grep_path() -> str | None:
-    global _AST_GREP_PATH, _AST_GREP_RESOLVED
-    if _AST_GREP_RESOLVED:
-        return _AST_GREP_PATH
-    _AST_GREP_RESOLVED = True
     if os.environ.get("MUTATION_METHOD_AST") == "0":
-        _AST_GREP_PATH = None
         return None
-    found = shutil.which("ast-grep") or shutil.which("sg")
-    _AST_GREP_PATH = found
-    return found
+    return shutil.which("ast-grep") or shutil.which("sg")
 
 
 def _invoke_ast_grep(binary: str, pattern: str, source: str, lang: str) -> str | None:

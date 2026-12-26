@@ -16,9 +16,9 @@ from .analyzer_parsers import (
     parse_checkstyle,
     parse_clang_tidy,
     parse_golangci,
-    parse_pyright,
     parse_ruff,
     parse_swiftlint,
+    parse_ty,
 )
 from .install_hints import InstallHint, apt, brew, release
 
@@ -149,12 +149,14 @@ def _ruff(binary: str, path: Path, _scratch: Path) -> Invocation:
     return Invocation(argv=argv, cwd=path.parent)
 
 
-def _pyright(binary: str, path: Path, _scratch: Path) -> Invocation:
+def _ty(binary: str, path: Path, _scratch: Path) -> Invocation:
     argv = (
         binary,
-        "--project",
-        str(config("pyrightconfig.json")),
-        "--outputjson",
+        "check",
+        "--config-file",
+        str(config("ty.toml")),
+        "--output-format",
+        "gitlab",
         str(path),
     )
     return Invocation(argv=argv, cwd=path.parent)
@@ -274,15 +276,19 @@ ANALYZERS: dict[str, Analyzer] = {
         _ruff,
         parse_ruff,
     ),
-    "python-pyright": Analyzer(
-        "pyright",
-        "pyright",
-        InstallHint(brew("pyright"), "run `pnpm add --global pyright`"),
+    "python-ty": Analyzer(
+        "ty",
+        "ty",
+        InstallHint("run `uv tool install ty`", "run `uv tool install ty`"),
         frozenset({0, 1}),
-        _rules("reportConstantRedefinition"),
-        _rules(),
-        _pyright,
-        parse_pyright,
+        _rules(
+            "invalid-assignment-final",
+            "override-of-final-variable",
+            "final-without-value",
+        ),
+        _rules("invalid-assignment"),
+        _ty,
+        parse_ty,
     ),
     "kotlin": Analyzer(
         "detekt",
@@ -315,7 +321,7 @@ LANGUAGE_BY_SUFFIX: dict[str, tuple[str, ...]] = {
         (".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp"), ("c", "c-bugs")
     ),
     ".go": ("go",),
-    ".py": ("python-ruff", "python-pyright"),
+    ".py": ("python-ruff", "python-ty"),
     ".kt": ("kotlin",),
     ".kts": ("kotlin",),
     ".swift": ("swift",),
