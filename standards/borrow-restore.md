@@ -12,7 +12,7 @@ version: 1.1.0
 
 # Borrow and Restore
 
-> **First, read [`standards/multi-account-cli.md`](multi-account-cli.md).** That is the canonical doc for multi-account CLI safety. Borrow-and-restore is a strict fallback for the few tools that have no per-command flag or env var. Most CLIs, `gh`, `glab`, `docker`, `kubectl`, `aws`, `gcloud`, `terraform` workspace, `helm`, support per-command forms and never need this pattern.
+> **First, read [`standards/multi-account-cli.md`](multi-account-cli.md).** That is the canonical doc for multi-account CLI safety. Borrow-and-restore is a strict fallback for the few tools that have no per-command flag or env var. Most CLIs, `gh`, `docker`, `kubectl`, `aws`, `gcloud`, `terraform` workspace, `helm`, support per-command forms and never need this pattern.
 
 ## The Pattern
 
@@ -36,7 +36,7 @@ No CLI in the user's current toolchain requires this pattern. Every tool the use
 Specifically:
 
 - Runtime version managers: the user runs `mise`. mise resolves the active version from project config, `.mise.toml`, `.tool-versions`, `.nvmrc`, `.node-version`, `.python-version`, `.terraform-version`, on every shell entry and every `mise exec` call. There is no shared global "active version" that another terminal can change. Older managers like `nvm`, `rvm`, and `pyenv` do mutate a shell-global active version, but they are not in use here.
-- Multi-account CLIs, `gh`, `glab`, `docker`, `kubectl`, `aws`, `gcloud`, `terraform` workspace, `helm`: all use per-command forms. See [`standards/multi-account-cli.md`](multi-account-cli.md).
+- Multi-account CLIs, `gh`, `docker`, `kubectl`, `aws`, `gcloud`, `terraform` workspace, `helm`: all use per-command forms. See [`standards/multi-account-cli.md`](multi-account-cli.md).
 
 Borrow-and-restore stays in the toolbox only for the rare case of a future CLI that has neither a per-command flag, an env var, nor a project config file. If you find such a tool, document it here before using the pattern.
 

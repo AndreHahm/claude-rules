@@ -312,16 +312,6 @@
       "tool_name": "Bash"
     }
   },
-  "glab-token-guard": {
-    "env": {},
-    "payload": {
-      "hook_event_name": "PreToolUse",
-      "tool_input": {
-        "command": "glab mr list"
-      },
-      "tool_name": "Bash"
-    }
-  },
   "interactive-cmd-blocker": {
     "env": {},
     "payload": {

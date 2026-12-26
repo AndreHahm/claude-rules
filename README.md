@@ -19,7 +19,7 @@
   <a href="https://github.com/andrehahm/claude-rules/releases">Releases</a>
 </p>
 
-52 always-on rules, 146 on-demand standards, 42 skills, 116 hooks, and 19 agents, plus a 924-item review checklist in 71 categories.
+52 always-on rules, 145 on-demand standards, 42 skills, 115 hooks, and 19 agents, plus a 924-item review checklist in 71 categories.
 
 ---
 
@@ -77,7 +77,7 @@ graph LR
 
 ### Standards, loaded on demand
 
-146 standards in [`standards/`](standards/) load only when a task matches their trigger keywords in [`rules/index.yml`](rules/index.yml). [`standards/README.md`](standards/README.md) covers the topics and how loading works.
+145 standards in [`standards/`](standards/) load only when a task matches their trigger keywords in [`rules/index.yml`](rules/index.yml). [`standards/README.md`](standards/README.md) covers the topics and how loading works.
 
 ### Skills
 
@@ -89,7 +89,7 @@ The guide in [`docs/skills.md`](docs/skills.md#workflow-decision-guide) picks th
 
 ### Hooks
 
-116 hooks in [`hooks/`](hooks/), wired through [`settings.json`](settings.json), run before, after, or around a tool call. [`docs/hooks.md`](docs/hooks.md) lists each hook and covers the bypass channels, the block-message schema, and the steps for adding a hook.
+115 hooks in [`hooks/`](hooks/), wired through [`settings.json`](settings.json), run before, after, or around a tool call. [`docs/hooks.md`](docs/hooks.md) lists each hook and covers the bypass channels, the block-message schema, and the steps for adding a hook.
 
 ### Custom Agents
 
@@ -146,10 +146,10 @@ The rules and skills load in the next Claude Code session you open.
 
 ### MCP Servers
 
-42 MCP servers wired in [`settings.json`](settings.json) across three transports:
+41 MCP servers wired in [`settings.json`](settings.json) across three transports:
 
 - **Stdio, no env:** AWS, Docker, Filesystem, Kubernetes, Lighthouse, Memory, Ollama, Playwright, PostgreSQL, Puppeteer, Railway, Redis, Semgrep, Sequential Thinking
-- **Stdio with env:** Brave Search, Browserbase, Cloudflare, Discord, Exa Web Search, fal.ai, Firecrawl, GitHub, GitLab, Google Maps, LangSmith, Obsidian, Perplexity, Qdrant, Resend, Slack, Todoist
+- **Stdio with env:** Brave Search, Browserbase, Cloudflare, Discord, Exa Web Search, fal.ai, Firecrawl, GitHub, Google Maps, LangSmith, Obsidian, Perplexity, Qdrant, Resend, Slack, Todoist
 - **Remote HTTP, zero startup:** Asana, Atlassian, Browser Use, ClickHouse, Figma, Linear, Mermaid Chart, Notion, Sentry, Supabase, Vercel
 
 ### Permissions
@@ -172,11 +172,11 @@ $HOME/.claude/
     index.yml            Rule and standard catalog, generated from standards frontmatter
     tags.yml             Allowed tags for standards frontmatter
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
-  standards/             146 on-demand standards, including the full text of every rule
+  standards/             145 on-demand standards, including the full text of every rule
   agents/                19 specialized subagents
   skills/                42 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 116 runtime hooks
+  hooks/                 115 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite
@@ -225,7 +225,7 @@ The testing rule treats unit tests as a fallback for pure functions. A test that
 <summary><strong>How does two-tier rule loading save context?</strong></summary>
 <br>
 
-The 146 standards total 29,818 lines. Loading all of them into every conversation would burn the context window. [`rules/index.yml`](rules/index.yml) maps each standard to trigger keywords. When a task matches, e.g. "add a database migration" pulls `database.md`, only the relevant standards load.
+The 145 standards total 29,746 lines. Loading all of them into every conversation would burn the context window. [`rules/index.yml`](rules/index.yml) maps each standard to trigger keywords. When a task matches, e.g. "add a database migration" pulls `database.md`, only the relevant standards load.
 
 </details>
 

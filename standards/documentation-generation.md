@@ -71,7 +71,7 @@ Doc comments and docstrings are comments, and comments are banned in every langu
 ## Documentation as Code
 
 - Store documentation in the repository alongside the code it describes
-- Use Markdown for prose documentation. It renders on GitHub/GitLab, works with static site generators, and diffs cleanly
+- Use Markdown for prose documentation. It renders on GitHub, works with static site generators, and diffs cleanly
 - CI builds the documentation site on every push. Broken links and missing references are build failures
 - Deploy documentation automatically on merge to main
 

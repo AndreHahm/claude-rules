@@ -167,7 +167,7 @@ This skill accepts optional arguments after `/incident`:
 - Never fabricate incident details. If information is missing, leave a placeholder and note what needs to be filled in.
 - The root cause section must explain WHY, not just WHAT. "The deploy broke the API" is a trigger, not a root cause. "The deploy introduced a query without an index on a table with 10M rows, causing timeouts under normal load" is a root cause.
 - Contributing factors are not excuses. They are system-level observations that inform action items.
-- If `gh` or `glab` is not installed, skip the deployment history steps that require them and note the limitation.
+- If `gh` is not installed, skip the deployment history steps that require it and note the limitation.
 - Never access production systems, databases, or monitoring dashboards directly. Suggest the user check them and provide the data.
 
 ## Common Rationalizations
@@ -193,7 +193,7 @@ This skill accepts optional arguments after `/incident`:
 - Every action item has an owner and a due date, or is marked as a placeholder for the user to fill.
 - Every missing detail appears as a placeholder that names what is needed.
 - The user answered the three review questions from postmortem step 5 on the draft.
-- In gather mode, the summary carries the gathering time in GMT and names every step skipped because `gh` or `glab` was missing.
+- In gather mode, the summary carries the gathering time in GMT and names every step skipped because `gh` was missing.
 
 ## Related skills
 

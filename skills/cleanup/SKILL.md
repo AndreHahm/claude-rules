@@ -42,7 +42,7 @@ The two-phase flow exists because cleanup is destructive: read the report, decid
 
 ## Steps
 
-1. **Detect the platform and account.** Read `git remote get-url origin` to determine GitHub or GitLab. Identify the correct account token per the github-accounts or gitlab-accounts rules.
+1. **Detect the platform and account.** Read `git remote get-url origin` to confirm the repository is on GitHub; on any other platform, such as GitLab or Bitbucket, report it as unsupported and stop. Identify the correct account token per the github-accounts rule.
 
 2. **Find merged branches.** Run `git branch --merged origin/HEAD 2>/dev/null` to list local branches whose HEAD is reachable from the default branch. If `origin/HEAD` is not set, try `origin/main`, then `origin/master`. Exclude protected branches: `main`, `master`, `develop`, `staging`, `production`, and any branch matching `release/*`. These can be safely deleted with `git branch -d`.
 
@@ -50,7 +50,6 @@ The two-phase flow exists because cleanup is destructive: read the report, decid
 
 4. **Find stale PRs.** Query the platform for open PRs in the current repo.
    - GitHub: `GH_TOKEN=$(gh auth token --user <account>) gh pr list --state open --json number,title,author,createdAt,updatedAt,isDraft,url`
-   - GitLab: `GITLAB_TOKEN=<token> GITLAB_HOST=<host> glab mr list -F json`, which lists open MRs by default
    - Flag PRs open for more than 14 days with no activity in the last 7 days as stale.
    - Flag draft PRs open for more than 7 days separately.
 
@@ -101,7 +100,6 @@ The two-phase flow exists because cleanup is destructive: read the report, decid
    - Stale branches: `git branch -D <branch>` with a warning that this force-deletes an unmerged branch.
    - Stale PRs: close without a comment, per [`../../rules/pr-comment-discipline.md`](../../rules/pr-comment-discipline.md). The terminal report names each closed PR and its idle time, so the user can tell the author directly.
      - GitHub: `GH_TOKEN=$(gh auth token --user <account>) gh pr close <number>`
-     - GitLab: `GITLAB_TOKEN=<token> GITLAB_HOST=<host> glab mr close <number>`
    - Draft PRs: same as stale PRs.
    - Orphaned worktrees: `git worktree remove <path>`.
 
@@ -125,7 +123,6 @@ The two-phase flow exists because cleanup is destructive: read the report, decid
 - Always confirm before force-deleting unmerged branches. Make the warning visible.
 - Never close PRs that have activity in the last 7 days, even if they are older than the stale threshold.
 - Always prefix `gh` commands with `GH_TOKEN` per the github-accounts rule.
-- Always prefix `glab` commands with `GITLAB_TOKEN` and `GITLAB_HOST` per the gitlab-accounts rule.
 - Close a PR with no comment. The reason goes in the terminal report, where the user decides how to tell the author.
 - In `--dry-run` mode, do not modify any state. Report only.
 - When a branch exists both locally and on the remote, delete both if approved. Delete local first with `git branch -d <branch>`, or `-D` after the force-delete warning, then remote with `git push origin --delete <branch>`.
@@ -151,7 +148,7 @@ The two-phase flow exists because cleanup is destructive: read the report, decid
 - The report lists every category the invocation scanned, with relative ages.
 - In dry-run mode, `git branch -a`, `git worktree list`, and the open PR list are unchanged after the run.
 - With `--apply`, each approved branch is absent from `git branch -a` and each approved worktree from `git worktree list`.
-- Each closed PR shows the state `CLOSED` in `GH_TOKEN=$(gh auth token --user <account>) gh pr view <number> --json state`, or `glab mr view` on GitLab.
+- Each closed PR shows the state `CLOSED` in `GH_TOKEN=$(gh auth token --user <account>) gh pr view <number> --json state`.
 - The summary counts match the items the user approved.
 
 ## Related skills

@@ -1,13 +1,13 @@
 ---
 id: STD-0014
 name: pr-comment-channels
-description: Every comment channel on a PR across GitHub, GitLab, and Bitbucket. Inline threads, review bodies, PR-level conversation, commit comments. Canonical fetch queries, terminal-state definitions per channel, completeness cross-check. Inline-only sweeps are the bug this prevents.
+description: Every comment channel on a GitHub PR. Inline threads, review bodies, PR-level conversation, commit comments. Canonical fetch queries, terminal-state definitions per channel, completeness cross-check. Inline-only sweeps are the bug this prevents.
 kind: domain
 tags: [review, git]
 core: null
 triggers: [pr comment, review comment, top comment, top-level comment, inline comment, conversation comment, commit comment, review body, review thread, unresolved, resolve thread, respond, reply to pr, address comments, reviewer feedback, comment channel, "isResolved", "isMinimized", "reviewThreads", discussions, individual_note]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # PR Comment Channels
@@ -130,53 +130,16 @@ GH_TOKEN=$(gh auth token --user <account>) gh api graphql \
 
 Paginate when any channel returns a full page. A PR with more than 100 review threads is rare but real, and a silently truncated fetch reintroduces the exact bug this standard exists to prevent.
 
-## Channel Inventory: GitLab
-
-| Channel | Endpoint | Native resolve | Notes |
-|---------|----------|----------------|-------|
-| Diff discussions | `projects/:id/merge_requests/:iid/discussions` | Yes | Notes of type `DiffNote`. `resolvable: true` |
-| Non-diff discussions | Same endpoint | Yes | Notes of type `DiscussionNote`, posted on the MR overview. Resolvable, contrary to a common assumption |
-| Individual notes | Same endpoint | No | `individual_note: true`. Standalone MR-level comments. Never carry a `resolved` field |
-| System notes | Same endpoint | Not applicable | `system: true`. Automated activity entries. Out of scope |
-| Commit discussions | `projects/:id/repository/commits/:sha/discussions` | No | Separate endpoint. Not returned by the MR discussions endpoint |
-
-`resolvable == false` must never be used as a drop filter. It is true for system notes, which are correctly dropped, and it is also true for individual notes, which are actionable MR-level comments. Filter on `system == true` to drop automation, then treat every remaining discussion as in scope.
-
-## Channel Inventory: Bitbucket Cloud
-
-| Channel | Endpoint | Native resolve | Notes |
-|---------|----------|----------------|-------|
-| Inline comments | `/2.0/repositories/{workspace}/{repo}/pullrequests/{id}/comments` | Yes | Carry an `inline` object with `path` and `to` |
-| PR-level comments | Same endpoint | Yes | No `inline` object. Distinguished by its absence |
-| Commit comments | `/2.0/repositories/{workspace}/{repo}/commit/{sha}/comments` | No | Separate endpoint |
-
-Bitbucket Cloud does support comment resolution. The comment object carries a `resolution` field. A `POST` to the `resolve` endpoint resolves a comment:
-
-```bash
-curl -s -X POST -H "Authorization: Bearer $BITBUCKET_TOKEN" \
-  "https://api.bitbucket.org/2.0/repositories/<workspace>/<repo>/pullrequests/<id>/comments/<cid>/resolve"
-```
-
-A `DELETE` to the same endpoint unresolves it:
-
-```bash
-curl -s -X DELETE -H "Authorization: Bearer $BITBUCKET_TOKEN" \
-  "https://api.bitbucket.org/2.0/repositories/<workspace>/<repo>/pullrequests/<id>/comments/<cid>/resolve"
-```
-
-A comment with `resolution` set to a non-null value is resolved. A comment with `pending: true` is an unpublished draft and is out of scope until published.
-
 ## Terminal States
 
 "Unresolved" needs a definition per channel, because only one channel has a resolve flag. A comment is terminal, meaning out of scope, when any row below matches. Everything else is in scope.
 
 | Terminal state | Detection | Applies to |
 |----------------|-----------|------------|
-| Resolved | `isResolved == true` on GitHub, `resolved == true` on GitLab, `resolution != null` on Bitbucket | Channels with native resolve |
-| Minimized | `isMinimized == true` on GitHub | All four GitHub channels |
-| Deleted | `deleted == true` on Bitbucket, node absent on GitHub and GitLab | All |
-| Automated activity | `system == true` on GitLab | GitLab discussions |
-| Unpublished draft | `pending: true` on Bitbucket, `state == PENDING` on a GitHub review | Bitbucket comments, GitHub reviews |
+| Resolved | `isResolved == true` | Review threads |
+| Minimized | `isMinimized == true` | All four channels |
+| Deleted | Node absent | All |
+| Unpublished draft | `state == PENDING` on a review | Reviews |
 | Authored by the running account | Author login matches the resolved account, and no later reply from another party | All |
 | Already answered | For an inline thread, the running account replied after the comment's `createdAt` and that reply addresses it. For the other three channels, the change that answers it has landed and the comment is minimized | All |
 | Auto-generated marker | Body begins with a tracker or bot marker such as an HTML comment used for linkbacks or summaries | PR-level comments |
@@ -185,7 +148,7 @@ GitHub's `minimizedReason` is one of `SPAM`, `ABUSE`, `OFF_TOPIC`, `OUTDATED`, `
 
 ### Outdated is not terminal
 
-`isOutdated == true` on GitHub and a changed `position` on GitLab mean the cited line moved, not that the concern was addressed. A comment can be outdated and still name a live bug. Never drop on outdated alone. The same applies to `isCollapsed`, which is a display hint rather than a decision.
+`isOutdated == true` means the cited line moved, not that the concern was addressed. A comment can be outdated and still name a live bug. Never drop on outdated alone. The same applies to `isCollapsed`, which is a display hint rather than a decision.
 
 ## Answering Each Channel
 
@@ -230,7 +193,7 @@ Step 5 matters: a report of "0 open threads" is ambiguous between "all four chan
 
 - [`../rules/pr-comment-discipline.md`](../rules/pr-comment-discipline.md): what may be published back, and the four-sentence ceiling on a reply
 - [`code-review.md`](code-review.md): review conduct and the Conventional Comments taxonomy
-- [`multi-account-cli.md`](multi-account-cli.md): the account-resolution pattern every `gh`, `glab`, and `curl` call follows
+- [`multi-account-cli.md`](multi-account-cli.md): the account-resolution pattern every `gh` call follows
 - [`../skills/respond/SKILL.md`](../skills/respond/SKILL.md): the receive-side workflow that consumes this standard
 - [`../skills/deliver/SKILL.md`](../skills/deliver/SKILL.md): the pipeline loop whose bot sweep consumes this standard
 - [`../skills/review/SKILL.md`](../skills/review/SKILL.md): reads existing feedback before adding more
@@ -241,5 +204,3 @@ Verified against live APIs rather than documentation prose.
 
 - GitHub GraphQL schema, introspected via `gh api graphql` for `PullRequest`, `PullRequestReview`, `PullRequestReviewThread`, `PullRequestTimelineItems`, `CommitComment`, and `ReportedContentClassifiers`.
 - GitHub REST docs, <https://docs.github.com/en/rest/pulls/comments> and <https://docs.github.com/en/rest/commits/comments>, for the three-way distinction between review, issue, and commit comments.
-- GitLab discussions API, <https://docs.gitlab.com/api/discussions/>, for `individual_note`, `resolvable`, `resolved`, and `system`.
-- Bitbucket Cloud swagger, <https://api.bitbucket.org/swagger.json>, for the `resolve` endpoint pair and the `resolution` and `pending` fields.

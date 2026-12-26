@@ -63,7 +63,7 @@ Analyze all uncommitted changes and create semantic commits following the conven
    - No flags: ask "Want me to push to remote?"
    - Check upstream: `git rev-parse --abbrev-ref @{upstream}`. Use `-u origin <branch>` if none.
 6. If `--pipeline`:
-   - Check if a PR exists for the current branch via `GH_TOKEN=$(gh auth token --user <account>) gh pr view` or `glab mr view`.
+   - Check if a PR exists for the current branch via `GH_TOKEN=$(gh auth token --user <account>) gh pr view`.
    - If none exists, invoke the `pr` flow with `--no-pipeline` to create the PR, skipping its own monitoring loop, then continue.
    - Enter the Pipeline Monitoring loop (see below).
 
@@ -75,7 +75,7 @@ Follow [`rules/git-workflow.md`](../../rules/git-workflow.md). Types: `feat`, `f
 
 ## pr
 
-Create or update a pull request with a structured description. Supports GitHub and GitLab.
+Create or update a pull request with a structured description. Supports GitHub only.
 
 ### When to use
 
@@ -97,7 +97,7 @@ Create or update a pull request with a structured description. Supports GitHub a
 
 ### Steps
 
-1. **Gather context** in parallel: `git status --porcelain`, `git remote get-url origin`, `git branch --show-current`. Stop if uncommitted changes or on main. Detect CLI tool, either `gh` or `glab`. **Resolve account** per [`standards/multi-account-cli.md`](../../standards/multi-account-cli.md): map the owner in the remote URL to an account and prefix every `gh` call with `GH_TOKEN=$(gh auth token --user <account>)`, never switching the global active account.
+1. **Gather context** in parallel: `git status --porcelain`, `git remote get-url origin`, `git branch --show-current`. Stop if uncommitted changes or on main. Stop and report the platform as unsupported when the remote is not on GitHub, such as GitLab or Bitbucket. **Resolve account** per [`standards/multi-account-cli.md`](../../standards/multi-account-cli.md): map the owner in the remote URL to an account and prefix every `gh` call with `GH_TOKEN=$(gh auth token --user <account>)`, never switching the global active account.
 2. **Check existing PR and base branch**, parallel: look up existing PR, detect base branch, unless `--base`. If PR exists and no `update` flag, show URL and ask. One task gets one PR per repository: when this task already has an open PR in the repository on another branch, cherry-pick these commits onto that branch and update its title and body to name every tracker key, instead of opening a second PR. A second PR opened by mistake is closed without a comment. [`hooks/pr-comment-discipline.py`](../../hooks/pr-comment-discipline.py) asks before a second `gh pr create` in one repository and session.
 3. `git fetch origin`, `git log --oneline origin/<base>..HEAD`. Stop if no commits.
 4. **Update from base**: when the branch has never been pushed, `git rebase origin/<base>`; if it conflicts, `git rebase --abort` and stop. When the branch is already on the remote, never rewrite it: merge `origin/<base>` only if it conflicts, per Conflict Resolution in [`standards/git-workflow.md`](../../standards/git-workflow.md).
@@ -106,8 +106,8 @@ Create or update a pull request with a structured description. Supports GitHub a
 7. **Self-review**: scan for debug statements, TODO/FIXME, accidentally committed files, binaries.
 8. **Extract context and capture visual evidence**: check branch and commits for ticket patterns. When the diff touches a web, mobile, desktop, or terminal surface, capture `Before` from the base commit in a `git worktree` and `After` from the branch, same data, viewport, theme, and locale, at device scale 2 or more with the longer side at least 1600 px. Capture the full page, unclipping an inner scroll container with `height: auto` first, never `overflow: visible`; scale every image in the set to one pixel width, never pad; group desktop and mobile under their own headings, with alt text naming device and viewport, such as `After: Mobile 320 px, default queue`. A new page states it has no Before. Recipes per surface: "Visual Evidence In Published Text" in [`standards/frontend-render-gate.md`](../../standards/frontend-render-gate.md). This step is never skipped; [`hooks/frontend-render-gate.py`](../../hooks/frontend-render-gate.py) blocks the PR without the images.
 9. **Push**: re-read the pull request first, `gh pr view --json state,mergedAt,headRefOid`, because a teammate can merge it while the gate runs. When it is `MERGED` or `CLOSED`, stop and report who merged it and when. Use `-u` if no upstream. Never force push; a pushed branch was never rewritten, so a plain push always applies.
-10. **Build title and description**: detect PR template at `.github/PULL_REQUEST_TEMPLATE.md` or the GitLab equivalent. Use the What, How, Evidence, and Merge Danger structure in [PR Description](#pr-description). Scale to PR size.
-11. **Create/update**: write body to temp file. `GH_TOKEN=$(gh auth token --user <account>) gh pr create --body-file <file> --attach 'before.png#Before: Desktop 1440 px, <screen>' --attach 'after.png#After: Desktop 1440 px, <screen>'` or `glab mr create --description-file`, with GitLab images uploaded first and embedded. Self-assign by default. Clean up temp file. AI reviews are requested by [`hooks/ai-review-request.py`](../../hooks/ai-review-request.py) after `gh pr create`, `gh pr ready` and `git push`; read its `ai-review:` line and report it with the PR URL.
+10. **Build title and description**: detect PR template at `.github/PULL_REQUEST_TEMPLATE.md`. Use the What, How, Evidence, and Merge Danger structure in [PR Description](#pr-description). Scale to PR size.
+11. **Create/update**: write body to temp file. `GH_TOKEN=$(gh auth token --user <account>) gh pr create --body-file <file> --attach 'before.png#Before: Desktop 1440 px, <screen>' --attach 'after.png#After: Desktop 1440 px, <screen>'`. Self-assign by default. Clean up temp file. AI reviews are requested by [`hooks/ai-review-request.py`](../../hooks/ai-review-request.py) after `gh pr create`, `gh pr ready` and `git push`; read its `ai-review:` line and report it with the PR URL.
 12. Show PR URL. The PR is reported done only with the counted done state from "The Done State" in [`standards/pr-comment-discipline.md`](../../standards/pr-comment-discipline.md): 0 unresolved threads and 0 unminimized bot review bodies.
 13. **Documentation staleness check.** Read project documentation files such as README.md, CONTRIBUTING.md, and the docs/ directory, then cross-reference against the diff:
     - New features without corresponding documentation.
@@ -161,7 +161,7 @@ Create a tagged release whose notes are written for users per [`standards/change
 5. If `--dry-run`, show and stop.
 6. **Run quality gate**, in order: format check, lint, type check, full test suite, build. Stop if any fails.
 7. Present the version and the release notes for approval.
-8. After approval: `git tag -a v<version> -m "v<version>"`, `git push origin v<version>`, `GH_TOKEN=$(gh auth token --user <account>) gh release create` or `glab release create` with notes-file. Clean up temp file.
+8. After approval: `git tag -a v<version> -m "v<version>"`, `git push origin v<version>`, `GH_TOKEN=$(gh auth token --user <account>) gh release create` with notes-file. Clean up temp file.
 9. Show release URL.
 
 ---
@@ -184,10 +184,10 @@ Monitor CI/CD pipeline checks and diagnose failures. Diagnosis only, no auto-fix
 
 1. **Gather context**, parallel: `git remote get-url origin`, `git branch --show-current`. Detect CLI tool. **Resolve account** as in `pr` step 1.
 2. Check for PR, or use provided number. Fall back to branch pipelines.
-3. Check status: `GH_TOKEN=$(gh auth token --user <account>) gh pr checks` or `glab ci status`.
+3. Check status: `GH_TOKEN=$(gh auth token --user <account>) gh pr checks`.
 4. If passing, report and stop.
-5. If running, poll a one-shot `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --json status,conclusion` every 3 minutes, at most 20 times; GitLab: `glab ci status -F json` on the same schedule. Report and stop when the poll budget runs out.
-6. If failed: fetch logs, parallel with `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --log-failed` or `glab ci trace <job-id>`. Search for existing fixes first.
+5. If running, poll a one-shot `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --json status,conclusion` every 3 minutes, at most 20 times. Report and stop when the poll budget runs out.
+6. If failed: fetch logs, parallel with `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --log-failed`. Search for existing fixes first.
 7. Present diagnosis per failure: check name, URL, error, log excerpt.
 8. Suggest next steps but do not auto-fix.
 
@@ -259,7 +259,7 @@ If no PR exists and the caller invoked `--pipeline`, fall through to the `pr` fl
 
 ### Step 2: Wait for CI checks
 
-- With PR: read the run IDs from `GH_TOKEN=$(gh auth token --user <account>) gh pr checks`, then poll a one-shot `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --json status,conclusion` every 3 minutes, at most 20 times; GitLab: `glab ci status -F json` on the same schedule.
+- With PR: read the run IDs from `GH_TOKEN=$(gh auth token --user <account>) gh pr checks`, then poll a one-shot `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --json status,conclusion` every 3 minutes, at most 20 times.
 - Without PR, only when CI fires on push, e.g. branch protections or scheduled workflows: the same bounded poll on the run ID from `GH_TOKEN=$(gh auth token --user <account>) gh run list --branch <branch> --limit 1`.
 - When the poll budget runs out, report and stop. Schedule a wakeup and re-poll if the loop is still active.
 
@@ -339,8 +339,6 @@ GH_TOKEN=$(gh auth token --user <account>) gh api graphql -f query='mutation($id
 
 The evidence a finding was considered is the commit that answers it, or the absence of one plus a minimized thread. Both are visible on the pull request and both outlast a comment. When the account lacks permission to minimize, leave the item open and report it rather than posting a comment to mark it handled.
 
-GitLab uses `glab api` with the discussion resolve endpoint. Bitbucket Cloud resolves via `POST .../comments/<cid>/resolve`.
-
 #### 6e: Loop back
 
 After every push triggered by Step 6, return to Step 2. New AI tools often re-review the new SHA and may post fresh threads. Stop after two bot rounds, or sooner when a round yields no verified fix: resolve what does not hold and finish once CI is green on the same SHA.
@@ -381,7 +379,7 @@ Human comments open: inline 0 | review bodies 0 | PR-level 1 | commit 0  -> run 
 - Never combine unrelated changes in one commit.
 - Never use `git add -A` or `git add .`.
 - Never include files with secrets.
-- Always detect git platform from remote URL. Never assume GitHub or GitLab.
+- Always detect the git platform from the remote URL. Never assume GitHub; on any other platform report it as unsupported and stop.
 - Always detect base branch dynamically.
 - Always check for uncommitted changes before PR operations.
 - Always write body to temp file for shell safety.

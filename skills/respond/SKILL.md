@@ -53,8 +53,8 @@ If no subcommand is given, default to the full workflow.
 ## Phase 1: Discover PR
 
 1. Run **in parallel**: `git remote get-url origin`, `git branch --show-current`, `git status --porcelain`.
-2. Detect platform from the remote URL. Supported platforms: GitHub, GitLab, Bitbucket Cloud. The default workflow in this file documents GitHub. For GitLab specifics, read [`platform-gitlab.md`](platform-gitlab.md) and substitute the API surface. For Bitbucket Cloud, read [`platform-bitbucket.md`](platform-bitbucket.md) and substitute. The classification taxonomy, reply templates, and bot triage rules are identical across platforms.
-3. Resolve the platform account per [`../../standards/multi-account-cli.md`](../../standards/multi-account-cli.md). GitHub uses `GH_TOKEN=$(gh auth token --user <account>) gh ...`. GitLab uses `GITLAB_TOKEN=$(glab config get token --host <host>) glab ...`. Bitbucket uses `BITBUCKET_TOKEN` or `BITBUCKET_USERNAME`+`BITBUCKET_APP_PASSWORD` via `curl`.
+2. Detect the platform from the remote URL. GitHub is the only supported platform. On any other remote, such as GitLab or Bitbucket, report the platform as unsupported and stop.
+3. Resolve the platform account per [`../../standards/multi-account-cli.md`](../../standards/multi-account-cli.md). Every call uses `GH_TOKEN=$(gh auth token --user <account>) gh ...`.
 4. Resolve the PR. If an argument is passed, parse it. Otherwise look up the PR for the current branch.
 
    ```bash
@@ -534,13 +534,6 @@ The skill prompts before adding any credit trailer. The default is no trailer un
 - Never force-push, with or without a lease.
 - The skill never dismisses, deletes, or downgrades a review that the running user did not author.
 - Restore the working tree on any failure inside Phase 6. The skill leaves a clean tree if it cannot complete the batch.
-
-## Platform Reference Files
-
-| File | When to read |
-|------|-------------|
-| [`platform-gitlab.md`](platform-gitlab.md) | When the detected platform is GitLab. Documents glab CLI and REST API patterns, discussion model, resolve semantics, and bot allowlist |
-| [`platform-bitbucket.md`](platform-bitbucket.md) | When the detected platform is Bitbucket Cloud. Documents REST API patterns, auth model, and the absence of a native resolve concept |
 
 ## Common Rationalizations
 

@@ -712,7 +712,7 @@ Read every `~/.claude/skills/*/SKILL.md`. Cross-reference with `git log` and rec
 ## Related skills
 
 - `/review`. Diff-based code review for correctness. Catches bugs in what's written. Use `/review` for diff-level findings on the changes that close the audit gaps. Both skills classify findings with the Conventional Comments taxonomy internally; `/review` strips the labels before anything is posted.
-- `/respond`. Address incoming review comments on a PR you authored. After applying fixes for audit gaps and opening a PR, run `/respond` when reviewers comment. The intent classifier in `/respond` consumes the same Conventional Comments labels this skill produces. Reuses include the Feedback Equation for pushback drafting, AI Bot Triage Tactics for noisy bot reviewers, Multi-Reviewer Conflict Resolution when reviewers contradict, and the per-platform references `platform-gitlab.md` and `platform-bitbucket.md` for GitLab MRs and Bitbucket PRs respectively.
+- `/respond`. Address incoming review comments on a PR you authored. After applying fixes for audit gaps and opening a PR, run `/respond` when reviewers comment. The intent classifier in `/respond` consumes the same Conventional Comments labels this skill produces. Reuses include the Feedback Equation for pushback drafting, AI Bot Triage Tactics for noisy bot reviewers, Multi-Reviewer Conflict Resolution when reviewers contradict.
 - `/test`. Run tests to verify the implementation works.
 - `/deliver commit`. Commit fixes after addressing assessment gaps.
 - `/deliver --pipeline`. Monitor CI and AI-bot threads after the fix PR opens. When `RESPOND_DRIVES_PIPELINE=1` is set, the AI-bot sweep delegates to `/respond` for unified vocabulary.
