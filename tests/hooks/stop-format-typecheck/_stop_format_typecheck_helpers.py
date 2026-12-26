@@ -16,8 +16,6 @@ HOOK = ROOT / "hooks" / "stop-format-typecheck.py"
 TIMEOUT_S = 30
 
 TSC_ARGS = [
-    "--no-install",
-    "tsc",
     "--noEmit",
     "--incremental",
     "--tsBuildInfoFile",

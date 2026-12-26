@@ -197,10 +197,14 @@ def _format_all(buckets: dict[str, list[str]]) -> None:
 
 
 def _tsc_report(workspace: Path) -> str | None:
+    tsc = workspace / "node_modules" / ".bin" / "tsc"
+    if not tsc.is_file():
+        return (
+            f"tsc in {workspace} did not run: node_modules/.bin/tsc is missing; "
+            "install the project's dependencies"
+        )
     argv = [
-        "npx",
-        "--no-install",
-        "tsc",
+        str(tsc),
         "--noEmit",
         "--incremental",
         "--tsBuildInfoFile",
