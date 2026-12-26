@@ -7,9 +7,22 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
+from .analyzer_commands import (
+    Invocation,
+    clang_tidy,
+    clang_tidy_bugs,
+    detekt,
+    golangci,
+    oxlint,
+    oxlint_types,
+    ruff,
+    shellcheck,
+    swiftlint,
+    ty,
+)
 from .analyzer_parsers import (
     Parsed,
     RawFinding,
@@ -18,12 +31,13 @@ from .analyzer_parsers import (
     parse_golangci,
     parse_oxlint,
     parse_ruff,
+    parse_shellcheck,
     parse_swiftlint,
     parse_ty,
 )
 from .install_hints import InstallHint, apt, brew, release
+from .shell_scripts import shebang_language, zsh_precheck
 
-CONFIG_DIR = Path(__file__).resolve().parents[2] / "analyzers"
 TOOL_TIMEOUT_S = 240
 CLANG_TIDY_FALLBACKS = (
     "/opt/homebrew/opt/llvm/bin/clang-tidy",
@@ -36,14 +50,6 @@ OXLINT_HINT = InstallHint(
     "run `pnpm add --global oxlint oxlint-tsgolint`",
     "run `pnpm add --global oxlint oxlint-tsgolint`",
 )
-
-
-@dataclass(frozen=True, slots=True)
-class Invocation:
-    argv: tuple[str, ...]
-    cwd: Path
-    report: Path | None = None
-    path_map: dict[str, str] = field(default_factory=dict)
 
 
 def _no_precheck(_path: Path) -> str:
@@ -72,10 +78,6 @@ class RunResult:
     skipped: str = ""
 
 
-def config(name: str) -> Path:
-    return CONFIG_DIR / name
-
-
 def resolve_binary(binary: str) -> str | None:
     found = shutil.which(binary)
     if found or binary != "clang-tidy":
@@ -100,131 +102,6 @@ def _clang_tidy_candidates() -> tuple[str, ...]:
     return (*CLANG_TIDY_FALLBACKS, *versioned)
 
 
-def _nearest(start: Path, marker: str) -> Path | None:
-    for directory in (start, *start.parents):
-        if (directory / marker).exists():
-            return directory
-    return None
-
-
-def _clang_tidy(binary: str, path: Path, _scratch: Path) -> Invocation:
-    database = _nearest(path.parent, "compile_commands.json")
-    tail = ("-p", str(database)) if database else ("--",)
-    argv = (
-        binary,
-        f"--config-file={config('clang-tidy.yaml')}",
-        "--quiet",
-        str(path),
-        *tail,
-    )
-    return Invocation(argv=argv, cwd=path.parent)
-
-
-def _clang_tidy_bugs(binary: str, path: Path, scratch: Path) -> Invocation:
-    base = _clang_tidy(binary, path, scratch)
-    chosen = f"--config-file={config('clang-tidy-bugs.yaml')}"
-    return Invocation(argv=(base.argv[0], chosen, *base.argv[2:]), cwd=base.cwd)
-
-
-def _golangci(binary: str, path: Path, _scratch: Path) -> Invocation:
-    module = _nearest(path.parent, "go.mod") or path.parent
-    relative = path.parent.relative_to(module)
-    package = "." if str(relative) == "." else f"./{relative}"
-    argv = (
-        binary,
-        "run",
-        f"--config={config('golangci.yml')}",
-        "--output.json.path=stdout",
-        "--output.text.path=stderr",
-        package,
-    )
-    return Invocation(
-        argv=argv, cwd=module, path_map={str(path.relative_to(module)): str(path)}
-    )
-
-
-def _ruff(binary: str, path: Path, _scratch: Path) -> Invocation:
-    argv = (
-        binary,
-        "check",
-        "--no-cache",
-        f"--config={config('ruff.toml')}",
-        "--output-format=json",
-        str(path),
-    )
-    return Invocation(argv=argv, cwd=path.parent)
-
-
-def _ty(binary: str, path: Path, _scratch: Path) -> Invocation:
-    argv = (
-        binary,
-        "check",
-        "--config-file",
-        str(config("ty.toml")),
-        "--output-format",
-        "gitlab",
-        str(path),
-    )
-    return Invocation(argv=argv, cwd=path.parent)
-
-
-def _detekt(binary: str, path: Path, scratch: Path) -> Invocation:
-    report = scratch / "detekt.xml"
-    argv = (
-        binary,
-        "--input",
-        str(path),
-        "--config",
-        str(config("detekt.yml")),
-        "--report",
-        f"xml:{report}",
-    )
-    return Invocation(argv=argv, cwd=path.parent, report=report)
-
-
-def _swiftlint(binary: str, path: Path, _scratch: Path) -> Invocation:
-    argv = (
-        binary,
-        "lint",
-        "--config",
-        str(config("swiftlint.yml")),
-        "--reporter",
-        "json",
-        "--quiet",
-        str(path),
-    )
-    return Invocation(argv=argv, cwd=path.parent)
-
-
-def _oxlint(binary: str, path: Path, _scratch: Path) -> Invocation:
-    argv = (
-        binary,
-        "--no-ignore",
-        "-c",
-        str(config("oxlint.json")),
-        "--format",
-        "json",
-        str(path),
-    )
-    return Invocation(argv=argv, cwd=path.parent)
-
-
-def _oxlint_types(binary: str, path: Path, _scratch: Path) -> Invocation:
-    argv = (
-        binary,
-        "--no-ignore",
-        "--type-aware",
-        "-c",
-        str(config("oxlint-types.json")),
-        "--format",
-        "json",
-        str(path),
-    )
-    return Invocation(
-        argv=argv, cwd=_nearest(path.parent, "tsconfig.json") or path.parent
-    )
-
-
 def _rules(*names: str) -> frozenset[str]:
     return frozenset(names)
 
@@ -242,7 +119,7 @@ ANALYZERS: dict[str, Analyzer] = {
             "readability-make-member-function-const",
         ),
         _rules("cppcoreguidelines-avoid-non-const-global-variables"),
-        _clang_tidy,
+        clang_tidy,
         parse_clang_tidy,
     ),
     "c-bugs": Analyzer(
@@ -273,7 +150,7 @@ ANALYZERS: dict[str, Analyzer] = {
             "clang-analyzer-unix.Malloc",
         ),
         _rules(),
-        _clang_tidy_bugs,
+        clang_tidy_bugs,
         parse_clang_tidy,
     ),
     "go": Analyzer(
@@ -286,7 +163,7 @@ ANALYZERS: dict[str, Analyzer] = {
         frozenset({0, 1}),
         _rules("reassign", "gocritic", "revive"),
         _rules("gochecknoglobals"),
-        _golangci,
+        golangci,
         parse_golangci,
     ),
     "python-ruff": Analyzer(
@@ -308,7 +185,7 @@ ANALYZERS: dict[str, Analyzer] = {
             "PLW2901",
         ),
         _rules(),
-        _ruff,
+        ruff,
         parse_ruff,
     ),
     "python-ty": Analyzer(
@@ -322,7 +199,7 @@ ANALYZERS: dict[str, Analyzer] = {
             "final-without-value",
         ),
         _rules("invalid-assignment"),
-        _ty,
+        ty,
         parse_ty,
     ),
     "js": Analyzer(
@@ -332,7 +209,7 @@ ANALYZERS: dict[str, Analyzer] = {
         frozenset({0, 1}),
         _rules("no-import-assign", "no-global-assign", "react/immutability"),
         _rules(),
-        _oxlint,
+        oxlint,
         parse_oxlint,
     ),
     "js-types": Analyzer(
@@ -342,9 +219,28 @@ ANALYZERS: dict[str, Analyzer] = {
         frozenset({0, 1}),
         _rules("typescript/prefer-readonly"),
         _rules("typescript/prefer-readonly-parameter-types"),
-        _oxlint_types,
+        oxlint_types,
         parse_oxlint,
         requires=("tsgolint",),
+    ),
+    "shell": Analyzer(
+        "shellcheck",
+        "shellcheck",
+        InstallHint(brew("shellcheck"), apt("shellcheck")),
+        frozenset({0, 1}),
+        _rules(
+            "SC2046",
+            "SC2068",
+            "SC2086",
+            "SC2115",
+            "SC2154",
+            "SC2155",
+            "SC2164",
+        ),
+        _rules("SC2034"),
+        shellcheck,
+        parse_shellcheck,
+        precheck=zsh_precheck,
     ),
     "kotlin": Analyzer(
         "detekt",
@@ -355,7 +251,7 @@ ANALYZERS: dict[str, Analyzer] = {
         frozenset({0, 2}),
         _rules("DataClassShouldBeImmutable"),
         _rules(),
-        _detekt,
+        detekt,
         parse_checkstyle,
     ),
     "swift": Analyzer(
@@ -367,7 +263,7 @@ ANALYZERS: dict[str, Analyzer] = {
         frozenset({0, 2}),
         _rules(),
         _rules("shared_static_var", "top_level_var"),
-        _swiftlint,
+        swiftlint,
         parse_swiftlint,
     ),
 }
@@ -383,13 +279,18 @@ LANGUAGE_BY_SUFFIX: dict[str, tuple[str, ...]] = {
     ".swift": ("swift",),
     **dict.fromkeys((".js", ".jsx", ".mjs", ".cjs"), ("js",)),
     **dict.fromkeys((".ts", ".tsx", ".mts", ".cts"), ("js", "js-types")),
+    **dict.fromkeys((".sh", ".bash", ".ksh", ".dash", ".zsh"), ("shell",)),
 }
 
 
+def _language_keys(path: Path) -> tuple[str, ...]:
+    if path.suffix:
+        return LANGUAGE_BY_SUFFIX.get(path.suffix.lower(), ())
+    return ("shell",) if shebang_language(path) else ()
+
+
 def analyzers_for(path: Path) -> tuple[Analyzer, ...]:
-    return tuple(
-        ANALYZERS[key] for key in LANGUAGE_BY_SUFFIX.get(path.suffix.lower(), ())
-    )
+    return tuple(ANALYZERS[key] for key in _language_keys(path))
 
 
 def _execute(invocation: Invocation) -> subprocess.CompletedProcess[str]:

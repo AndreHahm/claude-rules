@@ -339,3 +339,97 @@ def test_a_skipped_analyzer_is_listed_as_advisory_and_never_blocks(
         blocking=(),
         advisory=(f"{source.resolve()}: swiftlint skipped: no project file",),
     )
+
+
+SHELLCHECK_STUB = (
+    "#!/bin/sh\n"
+    "for last; do :; done\n"
+    'printf \'{"comments":[{"file":"%s","line":2,"code":2086,'
+    '"message":"Double quote to prevent globbing."}]}\' "$last"\n'
+    "exit 1\n"
+)
+
+
+def _stub_shellcheck(workspace: dict[str, object]) -> None:
+    stubs = Path(str(workspace["env"]["PATH"]).split(os.pathsep)[0])
+    tool = stubs / "shellcheck"
+    tool.write_text(SHELLCHECK_STUB, encoding="utf-8")
+    tool.chmod(0o755)
+
+
+def test_a_shell_script_under_bin_is_recorded_and_blocks(run_hook, workspace):
+    # Arrange
+    _stub_shellcheck(workspace)
+    bin_dir = workspace["repo"] / "bin"
+    bin_dir.mkdir()
+    source = bin_dir / "deploy"
+    source.write_text("#!/usr/bin/env bash\necho $1\n", encoding="utf-8")
+    _record(run_hook, workspace["env"], source)
+
+    # Act
+    result = _stop(run_hook, workspace["env"])
+
+    # Assert
+    decision = json.loads(result.stdout)
+    assert (decision["decision"], "[shellcheck SC2086]" in decision["reason"]) == (
+        "block",
+        True,
+    )
+
+
+def test_a_go_file_under_bin_is_still_out_of_scope(run_hook, workspace):
+    # Arrange
+    bin_dir = workspace["repo"] / "bin"
+    bin_dir.mkdir()
+    source = bin_dir / "main.go"
+    source.write_text("package main\n", encoding="utf-8")
+    _record(run_hook, workspace["env"], source)
+
+    # Act
+    result = _stop(run_hook, workspace["env"])
+
+    # Assert
+    assert (result.code, result.stdout) == (0, "")
+
+
+def test_a_zsh_script_is_advisory_and_never_blocks(run_hook, workspace):
+    # Arrange
+    _stub_shellcheck(workspace)
+    source = workspace["repo"] / "setup"
+    source.write_text("#!/bin/zsh\nprint -r -- $1\n", encoding="utf-8")
+    _record(run_hook, workspace["env"], source)
+
+    # Act
+    result = _stop(run_hook, workspace["env"])
+
+    # Assert
+    body = json.loads(result.stdout)
+    assert (
+        result.code,
+        "decision" in body,
+        "shellcheck skipped: ShellCheck does not support Zsh"
+        in body["hookSpecificOutput"]["additionalContext"],
+    ) == (0, False, True)
+
+
+def _record_path(run_hook, env: dict[str, str], raw: str) -> None:
+    payload = {
+        "hook_event_name": "PostToolUse",
+        "session_id": "s1",
+        "tool_name": "Write",
+        "tool_input": {"file_path": raw, "content": ""},
+    }
+    assert_allowed(run_hook(HOOK, payload, env=env))
+
+
+@pytest.mark.parametrize("name", ["", "gone.py"])
+def test_a_path_that_is_not_a_file_is_not_recorded(run_hook, workspace, name):
+    # Arrange
+    raw = str(workspace["repo"] / name) if name else ""
+    _record_path(run_hook, workspace["env"], raw)
+
+    # Act
+    result = _stop(run_hook, workspace["env"])
+
+    # Assert
+    assert (result.code, result.stdout) == (0, "")

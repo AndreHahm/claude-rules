@@ -41,10 +41,11 @@ SKIP_SUFFIXES = (
 SKIP_PREFIXES = ("test_",)
 
 
-def in_scope(path: str) -> bool:
+def in_scope(path: str, *, allowed_segments: tuple[str, ...] = ()) -> bool:
     lowered = path.lower()
     if lowered.endswith(SKIP_SUFFIXES):
         return False
-    if any(segment in lowered for segment in SKIP_SEGMENTS):
+    skipped = (s for s in SKIP_SEGMENTS if s not in allowed_segments)
+    if any(segment in lowered for segment in skipped):
         return False
     return not lowered.rsplit("/", 1)[-1].startswith(SKIP_PREFIXES)

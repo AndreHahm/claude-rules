@@ -49,3 +49,25 @@ def test_tests_generated_and_vendored_files_are_out_of_scope(path):
 
     # Assert
     assert verdict is False
+
+
+def test_an_allowed_segment_keeps_a_path_in_scope():
+    # Arrange
+    candidate = "/r/bin/deploy"
+
+    # Act
+    verdicts = (in_scope(candidate), in_scope(candidate, allowed_segments=("/bin/",)))
+
+    # Assert
+    assert verdicts == (False, True)
+
+
+def test_an_allowed_segment_does_not_lift_other_skips():
+    # Arrange
+    candidate = "/r/vendor/bin/deploy"
+
+    # Act
+    verdict = in_scope(candidate, allowed_segments=("/bin/",))
+
+    # Assert
+    assert verdict is False

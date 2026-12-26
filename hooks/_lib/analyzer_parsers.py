@@ -179,3 +179,21 @@ def parse_checkstyle(output: str) -> Parsed:
         for file in root.iter("file")
         for error in file.iter("error")
     )
+
+
+def _shellcheck_finding(entry: object) -> RawFinding | None:
+    item = _mapping(entry)
+    file, line, code = item.get("file"), item.get("line"), item.get("code")
+    if not isinstance(file, str) or type(line) is not int or type(code) is not int:
+        return None
+    return RawFinding(file, line, f"SC{code}", str(item.get("message")))
+
+
+def parse_shellcheck(output: str) -> Parsed:
+    comments = _mapping(_json(output)).get("comments")
+    if not isinstance(comments, list):
+        return None
+    findings = tuple(_shellcheck_finding(entry) for entry in comments)
+    if any(finding is None for finding in findings):
+        return None
+    return tuple(finding for finding in findings if finding is not None)
