@@ -39,6 +39,7 @@ PROTECTED_BASENAMES = {
     ".mypy.ini",
     "pyrightconfig.json",
     "pyrightconfig.toml",
+    "ty.toml",
     "clippy.toml",
     ".clippy.toml",
     "rust-toolchain.toml",
@@ -59,7 +60,7 @@ PROTECTED_BASENAMES = {
 MIXED_CONFIG_BASENAMES = {"pyproject.toml", "setup.cfg", ".flake8", "tox.ini"}
 
 STRICTNESS_SECTION = re.compile(
-    r"\[(?:tool\.(?:ruff|mypy|pyright|pylint|flake8|black)|mypy|flake8|pylint|pycodestyle)\b"
+    r"\[(?:tool\.(?:ruff|mypy|pyright|ty|pylint|flake8|black)|mypy|flake8|pylint|pycodestyle)\b"
     r"|^\s*(?:extend-)?(?:ignore|select|per-file-ignores|disable|disable_error_code"
     r"|strict|max-line-length|line-length)\s*=",
     re.MULTILINE,

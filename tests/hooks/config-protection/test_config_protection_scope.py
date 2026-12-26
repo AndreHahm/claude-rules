@@ -31,6 +31,7 @@ def test_always_protected_files_block(tool_use, run_hook, path):
     [
         ("/repo/pyproject.toml", '[tool.ruff.lint]\nignore = ["E501"]\n'),
         ("/repo/pyproject.toml", "[tool.mypy]\nstrict = false\n"),
+        ("/repo/pyproject.toml", '[tool.ty.rules]\ninvalid-assignment = "ignore"\n'),
         ("/repo/setup.cfg", "[flake8]\nextend-ignore = E203\n"),
         ("/repo/.flake8", "[flake8]\nmax-line-length = 200\n"),
     ],
