@@ -14,6 +14,7 @@ from _lib.analyzer_parsers import (  # noqa: E402
     parse_checkstyle,
     parse_clang_tidy,
     parse_golangci,
+    parse_oxlint,
     parse_ruff,
     parse_swiftlint,
     parse_ty,
@@ -198,6 +199,59 @@ def test_parse_checkstyle_rejects_broken_xml():
 
     # Act
     findings = parse_checkstyle(output)
+
+    # Assert
+    assert findings is None
+
+
+def _oxlint_entry(code: str, filename: str, line: int) -> dict[str, object]:
+    return {
+        "message": f"{code} message",
+        "code": code,
+        "filename": filename,
+        "labels": [{"span": {"offset": 0, "length": 1, "line": line, "column": 1}}],
+    }
+
+
+def test_parse_oxlint_maps_plugin_codes_and_file_uris():
+    # Arrange
+    output = json.dumps(
+        {
+            "diagnostics": [
+                _oxlint_entry("eslint(no-import-assign)", "file:///r/a%20b.ts", 2),
+                _oxlint_entry("react(immutability)", "file:///r/a.tsx", 3),
+                _oxlint_entry("typescript(prefer-readonly)", "/r/c.ts", 4),
+                {"message": "bare", "code": "parse-error", "filename": "/r/d.ts"},
+            ],
+            "number_of_files": 4,
+        }
+    )
+
+    # Act
+    findings = parse_oxlint(output)
+
+    # Assert
+    assert findings == (
+        RawFinding(
+            "/r/a b.ts", 2, "no-import-assign", "eslint(no-import-assign) message"
+        ),
+        RawFinding("/r/a.tsx", 3, "react/immutability", "react(immutability) message"),
+        RawFinding(
+            "/r/c.ts",
+            4,
+            "typescript/prefer-readonly",
+            "typescript(prefer-readonly) message",
+        ),
+        RawFinding("/r/d.ts", 0, "parse-error", "bare"),
+    )
+
+
+def test_parse_oxlint_rejects_the_ignored_file_notice():
+    # Arrange
+    output = 'No files found to lint. Please check your paths and ignore patterns.\n{ "diagnostics": [] }'
+
+    # Act
+    findings = parse_oxlint(output)
 
     # Assert
     assert findings is None

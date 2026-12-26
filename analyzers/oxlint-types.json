@@ -1,0 +1,16 @@
+{
+  "plugins": ["typescript"],
+  "categories": {
+    "correctness": "off",
+    "suspicious": "off",
+    "pedantic": "off",
+    "perf": "off",
+    "style": "off",
+    "restriction": "off",
+    "nursery": "off"
+  },
+  "rules": {
+    "typescript/prefer-readonly": "error",
+    "typescript/prefer-readonly-parameter-types": "warn"
+  }
+}

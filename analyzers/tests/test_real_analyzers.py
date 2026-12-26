@@ -135,6 +135,32 @@ FIXTURES: dict[str, tuple[str, str]] = {
             'count: int = ""\n'
         ),
     ),
+    "js": (
+        "a.tsx",
+        (
+            'import { value } from "./b";\n'
+            "value = 2;\n"
+            "undefined = 3;\n"
+            "export function Card(props: { user: { name: string } }) {\n"
+            '  props.user.name = "x";\n'
+            "  return <div>{props.user.name}</div>;\n"
+            "}\n"
+        ),
+    ),
+    "js-types": (
+        "a.ts",
+        (
+            "export class Counter {\n"
+            "  private count = 0;\n"
+            "  read(): number {\n"
+            "    return this.count;\n"
+            "  }\n"
+            "}\n"
+            "export function total(values: number[]): number {\n"
+            "  return values.length;\n"
+            "}\n"
+        ),
+    ),
     "kotlin": (
         "A.kt",
         ("data class User(val id: String, var name: String)\n"),
@@ -159,6 +185,10 @@ def test_every_catalog_rule_fires_on_its_fixture(tmp_path, key):
     source.write_text(text, encoding="utf-8")
     (tmp_path / "go.mod").write_text(
         "module example.com/probe\n\ngo 1.22\n", encoding="utf-8"
+    )
+    (tmp_path / "tsconfig.json").write_text(
+        '{"compilerOptions": {"strict": true, "jsx": "react-jsx"}}\n',
+        encoding="utf-8",
     )
 
     # Act
