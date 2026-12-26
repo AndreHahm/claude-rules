@@ -7,7 +7,7 @@ import subprocess
 from _lib.cli_invocations import invocations
 
 TEST_SHAPED = re.compile(
-    r"\.(?:test|spec)\.\w+$|(?:^|/)test_\w+\.py$|_test\.(?:py|go|rb)$"
+    r"\.(?:test|spec)\.\w+$|(?:^|/)test_\w+\.py$|_test\.(?:py|go)$"
     r"|(?:^|/)(?:__tests__|tests?)(?:/|$)"
 )
 GIT_RM = re.compile(r"\bgit\s+(?:-\S+\s+)*rm\b")

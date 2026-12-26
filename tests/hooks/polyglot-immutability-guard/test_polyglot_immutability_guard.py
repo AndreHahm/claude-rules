@@ -15,7 +15,6 @@ BLOCKED: list[tuple[str, str, str]] = [
         "`seen`",
     ),
     ("/repo/src/lib.rs", "static mut COUNT: u32 = 0;\n", "`static mut`"),
-    ("/repo/src/A.java", "class A {\n    public static int count = 0;\n}\n", "`count`"),
     ("/repo/src/A.kt", "data class User(var name: String)\n", "`User`"),
     (
         "/repo/src/A.cs",
@@ -27,14 +26,14 @@ BLOCKED: list[tuple[str, str, str]] = [
         "class Card extends StatelessWidget {\n  String title;\n}\n",
         "`title`",
     ),
-    ("/repo/lib/a.rb", "# frozen_string_literal: true\n\nROLES = [:a]\n", "`ROLES`"),
     ("/repo/src/tables.c", "u8 palette[2] = {1, 2};\n", "`palette`"),
 ]
 
 SKIPPED_PATHS: list[str] = [
     "/repo/cmd/main_test.go",
-    "/repo/src/test/java/ATest.java",
-    "/repo/spec/models/user_spec.rb",
+    "/repo/src/A.java",
+    "/repo/lib/a.rb",
+    "/repo/lib/a.lua",
     "/repo/lib/card.g.dart",
     "/repo/vendor/lib/a.go",
     "/repo/src/index.ts",

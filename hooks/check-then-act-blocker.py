@@ -28,7 +28,7 @@ HOOK_ID = "check-then-act-blocker"
 ENV_DISABLE = "CHECK_THEN_ACT_DISABLE"
 ENV_ENFORCE = "CHECK_THEN_ACT_ENFORCE"
 
-SOURCE_EXTS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".go", ".rb")
+SOURCE_EXTS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".go")
 
 SKIP_SUFFIXES = (
     ".test.ts",

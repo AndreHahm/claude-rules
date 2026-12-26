@@ -43,7 +43,6 @@ FORMATTER_CONFIGS = {
     ),
     "python": ("ruff.toml", ".ruff.toml"),
     "shfmt": (),
-    "rubocop": (".rubocop.yml",),
 }
 MANIFEST_MENTIONS = {
     "prettier": ("package.json", re.compile(r'"prettier"')),
@@ -79,7 +78,6 @@ PRETTIER_EXTS = {
 PYTHON_EXTS = {"py"}
 GO_EXTS = {"go"}
 RUST_EXTS = {"rs"}
-RUBY_EXTS = {"rb"}
 SHELL_EXTS = {"sh", "bash", "zsh"}
 TS_EXTS = {"ts", "tsx"}
 
@@ -165,10 +163,9 @@ EXTENSION_BUCKETS = (
     (PYTHON_EXTS, "python"),
     (GO_EXTS, "go"),
     (RUST_EXTS, "rust"),
-    (RUBY_EXTS, "ruby"),
     (SHELL_EXTS, "shell"),
 )
-BUCKET_TOOL = {"prettier": "prettier", "shell": "shfmt", "ruby": "rubocop"}
+BUCKET_TOOL = {"prettier": "prettier", "shell": "shfmt"}
 
 
 def _bucket(path: Path) -> str | None:
@@ -195,8 +192,6 @@ def _format_all(buckets: dict[str, list[str]]) -> None:
         _format_with("gofmt", "-w", *buckets["go"])
     for path in buckets.get("rust", []):
         _format_with("rustfmt", path)
-    if buckets.get("ruby"):
-        _format_with("rubocop", "-A", "--fail-level", "E", *buckets["ruby"])
     if buckets.get("shell"):
         _format_with("shfmt", "-w", *buckets["shell"])
 

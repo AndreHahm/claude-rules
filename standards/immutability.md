@@ -1,13 +1,13 @@
 ---
 id: STD-0050
 name: immutability
-description: Cross-language immutability expression for TypeScript, Python, Go, Rust, C, C++, Java, Kotlin, C#, Swift, Dart, Ruby, Lua, shell, Elixir and Clojure, the collections-block attributes-warn severity rule, the write-time hooks per language, boundary defensive copies, structural sharing libraries, persistence-level immutability covering append-only ledgers, event sourcing and audit trails, which race classes immutability removes, and the performance carve-outs
+description: Cross-language immutability expression for TypeScript, Python, Go, Rust, C, C++, Kotlin, C#, Swift, Dart, shell, Elixir and Clojure, the collections-block attributes-warn severity rule, the write-time hooks per language, boundary defensive copies, structural sharing libraries, persistence-level immutability covering append-only ledgers, event sourcing and audit trails, which race classes immutability removes, and the performance carve-outs
 kind: domain
 tags: [architecture]
 core: null
-triggers: [immutable, immutability, mutation, mutate, readonly, read-only, frozen, freeze, defensive copy, persistent data structure, structural sharing, append-only, event sourcing, audit trail, ledger, value object, copy-on-write, frozen dataclass, final field, record type, static mut, refcell, const correctness, constexpr, static const, frozen_string_literal, mutable constant, data class, val, var, init accessor, record struct, must_be_immutable, freezed, implicit global, package-level var, global state, mutable default]
+triggers: [immutable, immutability, mutation, mutate, readonly, read-only, frozen, freeze, defensive copy, persistent data structure, structural sharing, append-only, event sourcing, audit trail, ledger, value object, copy-on-write, frozen dataclass, final field, record type, static mut, refcell, const correctness, constexpr, static const, mutable constant, data class, val, var, init accessor, record struct, must_be_immutable, freezed, package-level var, global state, mutable default]
 enforced-by: [hooks/mutation-method-blocker.py, hooks/python-mutation-guard.py, hooks/polyglot-immutability-guard.py, hooks/immutability-analyzers.py]
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Immutability Across Languages
@@ -50,20 +50,17 @@ Every value starts readonly. Mutability is a decision with a reason, written whe
 | Python | `@dataclass(frozen=True, slots=True)`, `Final`, `tuple`, `Mapping` parameters | `dataclasses.replace(obj, k=v)`, `(*items, new)` | `mypy --strict` or `pyright`, plus [`../hooks/python-mutation-guard.py`](../hooks/python-mutation-guard.py) | `object.__setattr__` on a frozen instance |
 | Go | Unexported fields with value receivers, returning copies | `slices.Clone`, `maps.Clone`, struct copy | [`../hooks/polyglot-immutability-guard.py`](../hooks/polyglot-immutability-guard.py) for package-level state and writes into slice or map parameters; `golangci-lint` with `reassign`, `gocritic` and `revive` | Returning a slice or map that aliases internal state |
 | Rust | Bindings are immutable unless `mut`, shared references are readonly | `Clone` then mutate the clone, or a struct update expression | The compiler; the polyglot hook blocks `static mut` | `unsafe`, `static mut`, interior mutability without a stated reason |
-| C and C++ | `static const` and `constexpr` tables, `const` pointers and parameters | Copy into a local, return by value | The polyglot hook for file-scope tables; `clang-tidy` `misc-const-correctness` for the rest | A writable table that never changes, which also costs RAM on embedded targets |
-| Java | `record`, `final` fields, `List.copyOf` and friends | Canonical constructor, or a `with`-style builder | The polyglot hook for static state; Error Prone `@Immutable`, PMD | Returning the backing collection from a getter |
+| C and C++ | `static const` and `constexpr` tables, `const` pointers and parameters | Copy into a local, return by value | The polyglot hook for file-scope tables; `clang-tidy` `misc-const-correctness` for the rest | A writable table that never changes |
 | Kotlin | `val`, `data class`, read-only `List` interfaces | `copy(k = v)` | The polyglot hook; detekt `DataClassShouldBeImmutable` | Casting a read-only `List` to `MutableList` |
 | C# | `record`, `readonly record struct`, `init` accessors, `ImmutableArray`, `FrozenDictionary` | `with { K = v }` | The polyglot hook; analyzers IDE0044 and CA2227 | Exposing a `List<T>` field as a property |
 | Swift | `let`, `struct` value semantics | `var copy = value` then mutate the copy | Compiler warnings as errors; the polyglot hook warns on `static var` | Shared `static var` and top-level `var` |
 | Dart | `final`, `const` constructors, `@immutable`, `@freezed` | `copyWith` | The analyzer with `must_be_immutable` and `prefer_final_fields`; the polyglot hook for widget fields | `@unfreezed`, `makeCollectionsUnmodifiable: false` |
-| Ruby | `# frozen_string_literal: true`, `.freeze` on constants, `Ractor.make_shareable` | `dup` then change, or `merge` | The polyglot hook; RuboCop `Style/MutableConstant` | A constant holding a mutable array or hash |
-| Lua | `local`, `local x <const>` in Lua 5.4 | Build a new table | luacheck; the polyglot hook warns on implicit globals | `rawset` on a read-only table |
 | Shell | `readonly`, `declare -r`, `local -r`, zsh `typeset -r` | Assign a new name | ShellCheck | Reassigning an exported variable another script reads |
 | Elixir and Clojure | Immutable by default | Every update returns a new value | The language | ETS tables, process state, atoms; see [`idempotency.md`](idempotency.md) |
 
 ### Severity: collections block, attributes warn
 
-Collection mutation through a parameter blocks in every guard: a method mutator such as `append` or `push`, item assignment, `del`, and in-place `+=` on a collection. A plain attribute write on a parameter object, such as `cpu.registers.de = value` or `setattr(obj, ...)`, is advisory. Emulator and hardware-model code mutates state objects by design, and most parameter attribute writes come from such code. Shared state at module, package, class, or static level blocks in every language.
+Collection mutation through a parameter blocks in every guard: a method mutator such as `append` or `push`, item assignment, `del`, and in-place `+=` on a collection. A plain attribute write on a parameter object, such as `cpu.registers.de = value` or `setattr(obj, ...)`, is advisory. Emulator code mutates state objects by design, and most parameter attribute writes come from such code. Shared state at module, package, class, or static level blocks in every language.
 
 Two cross-cutting notes. A read-only interface over a mutable object is not immutability; the holder of the concrete type can still change it under you. And shallow immutability stops at the first nested reference, so a frozen object holding a mutable array is mutable where it matters.
 
@@ -91,7 +88,7 @@ Copy-on-write is fine at small sizes. When a large collection is updated in a ho
 |----------|--------|
 | TypeScript | Immer for draft-based updates, Immutable.js or `mori` for persistent structures |
 | Python | `pyrsistent` for persistent collections |
-| Java and Kotlin | `kotlinx.collections.immutable`, Guava immutable collections, Vavr |
+| Kotlin | `kotlinx.collections.immutable` |
 | C# | `System.Collections.Immutable` |
 | Rust | `im` |
 | Go | No idiomatic library. Prefer append-only slices and copy on write |
@@ -139,7 +136,7 @@ A pure functional core does not make the write at the edge safe. It makes the ed
 Immutability costs allocations. The cost matters in a narrow set of places and is noise everywhere else.
 
 - Hot loops over large arrays, binary buffers, and pixel or audio data are the genuine exception. Mutate in place there, keep the mutation inside a function whose signature returns a fresh value, and measure.
-- `readonly` in TypeScript, `final` in Java, and immutable bindings in Rust are compile-time only and cost nothing at runtime.
+- `readonly` in TypeScript, `val` in Kotlin, and immutable bindings in Rust are compile-time only and cost nothing at runtime.
 - `Object.freeze` and equivalents are runtime and shallow. Reserve them for trust boundaries.
 - Before optimizing away a copy, measure with realistic data sizes, per [`../rules/testing.md`](../rules/testing.md). A copy that never showed up in a profile is not a cost.
 
@@ -163,17 +160,17 @@ Immutability costs allocations. The cost matters in a narrow set of places and i
 |-------|----------|
 | [`../hooks/mutation-method-blocker.py`](../hooks/mutation-method-blocker.py) | TypeScript and JavaScript: array, collection, property, prototype, destructuring and loop-target writes, plus framework state rules |
 | [`../hooks/python-mutation-guard.py`](../hooks/python-mutation-guard.py) | Python, parsed with `ast`: mutable defaults, parameter mutation, `object.__setattr__` outside init hooks, `global`, module-level and class-level containers, and dataclasses without `frozen=True` as advisory |
-| [`../hooks/polyglot-immutability-guard.py`](../hooks/polyglot-immutability-guard.py) | Go, Rust, C, C++, Swift, Java, Kotlin, C#, Dart, Ruby, Lua |
-| [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, pyright, rubocop, luacheck, detekt, PMD and swiftlint on every edited file; see Analyzer Catalog |
-| Type checkers | `tsc` with the strict flag set, `mypy --strict` or `pyright`, the Rust, Swift, Kotlin and Java compilers |
-| Linters | `@typescript-eslint/prefer-readonly-parameter-types`, `ruff` B006 and RUF012, `golangci-lint`, `clang-tidy`, detekt, RuboCop, luacheck, the Dart analyzer |
+| [`../hooks/polyglot-immutability-guard.py`](../hooks/polyglot-immutability-guard.py) | Go, Rust, C, C++, Swift, Kotlin, C#, Dart |
+| [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, pyright, detekt and swiftlint on every edited file; see Analyzer Catalog |
+| Type checkers | `tsc` with the strict flag set, `mypy --strict` or `pyright`, the Rust, Swift and Kotlin compilers |
+| Linters | `@typescript-eslint/prefer-readonly-parameter-types`, `ruff` B006 and RUF012, `golangci-lint`, `clang-tidy`, detekt, the Dart analyzer |
 | Review | [`../checklists/checklist.md`](../checklists/checklist.md) categories 1 and 5 |
 
-Checks that need type information stay with the real tool: aliasing returns in Go, needless `&mut` in Rust, const correctness in C and C++, `ImmutableField` in Java, and IDE0044 in C#. A text hook cannot see the types those rules depend on.
+Checks that need type information stay with the real tool: aliasing returns in Go, needless `&mut` in Rust, const correctness in C and C++, and IDE0044 in C#. A text hook cannot see the types those rules depend on.
 
 ## Analyzer Catalog
 
-The same hook runs a second clang-tidy pass for C bug checks; that catalog is in [`embedded-c.md`](embedded-c.md), and RTL lint is in [`rtl-fpga.md`](rtl-fpga.md).
+The same hook runs a second clang-tidy pass for C and C++ bug checks with [`../analyzers/clang-tidy-bugs.yaml`](../analyzers/clang-tidy-bugs.yaml); its rules are listed in the table below beside the immutability rules. A `compile_commands.json` gives it the real include paths, so a project exports one.
 
 Literal 100% detection is impossible from source alone: writes through aliased pointers, reflection, FFI and native code escape every tool. The guarantee is narrower and checkable: every rule below is enforced, and each one is proven by a fixture that makes the real tool report it.
 
@@ -190,6 +187,26 @@ Three layers enforce the directives:
 | C, C++ | `clang-tidy` | `readability-make-member-function-const` | Blocks |
 | C, C++ | `clang-tidy` | `readability-non-const-parameter` | Blocks |
 | C, C++ | `clang-tidy` | `cppcoreguidelines-avoid-non-const-global-variables` | Warns |
+| C, C++ | `clang-tidy` | `bugprone-assert-side-effect` | Blocks |
+| C, C++ | `clang-tidy` | `bugprone-implicit-widening-of-multiplication-result` | Blocks |
+| C, C++ | `clang-tidy` | `bugprone-infinite-loop` | Blocks |
+| C, C++ | `clang-tidy` | `bugprone-integer-division` | Blocks |
+| C, C++ | `clang-tidy` | `bugprone-macro-repeated-side-effects` | Blocks |
+| C, C++ | `clang-tidy` | `bugprone-misplaced-widening-cast` | Blocks |
+| C, C++ | `clang-tidy` | `bugprone-signed-char-misuse` | Blocks |
+| C, C++ | `clang-tidy` | `bugprone-sizeof-expression` | Blocks |
+| C, C++ | `clang-tidy` | `bugprone-suspicious-realloc-usage` | Blocks |
+| C, C++ | `clang-tidy` | `bugprone-suspicious-semicolon` | Blocks |
+| C, C++ | `clang-tidy` | `bugprone-suspicious-string-compare` | Blocks |
+| C, C++ | `clang-tidy` | `bugprone-too-small-loop-variable` | Blocks |
+| C, C++ | `clang-tidy` | `bugprone-unused-return-value` | Blocks |
+| C, C++ | `clang-tidy` | `clang-analyzer-core.DivideZero` | Blocks |
+| C, C++ | `clang-tidy` | `clang-analyzer-core.NullDereference` | Blocks |
+| C, C++ | `clang-tidy` | `clang-analyzer-core.StackAddressEscape` | Blocks |
+| C, C++ | `clang-tidy` | `clang-analyzer-core.uninitialized.Assign` | Blocks |
+| C, C++ | `clang-tidy` | `clang-analyzer-deadcode.DeadStores` | Blocks |
+| C, C++ | `clang-tidy` | `clang-analyzer-security.ArrayBound` | Blocks |
+| C, C++ | `clang-tidy` | `clang-analyzer-unix.Malloc` | Blocks |
 | Go | `golangci-lint` | `gocritic` | Blocks |
 | Go | `golangci-lint` | `reassign` | Blocks |
 | Go | `golangci-lint` | `revive` | Blocks |
@@ -206,26 +223,11 @@ Three layers enforce the directives:
 | Python | `ruff` | `RUF009` | Blocks |
 | Python | `ruff` | `RUF012` | Blocks |
 | Python | `pyright` | `reportConstantRedefinition` | Blocks |
-| Ruby | `rubocop` | `Style/ClassVars` | Blocks |
-| Ruby | `rubocop` | `Style/FrozenStringLiteralComment` | Blocks |
-| Ruby | `rubocop` | `Style/GlobalVars` | Blocks |
-| Ruby | `rubocop` | `Style/MutableConstant` | Blocks |
-| Lua | `luacheck` | `W121` | Blocks |
-| Lua | `luacheck` | `W122` | Blocks |
-| Lua | `luacheck` | `W142` | Blocks |
-| Lua | `luacheck` | `W111` | Warns |
-| Lua | `luacheck` | `W112` | Warns |
 | Kotlin | `detekt` | `DataClassShouldBeImmutable` | Blocks |
-| Java | `pmd` | `ArrayIsStoredDirectly` | Blocks |
-| Java | `pmd` | `AssignmentToNonFinalStatic` | Blocks |
-| Java | `pmd` | `AvoidReassigningParameters` | Blocks |
-| Java | `pmd` | `ImmutableField` | Blocks |
-| Java | `pmd` | `MethodReturnsInternalArray` | Blocks |
-| Java | `pmd` | `MutableStaticState` | Blocks |
 | Swift | `swiftlint` | `shared_static_var` | Warns |
 | Swift | `swiftlint` | `top_level_var` | Warns |
 
-Editor and command-line runs apply the same rules through user-level configs that the dotfiles installer links into `~/.clang-tidy`, `~/.golangci.yml`, `~/.config/ruff/ruff.toml`, `~/.config/rubocop/config.yml` and `~/.config/luacheck/.luacheckrc`; where the tool supports an include, those files include the configs in [`analyzers/`](../analyzers/) rather than copying them.
+Editor and command-line runs apply the same rules through user-level configs that the dotfiles installer links into `~/.clang-tidy`, `~/.golangci.yml`, `~/.config/ruff/ruff.toml`; where the tool supports an include, those files include the configs in [`analyzers/`](../analyzers/) rather than copying them.
 
 The catalog is held to the code by [`tests/scripts/test_analyzer_catalog.py`](../tests/scripts/test_analyzer_catalog.py), and every row is proven against the real tool by `make test-analyzers`, which runs locally because CI runners do not carry these analyzers. Rules that need type information the tools lack outside a full build, such as detekt `VarCouldBeVal` and Dart `must_be_immutable`, are covered by the write-time hooks instead.
 

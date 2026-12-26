@@ -7,7 +7,7 @@ tags: [infrastructure]
 core: null
 triggers: [infrastructure, terraform, kubernetes, docker, aws, gcp, cloud, deploy, ci, cd, helm, github actions, workflow, runs-on, runner, harden-runner, concurrency, cancel-in-progress, action pin]
 enforced-by: [hooks/workflow-guard.py]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Infrastructure
@@ -300,7 +300,7 @@ Kubernetes is not the only option. Choose the orchestrator that matches your ope
 **Nomad-specific guidance:**
 
 - Job files replace Kubernetes manifests. Jobs contain task groups, which contain tasks.
-- Supports Docker, Podman, raw exec, binary, Java, and QEMU drivers in the same cluster.
+- Supports Docker, Podman, raw exec, binary, and QEMU drivers in the same cluster.
 - Consul integration provides service discovery and health checking without a separate Ingress controller.
 - Vault integration provides secrets injection directly into task environments at runtime.
 - Multi-region federation with `nomad namespace` and region routing. No need for separate clusters per region.

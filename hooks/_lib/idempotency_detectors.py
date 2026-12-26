@@ -23,11 +23,10 @@ SHELL_BASENAMES = frozenset(
 TERRAFORM_SUFFIXES = frozenset({".tf", ".hcl"})
 CODE_STYLES = {
     **dict.fromkeys(
-        (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".go", ".java", ".kt", ".cs"),
+        (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".go", ".kt", ".cs"),
         CommentStyle.C,
     ),
     ".py": CommentStyle.HASH,
-    ".rb": CommentStyle.HASH,
 }
 SKIP_SEGMENTS = (
     "/test/",

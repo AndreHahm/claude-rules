@@ -11,7 +11,6 @@ Installable bundles of files from this config, listed in the marketplace manifes
 | [`security-pack`](security-pack/README.md) | Secrets management, authentication, MCP and container security, secret scanning, and prompt injection scanning |
 | [`verification-pack`](verification-pack/README.md) | Verification and completion gates, found-fix scope, the render gate, the TDD gate, and test isolation |
 | [`infra-pack`](infra-pack/README.md) | Docker, twelve-factor, Terraform testing, zero-downtime deploys, and context guards for cloud and cluster CLIs |
-| [`embedded-pack`](embedded-pack/README.md) | Embedded C, ESP-IDF, RTL and FPGA, hardware-software protocols, safe firmware updates, and hardware action guards |
 | [`knowledge-vault-pack`](knowledge-vault-pack/README.md) | The second-brain vault as the memory source of truth: notes, superseding, glossaries, and the vault hooks |
 | [`python-pack`](python-pack/README.md) | The Python language rule and standard, and the mutation guard for Python sources |
 

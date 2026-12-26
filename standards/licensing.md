@@ -7,7 +7,7 @@ tags: [compliance]
 core: null
 triggers: [license, spdx, license header, copyright, reuse, sbom, license identifier, licensing, spdx expression, reuse.toml, license compatibility, snippet, copyleft, permissive]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Licensing
@@ -24,7 +24,7 @@ Place the identifier as the first possible comment line in the file. For scripts
 |-----------|--------|-----------|
 | TypeScript, JavaScript, Go, Rust, C, C++, Device Tree | `// SPDX-License-Identifier: MIT` | C++ style comment |
 | C headers, Assembly | `/* SPDX-License-Identifier: MIT */` | Block comment for compatibility with older assemblers and preprocessors |
-| Python, Ruby, Shell, YAML, TOML | `# SPDX-License-Identifier: MIT` | Hash comment |
+| Python, Shell, YAML, TOML | `# SPDX-License-Identifier: MIT` | Hash comment |
 | HTML, XML, SVG | `<!-- SPDX-License-Identifier: MIT -->` | HTML comment |
 | CSS | `/* SPDX-License-Identifier: MIT */` | Block comment |
 | SQL | `-- SPDX-License-Identifier: MIT` | SQL comment |

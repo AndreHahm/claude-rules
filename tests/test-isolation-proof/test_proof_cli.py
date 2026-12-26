@@ -235,7 +235,7 @@ def test_jest_runs_through_a_sequencer_with_the_neighbour_order(tool, repo, caps
 @pytest.mark.parametrize(
     ("args", "message"),
     [
-        (["spec/a_spec.rb"], "cannot tell which runner"),
+        (["spec/a_spec.cr"], "cannot tell which runner"),
         (["tests/missing.py"], "does not exist"),
         (
             ["--command", "definitely-not-a-runner-binary", "tests/test_math.py"],
@@ -245,7 +245,7 @@ def test_jest_runs_through_a_sequencer_with_the_neighbour_order(tool, repo, caps
 )
 def test_a_proof_that_cannot_start_exits_two(tool, repo, capsys, args, message):
     # Arrange
-    _write(repo, {"tests/test_math.py": CLEAN, "spec/a_spec.rb": "it { }\n"})
+    _write(repo, {"tests/test_math.py": CLEAN, "spec/a_spec.cr": "it { }\n"})
 
     # Act
     code = tool.main(["--cwd", str(repo), *args])
@@ -463,7 +463,7 @@ def test_a_node_test_is_detected_beside_node_neighbours_only(tool, repo, capsys)
 
 def test_an_undetected_runner_is_proved_through_its_command(tool, repo, capsys):
     # Arrange
-    _write(repo, {"spec/a_spec.rb": "it { }\n"})
+    _write(repo, {"spec/a_spec.cr": "it { }\n"})
     stub = _stub(repo, "rspec", "exit 0")
 
     # Act
@@ -476,22 +476,22 @@ def test_an_undetected_runner_is_proved_through_its_command(tool, repo, capsys):
             "--command",
             str(stub),
             *FAST,
-            "spec/a_spec.rb",
+            "spec/a_spec.cr",
         ]
     )
 
     # Assert
     out = capsys.readouterr().out
-    assert (code, _record(repo)["spec/a_spec.rb"]["notRun"]) == (0, ["shuffled"])
+    assert (code, _record(repo)["spec/a_spec.cr"]["notRun"]) == (0, ["shuffled"])
     assert "Report these modes as not run: shuffled" in out
 
 
 def test_an_unknown_runner_without_a_command_exits_two(tool, repo, capsys):
     # Arrange
-    _write(repo, {"spec/a_spec.rb": "it { }\n"})
+    _write(repo, {"spec/a_spec.cr": "it { }\n"})
 
     # Act
-    code = tool.main(["--cwd", str(repo), "--runner", "other", "spec/a_spec.rb"])
+    code = tool.main(["--cwd", str(repo), "--runner", "other", "spec/a_spec.cr"])
 
     # Assert
     assert (code, "needs --command" in capsys.readouterr().err) == (2, True)
@@ -499,7 +499,7 @@ def test_an_unknown_runner_without_a_command_exits_two(tool, repo, capsys):
 
 def test_modes_past_the_budget_are_recorded_as_not_run(tool, repo, capsys):
     # Arrange
-    _write(repo, {"spec/a_spec.rb": "it { }\n"})
+    _write(repo, {"spec/a_spec.cr": "it { }\n"})
     marker = repo / "ran-once"
     stub = _stub(repo, "rspec", f'[ -e "{marker}" ] && exec sleep 30\ntouch "{marker}"')
 
@@ -514,14 +514,14 @@ def test_modes_past_the_budget_are_recorded_as_not_run(tool, repo, capsys):
             str(stub),
             "--budget",
             "3",
-            "spec/a_spec.rb",
+            "spec/a_spec.cr",
         ]
     )
 
     # Assert
     out = capsys.readouterr().out
     assert (code, "PASS alone" in out, "FAIL" in out) == (0, True, False)
-    assert _record(repo)["spec/a_spec.rb"]["notRun"] == [
+    assert _record(repo)["spec/a_spec.cr"]["notRun"] == [
         "shuffled",
         "twice on one database",
         "beside its neighbours",
@@ -531,7 +531,7 @@ def test_modes_past_the_budget_are_recorded_as_not_run(tool, repo, capsys):
 
 def test_a_budget_that_ends_before_the_first_run_records_nothing(tool, repo, capsys):
     # Arrange
-    _write(repo, {"spec/a_spec.rb": "it { }\n"})
+    _write(repo, {"spec/a_spec.cr": "it { }\n"})
     stub = _stub(repo, "rspec", "exit 0")
 
     # Act
@@ -545,7 +545,7 @@ def test_a_budget_that_ends_before_the_first_run_records_nothing(tool, repo, cap
             str(stub),
             "--budget",
             "0",
-            "spec/a_spec.rb",
+            "spec/a_spec.cr",
         ]
     )
 

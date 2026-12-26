@@ -40,6 +40,17 @@ def test_a_nested_command_is_found(tmp_path, command):
     assert (TOOL, "a") in [simple.words for simple in found]
 
 
+def test_an_unbalanced_quote_still_yields_the_words(tmp_path):
+    # Arrange
+    command = f"{TOOL} a 'b"
+
+    # Act
+    found = expanded_commands(command, str(tmp_path))
+
+    # Assert
+    assert found[0].words[:2] == (TOOL, "a")
+
+
 def test_a_remote_command_is_found_after_its_host(tmp_path):
     # Arrange
     command = f"ssh host '{TOOL} a'"

@@ -34,7 +34,6 @@
         { "type": "json", "path": "plugins/security-pack/.claude-plugin/plugin.json", "jsonpath": "$.version" },
         { "type": "json", "path": "plugins/verification-pack/.claude-plugin/plugin.json", "jsonpath": "$.version" },
         { "type": "json", "path": "plugins/infra-pack/.claude-plugin/plugin.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "plugins/embedded-pack/.claude-plugin/plugin.json", "jsonpath": "$.version" },
         { "type": "json", "path": "plugins/knowledge-vault-pack/.claude-plugin/plugin.json", "jsonpath": "$.version" }
       ]
     }

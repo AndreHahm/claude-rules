@@ -183,7 +183,6 @@ def test_blocks_a_comment_in_a_notebook_code_cell(tool_use, run_hook):
         ("/repo/db/q.sql", "-- explain\nSELECT 1;\n"),
         ("/repo/Dockerfile", "# explain\nFROM alpine\n"),
         ("/repo/web/a.html", "<!-- explain -->\n<p/>\n"),
-        ("/repo/lua/a.lua", "--[[ explain ]]\n"),
     ],
 )
 def test_blocks_a_comment_in_a_newly_covered_language(

@@ -10,4 +10,4 @@
 #
 # A missing `comment-waivers.txt` means no waivers, so every path is checked.
 
-# */src/firmware/asm/*.asm
+# */src/boot/asm/*.asm

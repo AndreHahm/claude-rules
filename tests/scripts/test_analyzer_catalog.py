@@ -11,9 +11,7 @@ if str(HOOKS_DIR) not in sys.path:
 
 from _lib.analyzer_runs import ANALYZERS  # noqa: E402
 
-STANDARDS = tuple(
-    REPO_ROOT / "standards" / name for name in ("immutability.md", "embedded-c.md")
-)
+STANDARDS = (REPO_ROOT / "standards" / "immutability.md",)
 ROW = re.compile(
     r"^\| (?P<language>[^|]+?) \| `(?P<tool>[^`]+)` \| `(?P<rule>[^`]+)` \| (?P<severity>Blocks|Warns) \|$"
 )

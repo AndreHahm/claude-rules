@@ -15,8 +15,6 @@ from _lib.source_scope import in_scope  # noqa: E402
 IN_SCOPE = ("/r/src/a.go", "/r/lib/card.dart", "/r/app/core.py", "/r/src/a.c")
 OUT_OF_SCOPE = (
     "/r/cmd/main_test.go",
-    "/r/src/test/java/ATest.java",
-    "/r/spec/user_spec.rb",
     "/r/lib/card.g.dart",
     "/r/vendor/lib/a.go",
     "/r/app/test_core.py",

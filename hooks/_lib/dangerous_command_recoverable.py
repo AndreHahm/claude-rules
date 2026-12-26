@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 TEST_DELETION: tuple[str, str] = (
-    r"\b(?:git\s+rm|rm|unlink|trash)\s[^;&|\n]*(?:\.(?:test|spec)\.\w+|(?<![\w-])test_\w+\.py|_test\.(?:py|go|rb)|/(?:__tests__|tests?)/)",
+    r"\b(?:git\s+rm|rm|unlink|trash)\s[^;&|\n]*(?:\.(?:test|spec)\.\w+|(?<![\w-])test_\w+\.py|_test\.(?:py|go)|/(?:__tests__|tests?)/)",
     "Deleting a test file removes coverage, and a test is never deleted to make a change pass. Confirm the behavior it covered was removed on purpose, or that the test moved.",
 )
 

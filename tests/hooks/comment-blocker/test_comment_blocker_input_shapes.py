@@ -184,13 +184,11 @@ def test_ignores_multiedit_non_dict_edit(tool_use, run_hook):
 def test_a_path_listed_in_the_waiver_file_is_not_checked(tool_use, run_hook, tmp_path):
     # Arrange
     waivers = tmp_path / "comment-waivers.txt"
-    waivers.write_text(
-        "# assembly sources\n\n*src/firmware/asm/*.asm\n", encoding="utf-8"
-    )
+    waivers.write_text("# assembly sources\n\n*src/boot/asm/*.asm\n", encoding="utf-8")
     payload = tool_use(
         "Write",
         {
-            "file_path": "/work/src/firmware/asm/boot.asm",
+            "file_path": "/work/src/boot/asm/boot.asm",
             "content": "; reset vector\n",
         },
     )
@@ -211,7 +209,7 @@ def test_an_assembly_comment_is_blocked_without_a_waiver_file(
     payload = tool_use(
         "Write",
         {
-            "file_path": "/work/src/firmware/asm/boot.asm",
+            "file_path": "/work/src/boot/asm/boot.asm",
             "content": "; reset vector\n",
         },
     )

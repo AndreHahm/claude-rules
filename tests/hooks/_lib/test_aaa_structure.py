@@ -80,7 +80,7 @@ BATS_GOOD = (
         ("pkg/a_test.go", CaseLanguage.GO),
         ("tests/a.bats", CaseLanguage.BATS),
         ("src/a.py", None),
-        ("tests/a.rb", None),
+        ("tests/a.cr", None),
         ("pkg/a.go", None),
     ],
 )
@@ -258,7 +258,7 @@ def test_reports_nothing_for_an_unsupported_path() -> None:
     text = "it 'x' do\nend\n"
 
     # Act
-    found = violations("spec/a_spec.rb", "", text)
+    found = violations("spec/a_spec.cr", "", text)
 
     # Assert
     assert found == []

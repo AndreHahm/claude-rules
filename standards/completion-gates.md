@@ -7,7 +7,7 @@ tags: [verification]
 core: null
 triggers: [done, complete, completion gate, self-review, ready to ship, before declaring, checklist, database changes, bug fix]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Completion Gates
@@ -29,7 +29,7 @@ Before declaring ANY task complete, pass every applicable gate. A gate that was 
    - **Writing style for prose, docs, and rules:** em dashes removed? No parentheses in prose? Check every documentation, rule, or comment block you write or modify.
    - **Slop:** does any sentence survive the substitution test, meaning it would read the same in a document about a different subject? Any negative parallelism, unearned significance clause, participial evaluation tail, unnamed authority, or trailing recap? See [`rules/anti-slop.md`](../rules/anti-slop.md).
 
-   These are reminders for the most critical categories. Apply every one of the 76 categories in [`checklists/checklist.md`](../checklists/checklist.md) that fits the change, and skip those clearly outside it.
+   These are reminders for the most critical categories. Apply every one of the 71 categories in [`checklists/checklist.md`](../checklists/checklist.md) that fits the change, and skip those clearly outside it.
 
    State findings for each file before proceeding. "No issues" is an acceptable finding. Fix what is found, then run a second round over the fixes only. After two rounds, stop and report what is still open instead of starting a third.
 

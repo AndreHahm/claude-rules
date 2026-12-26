@@ -40,7 +40,7 @@ def notebook(cells: list[tuple[str, str]], language: str = "python") -> str:
         ("bin/tool", "#!/usr/bin/env python3\n", "python"),
         ("bin/tool", "#!/usr/bin/env -S node --harmony\n", "javascript"),
         ("bin/tool", "#!/usr/bin/osascript\n", "applescript"),
-        ("bin/tool", "#!/usr/bin/env ruby\n", "ruby"),
+        ("bin/tool", "#!/usr/bin/env ruby\n", None),
         ("bin/tool", "#!/usr/bin/env\n", None),
         ("bin/tool", "#!/usr/bin/env unknown-interpreter\n", None),
         ("nb/a.ipynb", notebook([("code", "x = 1\n")]), "python"),

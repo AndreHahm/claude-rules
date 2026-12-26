@@ -7,7 +7,7 @@ tags: [testing]
 core: rules/testing.md
 triggers: [test, testing, unit, unit test, mock, coverage, jest, vitest, pytest, fixture, snapshot, e2e, arrange act assert, aaa, test structure, test body, one assertion per test, flaky, flake, test isolation, order-dependent, leftover rows, rerun, "beforeAll", seed data]
 enforced-by: [hooks/coverage-exclusion-guard.py, hooks/mock-internal-blocker.py, hooks/tdd-gate.py, hooks/test-isolation-guard.py, hooks/test-isolation-push-gate.py, hooks/ci-rerun-guard.py, hooks/dangerous-command-blocker.py, hooks/commit-test-weakening.py]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Testing
@@ -15,8 +15,6 @@ version: 1.0.0
 ## Philosophy
 
 Tests should verify real behavior, not mock behavior.
-
-Code that runs on a microcontroller or an FPGA follows this file through [`embedded-testing.md`](embedded-testing.md), which says what applies to host C, device adapters and RTL.
 
 ## Priority
 
@@ -73,7 +71,7 @@ This shape applies only to the allowed mock surface above. Internal services sta
 
 Every test follows Arrange, Act, Assert, in that order. The three phases are mandatory, their order is fixed, and each phase is labeled.
 
-Each block opens with its marker comment in the language's comment syntax: `// Arrange`, `// Act`, `// Assert` in C-family languages, `# Arrange`, `# Act`, `# Assert` in Python, Ruby, and shell, and the equivalent elsewhere. A marker is the bare word. Nothing follows it on the line, so `// Assert: status code` is a violation. The three markers are the only comments a test carries; the comment ban in [`code-style.md`](../rules/code-style.md) "Comments" covers everything else in a test exactly as it covers production code, with the same exemption for tool directives.
+Each block opens with its marker comment in the language's comment syntax: `// Arrange`, `// Act`, `// Assert` in C-family languages, `# Arrange`, `# Act`, `# Assert` in Python and shell, and the equivalent elsewhere. A marker is the bare word. Nothing follows it on the line, so `// Assert: status code` is a violation. The three markers are the only comments a test carries; the comment ban in [`code-style.md`](../rules/code-style.md) "Comments" covers everything else in a test exactly as it covers production code, with the same exemption for tool directives.
 
 The markers make the phase boundaries scannable at a glance, and every other comment stays banned so the code remains the documentation.
 
@@ -284,9 +282,8 @@ Static values hide couplings. A test passing with `"test@example.com"` might fai
 | TypeScript / JavaScript | `@faker-js/faker` |
 | Python | `faker` |
 | Go | `gofakeit` |
-| Ruby | `faker` |
 | Rust | `fake` |
-| Java / Kotlin | `datafaker` |
+| Kotlin | `datafaker` |
 
 **Bad:** static values hide edge cases.
 
@@ -331,7 +328,7 @@ Apply [`checklists/checklist.md`](../checklists/checklist.md) category 17. A cle
 
 - **100% on every file.** Statements, branches, functions, and lines all reach 100% on every hand-written file, measured per file, never as a project average. With nothing excluded, a 100% total and 100% on every file are the same claim, so a tool that only gates the total, such as `--cov-fail-under=100`, still enforces it.
 - **The measured set is every hand-written source file**: application code, scripts, hooks, command-line tools, and build helpers. Generated code and vendored third-party code are the only files left out, and they are left out by path in the coverage config.
-- **No exclusion directives.** Never `pragma: no cover`, `pragma: no branch`, `istanbul ignore`, `c8 ignore`, `v8 ignore`, `node:coverage disable`, `coverage:ignore`, `#[coverage(off)]`, `[ExcludeFromCodeCoverage]`, `@codeCoverageIgnore`, `LCOV_EXCL_LINE`, or `:nocov:`, and never an `omit` or `coveragePathIgnorePatterns` entry for hand-written code. `if __name__ == "__main__":` and `if TYPE_CHECKING:` blocks are tested, through `runpy` or a subprocess that coverage follows, or refactored away.
+- **No exclusion directives.** Never `pragma: no cover`, `pragma: no branch`, `istanbul ignore`, `c8 ignore`, `v8 ignore`, `node:coverage disable`, `coverage:ignore`, `#[coverage(off)]`, `[ExcludeFromCodeCoverage]`, `@codeCoverageIgnore`, or `LCOV_EXCL_LINE`, and never an `omit` or `coveragePathIgnorePatterns` entry for hand-written code. `if __name__ == "__main__":` and `if TYPE_CHECKING:` blocks are tested, through `runpy` or a subprocess that coverage follows, or refactored away.
 - **A threshold only rises.** Every coverage threshold in config is 100. An edit that writes a lower one is a regression.
 - **Coverage is a delivery gate.** No task is declared complete until every changed or related file is at 100%, and the project's own gate passes. "Related" means files that import from, are imported by, or share a data contract with a changed file. Run the coverage tool with fresh output. "It should pass" is not evidence.
 - **Agent-delegated work included.** When agents implement code, their deliverables meet the same 100%. The orchestrator verifies coverage after agent work completes, never assumes it.

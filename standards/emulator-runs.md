@@ -3,12 +3,12 @@ id: RUL-0050
 name: emulator-runs
 description: How to launch an emulator without taking the user's display. Headless for scripted runs, windowed and minimised for watched runs, never full screen, the per-emulator flags for MAME and mednafen with the macOS SDL window trap, why MAME's BIOS and configuration defaults make it a poor first witness, and what the interactive-cmd-blocker hook enforces
 kind: rule
-tags: [embedded, testing]
+tags: [testing]
 core: rules/emulator-runs.md
 core-description: Short core for launching MAME or any other emulator. Never full screen, a scripted run is headless with no window and no sound, MAME headless is SDL_VIDEODRIVER=dummy with -window -video none -sound none, a watched run is windowed with -nomaximize and minimised, prefer mednafen, ares or Snes9x over MAME as evidence, and corroborate a MAME-only result on a second emulator. Full text in standards/emulator-runs.md
 triggers: [mame, emulator, emulation, mednafen, ares, snes9x, bsnes, higan, mesen, retroarch, fullscreen, full screen, headless, "-video none", "-window", sdl_videodriver]
 enforced-by: [hooks/interactive-cmd-blocker.py]
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Emulator Runs

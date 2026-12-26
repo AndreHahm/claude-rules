@@ -15,18 +15,6 @@ from _lib.polyglot_mutation_jvm import JVM_FINDERS  # noqa: E402
 
 BLOCKED: list[tuple[str, str, str]] = [
     (
-        "java-static",
-        "A.java",
-        "class A {\n    public static int count = 0;\n}\n",
-        "static field `count`",
-    ),
-    (
-        "java-static-collection",
-        "A.java",
-        "class A {\n    private static final List<String> NAMES = new ArrayList<>();\n}\n",
-        "`NAMES` is a mutable collection",
-    ),
-    (
         "kotlin-data-var",
         "A.kt",
         "data class User(val id: String, var name: String)\n",
@@ -72,12 +60,6 @@ BLOCKED: list[tuple[str, str, str]] = [
 
 ADVISORY: list[tuple[str, str, str]] = [
     (
-        "java-unmodifiable-view",
-        "A.java",
-        "class A {\n    A(List<String> xs) { this.xs = Collections.unmodifiableList(xs); }\n}\n",
-        "live view",
-    ),
-    (
         "csharp-collection-setter",
         "A.cs",
         "public class Dto\n{\n    public List<string> Tags { get; set; }\n}\n",
@@ -86,17 +68,6 @@ ADVISORY: list[tuple[str, str, str]] = [
 ]
 
 ALLOWED: list[tuple[str, str, str]] = [
-    ("java-constant", "A.java", "class A {\n    public static final int MAX = 3;\n}\n"),
-    (
-        "java-static-method",
-        "A.java",
-        "class A {\n    public static int add(int a) { return a; }\n}\n",
-    ),
-    (
-        "java-immutable-list",
-        "A.java",
-        'class A {\n    static final List<String> N = List.of("a");\n}\n',
-    ),
     ("kotlin-data-val", "A.kt", "data class User(val id: String, val name: String)\n"),
     (
         "kotlin-private-mutable",

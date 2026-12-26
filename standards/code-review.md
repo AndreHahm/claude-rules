@@ -7,7 +7,7 @@ tags: [review]
 core: null
 triggers: [review, pr, pull request, code review, adr, tech debt, external output, config leakage, open pr, create pr, submit pr, merge pr, approve, respond, reply, address comments, incoming review, handle review, reviewer comments, pr feedback, reviewee, conventional comments, ptal, lgtm, nit]
 enforced-by: [hooks/internal-config-leakage.py]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Code Review
@@ -254,7 +254,7 @@ Apply [`checklists/checklist.md`](../checklists/checklist.md) category 17 during
 
 ## Pre-Completion Checklist
 
-Run through [`checklists/checklist.md`](../checklists/checklist.md). All 76 categories apply during implementation as a self-review loop: read the diff, check every applicable category, fix issues, re-read, repeat until clean. Category 8 covers testing, 13 dependencies, 17 zero warnings, 50 clean room verification, 51 deployment verification, and 52 design quality.
+Run through [`checklists/checklist.md`](../checklists/checklist.md). All 71 categories apply during implementation as a self-review loop: read the diff, check every applicable category, fix issues, re-read, repeat until clean. Category 8 covers testing, 13 dependencies, 17 zero warnings, 50 clean room verification, 51 deployment verification, and 52 design quality.
 
 ## Enforcement
 

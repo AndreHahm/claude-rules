@@ -13,7 +13,7 @@ from _tdd_gate_helpers import HOOK
         "src/services/user_test.go",
         "tests/services/test_user.py",
         "__tests__/Button.test.tsx",
-        "spec/calculator_spec.rb",
+        "spec/calculator_spec.ts",
         "e2e/checkout.spec.ts",
     ],
 )

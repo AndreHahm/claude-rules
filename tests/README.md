@@ -23,7 +23,7 @@ pytest, coverage and ruff read their settings from [`pyproject.toml`](../pyproje
 | [`_helpers/`](_helpers/) | Support modules. [`hook_assertions.py`](_helpers/hook_assertions.py) holds `assert_blocked`, `assert_allowed` and `assert_modified`. [`git_checkout.py`](_helpers/git_checkout.py) holds `@requires_git_checkout` |
 | [`hooks/`](hooks/) | One folder per hook, named after the hook, plus `_lib/` for the shared hook libraries and suites that run every hook, such as the bypass and malformed-input checks |
 | [`scripts/`](scripts/) | Tests for [`.github/scripts/`](../.github/scripts/) and [`scripts/`](../scripts/) |
-| [`fixtures/`](fixtures/) | Hook payloads in JSON, the hardware-agent corpus, and the smoke cases in `hook-smoke-cases.json` |
+| [`fixtures/`](fixtures/) | Hook payloads in JSON and the smoke cases in `hook-smoke-cases.json` |
 | [`corpus/`](corpus/) | The mutation-method-blocker corpus |
 | [`conformance/`](conformance/README.md) | The mutation-method-blocker conformance suite: each case declares the expected verdict |
 | Folders named after a tool | Tests for the matching file in [`tools/`](../tools/), such as [`slop-scan/`](slop-scan/) |

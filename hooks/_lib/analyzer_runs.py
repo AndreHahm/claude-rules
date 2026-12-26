@@ -16,10 +16,7 @@ from .analyzer_parsers import (
     parse_checkstyle,
     parse_clang_tidy,
     parse_golangci,
-    parse_luacheck,
-    parse_pmd,
     parse_pyright,
-    parse_rubocop,
     parse_ruff,
     parse_swiftlint,
 )
@@ -156,34 +153,6 @@ def _pyright(binary: str, path: Path, _scratch: Path) -> Invocation:
     return Invocation(argv=argv, cwd=path.parent)
 
 
-def _rubocop(binary: str, path: Path, _scratch: Path) -> Invocation:
-    argv = (
-        binary,
-        "--config",
-        str(config("rubocop.yml")),
-        "--format",
-        "json",
-        "--cache",
-        "false",
-        str(path),
-    )
-    return Invocation(argv=argv, cwd=path.parent)
-
-
-def _luacheck(binary: str, path: Path, _scratch: Path) -> Invocation:
-    argv = (
-        binary,
-        "--config",
-        str(config("luacheckrc")),
-        "--formatter",
-        "plain",
-        "--codes",
-        "--no-color",
-        str(path),
-    )
-    return Invocation(argv=argv, cwd=path.parent)
-
-
 def _detekt(binary: str, path: Path, scratch: Path) -> Invocation:
     report = scratch / "detekt.xml"
     argv = (
@@ -196,22 +165,6 @@ def _detekt(binary: str, path: Path, scratch: Path) -> Invocation:
         f"xml:{report}",
     )
     return Invocation(argv=argv, cwd=path.parent, report=report)
-
-
-def _pmd(binary: str, path: Path, _scratch: Path) -> Invocation:
-    argv = (
-        binary,
-        "check",
-        "-d",
-        str(path),
-        "-R",
-        str(config("pmd.xml")),
-        "-f",
-        "json",
-        "--no-cache",
-        "--no-progress",
-    )
-    return Invocation(argv=argv, cwd=path.parent)
 
 
 def _swiftlint(binary: str, path: Path, _scratch: Path) -> Invocation:
@@ -324,31 +277,6 @@ ANALYZERS: dict[str, Analyzer] = {
         _pyright,
         parse_pyright,
     ),
-    "ruby": Analyzer(
-        "rubocop",
-        "rubocop",
-        InstallHint(brew("rubocop"), apt("rubocop")),
-        frozenset({0, 1}),
-        _rules(
-            "Style/FrozenStringLiteralComment",
-            "Style/MutableConstant",
-            "Style/GlobalVars",
-            "Style/ClassVars",
-        ),
-        _rules(),
-        _rubocop,
-        parse_rubocop,
-    ),
-    "lua": Analyzer(
-        "luacheck",
-        "luacheck",
-        InstallHint(brew("luacheck"), apt("lua-check")),
-        frozenset({0, 1, 2}),
-        _rules("W121", "W122", "W142"),
-        _rules("W111", "W112"),
-        _luacheck,
-        parse_luacheck,
-    ),
     "kotlin": Analyzer(
         "detekt",
         "detekt",
@@ -360,23 +288,6 @@ ANALYZERS: dict[str, Analyzer] = {
         _rules(),
         _detekt,
         parse_checkstyle,
-    ),
-    "java": Analyzer(
-        "pmd",
-        "pmd",
-        InstallHint(brew("pmd"), release("https://github.com/pmd/pmd/releases")),
-        frozenset({0, 4}),
-        _rules(
-            "ImmutableField",
-            "MutableStaticState",
-            "MethodReturnsInternalArray",
-            "ArrayIsStoredDirectly",
-            "AvoidReassigningParameters",
-            "AssignmentToNonFinalStatic",
-        ),
-        _rules(),
-        _pmd,
-        parse_pmd,
     ),
     "swift": Analyzer(
         "swiftlint",
@@ -398,11 +309,8 @@ LANGUAGE_BY_SUFFIX: dict[str, tuple[str, ...]] = {
     ),
     ".go": ("go",),
     ".py": ("python-ruff", "python-pyright"),
-    ".rb": ("ruby",),
-    ".lua": ("lua",),
     ".kt": ("kotlin",),
     ".kts": ("kotlin",),
-    ".java": ("java",),
     ".swift": ("swift",),
 }
 

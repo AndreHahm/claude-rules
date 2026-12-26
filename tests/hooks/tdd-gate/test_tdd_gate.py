@@ -15,7 +15,7 @@ from _tdd_gate_helpers import HOOK
         "src/components/Button.tsx",
         "src/utils/format.js",
         "internal/api/handler.go",
-        "lib/calculator.rb",
+        "lib/calculator.rs",
         "app/models/Order.kt",
     ],
 )

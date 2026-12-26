@@ -14,10 +14,7 @@ from _lib.analyzer_parsers import (  # noqa: E402
     parse_checkstyle,
     parse_clang_tidy,
     parse_golangci,
-    parse_luacheck,
-    parse_pmd,
     parse_pyright,
-    parse_rubocop,
     parse_ruff,
     parse_swiftlint,
 )
@@ -121,45 +118,6 @@ def test_parse_pyright_converts_zero_based_lines():
     )
 
 
-def test_parse_rubocop_reads_offenses():
-    # Arrange
-    output = json.dumps(
-        {
-            "files": [
-                {
-                    "path": "a.rb",
-                    "offenses": [
-                        {
-                            "cop_name": "Style/MutableConstant",
-                            "location": {"line": 1},
-                            "message": "Freeze",
-                        }
-                    ],
-                }
-            ]
-        }
-    )
-
-    # Act
-    findings = parse_rubocop(output)
-
-    # Assert
-    assert findings == (RawFinding("a.rb", 1, "Style/MutableConstant", "Freeze"),)
-
-
-def test_parse_luacheck_reads_codes():
-    # Arrange
-    output = "a.lua:3:3: (W111) setting non-standard global variable 'total'\n\nTotal: 1 warning\n"
-
-    # Act
-    findings = parse_luacheck(output)
-
-    # Assert
-    assert findings == (
-        RawFinding("a.lua", 3, "W111", "setting non-standard global variable 'total'"),
-    )
-
-
 def test_parse_checkstyle_reads_detekt_xml():
     # Arrange
     output = (
@@ -176,32 +134,6 @@ def test_parse_checkstyle_reads_detekt_xml():
     assert findings == (
         RawFinding("/r/A.kt", 1, "DataClassShouldBeImmutable", "name is var"),
     )
-
-
-def test_parse_pmd_reads_violations():
-    # Arrange
-    output = json.dumps(
-        {
-            "files": [
-                {
-                    "filename": "A.java",
-                    "violations": [
-                        {
-                            "rule": "ImmutableField",
-                            "beginline": 4,
-                            "description": "may be final",
-                        }
-                    ],
-                }
-            ]
-        }
-    )
-
-    # Act
-    findings = parse_pmd(output)
-
-    # Assert
-    assert findings == (RawFinding("A.java", 4, "ImmutableField", "may be final"),)
 
 
 def test_parse_swiftlint_reads_rule_ids():

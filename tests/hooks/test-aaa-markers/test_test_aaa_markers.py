@@ -124,7 +124,7 @@ def test_blocks_a_test_without_markers_in_each_language(
     ("tool", "tool_input"),
     [
         ("Write", {"file_path": "/repo/src/app.py", "content": MISSING_ACT}),
-        ("Write", {"file_path": "/repo/spec/a_spec.rb", "content": "it 'x' do\nend\n"}),
+        ("Write", {"file_path": "/repo/spec/a_spec.cr", "content": "it 'x' do\nend\n"}),
         (
             "Edit",
             {

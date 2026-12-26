@@ -11,7 +11,7 @@ PUBLIC_KINDS = frozenset({Kind.USERNAME, Kind.REAL_NAME, Kind.EMAIL})
 FORGE_KINDS = frozenset({Kind.USERNAME, Kind.ACCOUNT})
 MANIFEST_FILE = re.compile(
     r"^(?:package\.json|pyproject\.toml|Cargo\.toml|setup\.cfg|composer\.json|"
-    r"library\.properties|marketplace\.json|plugin\.json|.+\.gemspec)$"
+    r"marketplace\.json|plugin\.json)$"
 )
 IDENTITY_FILE = re.compile(
     r"^(?:LICEN[CS]E|COPYING|AUTHORS|CONTRIBUTORS|NOTICE|CODEOWNERS|FUNDING|"

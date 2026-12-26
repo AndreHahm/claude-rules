@@ -15,7 +15,7 @@ AGENT_TOOL_NAMES = ("Agent", "Task")
 FILE_LINE_PATTERN = re.compile(
     r"""(?ix)
     (?:
-        [\w./-]+\.(?:ts|tsx|js|jsx|py|go|rs|java|kt|rb|php|cs|cpp|c|h|hpp|swift|m|mm|sh|bash|zsh|yml|yaml|json|toml|sql|md|html|css|scss|sass|vue|svelte|prisma|proto)
+        [\w./-]+\.(?:ts|tsx|js|jsx|py|go|rs|kt|php|cs|cpp|c|h|hpp|swift|m|mm|sh|bash|zsh|yml|yaml|json|toml|sql|md|html|css|scss|sass|vue|svelte|prisma|proto)
         (?::\d+)?
         |
         \b[\w/-]+/[\w./-]+

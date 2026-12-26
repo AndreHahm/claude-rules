@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib.project_scope import walk_up  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
-from _lib.test_paths import HDL_SUFFIXES, is_test_file  # noqa: E402
+from _lib.test_paths import is_test_file  # noqa: E402
 
 
 SOURCE_EXTS = {
@@ -24,8 +24,6 @@ SOURCE_EXTS = {
     ".cjs",
     ".go",
     ".rs",
-    ".rb",
-    ".java",
     ".kt",
     ".swift",
     ".cs",
@@ -34,7 +32,6 @@ SOURCE_EXTS = {
     ".clj",
     ".ex",
     ".exs",
-    *HDL_SUFFIXES,
 }
 
 EXCLUDED_DIR_PARTS = {
@@ -173,20 +170,12 @@ def names_the_source(candidate: Path, variants: set[str]) -> bool:
     return stem in variants or stem.replace("-", "_") in variants
 
 
-def _bench_candidates(parent: Path, variant: str, suffix: str) -> list[Path]:
-    if suffix not in HDL_SUFFIXES:
-        return []
-    names = (f"{variant}_tb", f"tb_{variant}", f"{variant}.tb")
-    return [parent / f"{name}{end}" for name in names for end in HDL_SUFFIXES]
-
-
 def _sibling_test(parent: Path, variant: str, suffix: str) -> Path | None:
     sibling_candidates = [
         parent / f"{variant}.test{suffix}",
         parent / f"{variant}.spec{suffix}",
         parent / f"{variant}_test{suffix}",
         parent / f"test_{variant}{suffix}",
-        *_bench_candidates(parent, variant, suffix),
     ]
     for cand in sibling_candidates:
         if cand.exists():
@@ -280,8 +269,6 @@ def _new_source_target(data: dict) -> Path | None:
 
 
 def _shared_location(target: Path) -> str:
-    if target.suffix in HDL_SUFFIXES:
-        return f"  - {target.parent}/{target.stem}_tb{target.suffix}\n"
     return f"  - tests/{target.stem}/test_{target.stem}{target.suffix}\n"
 
 

@@ -7,7 +7,7 @@ tags: [security]
 core: null
 triggers: [untrusted, malicious code, malware, supply chain, supply-chain attack, exfiltration, exfil, postinstall, preinstall, lifecycle script, typosquat, typo-squat, credential theft, credential stealer, shai-hulud, axios compromise, trapdoor, mini shai-hulud, webhook exfiltration, discord webhook, telegram bot, pastebin payload, sigstore, npm provenance, ignore-scripts, min-release-age, trust scan, safety scan, first-look, take-home, contractor delivery, untrusted package, dependency confusion]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Trust Patterns
@@ -58,7 +58,6 @@ Lifecycle scripts and install configs that run automatically before any applicat
 | `.husky/`, `.git/hooks/`, `lefthook.yml`, `.pre-commit-config.yaml` with a hook that performs a network call or runs `eval`/`base64 -d` | HIGH | `.husky/*`, `.git/hooks/*`, `lefthook.yml`, `.pre-commit-config.yaml` | Triggers on git operations the user does without thinking | Project-specific lint hooks; verify the hook content |
 | Cargo `build.rs` performing a network download or running `Command::new("curl")` | HIGH | `build.rs` | Rust install-time RCE primitive | Some legitimate crates download platform binaries; verify origin |
 | Composer `scripts` field `post-install-cmd`, `post-update-cmd` running shell with dynamic input | HIGH | `composer.json` | PHP equivalent | Framework artifact generation |
-| Bundler `Gemfile` containing `eval` or `system` calls | HIGH | `Gemfile`, `*.gemspec` | Ruby equivalent | None |
 | Go `init()` function in a vendored dependency performing network calls | MEDIUM | Vendored Go files | Go does not have install scripts but `init()` runs on import | None definitive without context |
 
 ## Section B: Code-level red flags

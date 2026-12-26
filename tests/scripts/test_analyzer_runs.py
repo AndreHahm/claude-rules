@@ -43,10 +43,7 @@ def test_every_analyzer_config_file_exists():
         "golangci.yml",
         "ruff.toml",
         "pyrightconfig.json",
-        "rubocop.yml",
-        "luacheckrc",
         "detekt.yml",
-        "pmd.xml",
         "swiftlint.yml",
     )
 
@@ -60,10 +57,10 @@ def test_every_analyzer_config_file_exists():
 @pytest.mark.parametrize(
     ("platform", "hint"),
     [
-        ("darwin", "run `brew install rubocop`"),
+        ("darwin", "run `brew install llvm`"),
         (
             "linux",
-            "run `sudo apt install rubocop` or the equivalent package of your distribution",
+            "run `sudo apt install clang-tidy` or the equivalent package of your distribution",
         ),
     ],
 )
@@ -71,57 +68,57 @@ def test_missing_tool_is_a_failure(tmp_path, monkeypatch, platform, hint):
     # Arrange
     monkeypatch.setenv("PATH", str(tmp_path))
     monkeypatch.setattr(sys, "platform", platform)
-    source = tmp_path / "a.rb"
-    source.write_text("X = [1]\n", encoding="utf-8")
+    source = tmp_path / "a.c"
+    source.write_text("int x;\n", encoding="utf-8")
 
     # Act
-    result = run(ANALYZERS["ruby"], source)
+    result = run(ANALYZERS["c"], source)
 
     # Assert
-    assert result.failure == f"rubocop is not installed; {hint}"
+    assert result.failure == f"clang-tidy is not installed; {hint}"
 
 
 def test_unexpected_exit_code_is_a_failure(tmp_path, monkeypatch):
     # Arrange
-    _stub_tool(tmp_path, "luacheck", "echo boom >&2; exit 9")
+    _stub_tool(tmp_path, "swiftlint", "echo boom >&2; exit 9")
     monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
-    source = tmp_path / "a.lua"
-    source.write_text("x = 1\n", encoding="utf-8")
+    source = tmp_path / "a.swift"
+    source.write_text("var x = 1\n", encoding="utf-8")
 
     # Act
-    result = run(ANALYZERS["lua"], source)
+    result = run(ANALYZERS["swift"], source)
 
     # Assert
-    assert result.failure == "luacheck exited 9: boom"
+    assert result.failure == "swiftlint exited 9: boom"
 
 
 def test_unparsable_output_is_a_failure(tmp_path, monkeypatch):
     # Arrange
-    _stub_tool(tmp_path, "rubocop", "echo not-json")
+    _stub_tool(tmp_path, "swiftlint", "echo not-json")
     monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
-    source = tmp_path / "a.rb"
-    source.write_text("X = [1]\n", encoding="utf-8")
+    source = tmp_path / "a.swift"
+    source.write_text("var x = 1\n", encoding="utf-8")
 
     # Act
-    result = run(ANALYZERS["ruby"], source)
+    result = run(ANALYZERS["swift"], source)
 
     # Assert
-    assert result.failure == "rubocop produced output that could not be parsed"
+    assert result.failure == "swiftlint produced output that could not be parsed"
 
 
 def test_timeout_is_a_failure(tmp_path, monkeypatch):
     # Arrange
-    _stub_tool(tmp_path, "luacheck", "sleep 5")
+    _stub_tool(tmp_path, "swiftlint", "sleep 5")
     monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
     monkeypatch.setattr("_lib.analyzer_runs.TOOL_TIMEOUT_S", 1)
-    source = tmp_path / "a.lua"
-    source.write_text("x = 1\n", encoding="utf-8")
+    source = tmp_path / "a.swift"
+    source.write_text("var x = 1\n", encoding="utf-8")
 
     # Act
-    result = run(ANALYZERS["lua"], source)
+    result = run(ANALYZERS["swift"], source)
 
     # Assert
-    assert result.failure == "luacheck did not finish within 1 seconds"
+    assert result.failure == "swiftlint did not finish within 1 seconds"
 
 
 def test_ruff_reports_a_mutable_default(tmp_path, monkeypatch):
@@ -212,15 +209,15 @@ def test_report_file_output_is_read_back(tmp_path, monkeypatch):
 
 def test_a_tool_that_cannot_start_is_a_failure(tmp_path, monkeypatch):
     # Arrange
-    tool = tmp_path / "luacheck"
+    tool = tmp_path / "swiftlint"
     tool.write_text("#!/nonexistent/interpreter\n", encoding="utf-8")
     tool.chmod(0o755)
     monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
-    source = tmp_path / "a.lua"
-    source.write_text("x = 1\n", encoding="utf-8")
+    source = tmp_path / "a.swift"
+    source.write_text("var x = 1\n", encoding="utf-8")
 
     # Act
-    result = run(ANALYZERS["lua"], source)
+    result = run(ANALYZERS["swift"], source)
 
     # Assert
-    assert result.failure.startswith("luacheck could not start:")
+    assert result.failure.startswith("swiftlint could not start:")

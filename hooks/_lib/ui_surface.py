@@ -9,7 +9,6 @@ class Surface(str, Enum):
     MOBILE = "mobile"
     DESKTOP = "desktop"
     TUI = "tui"
-    EMBEDDED = "embedded"
 
 
 WEB_SUFFIXES = (
@@ -43,12 +42,6 @@ TUI_SOURCE_SUFFIXES = (
 NATIVE_UI_SOURCE = re.compile(
     r"(?:View|ViewController|Screen|Activity|Fragment|Composable)\.(?:swift|kt)$"
     r"|(^|/)ui/[^/]+\.(?:swift|kt)$"
-)
-
-EMBEDDED_UI_SOURCE = re.compile(
-    r"(^|/)(?:[^/]*[_-])?(?:ui|hud|osd|overlay|menu|screen|splash|font)"
-    r"(?:[_-][^/]*)?\.(?:c|cc|cpp|h|hpp|v|sv)$",
-    re.IGNORECASE,
 )
 
 THEME_OR_TOKEN_SOURCE = re.compile(
@@ -95,12 +88,6 @@ def path_surface(path: str) -> Surface | None:
     if path.endswith(DESKTOP_SUFFIXES):
         return Surface.DESKTOP
     return None
-
-
-def embedded_surface(path: str) -> Surface | None:
-    if NOT_A_SHIPPED_SURFACE.search(path) or TEST_SOURCE.search(path):
-        return None
-    return Surface.EMBEDDED if EMBEDDED_UI_SOURCE.search(path) else None
 
 
 def may_be_tui(path: str) -> bool:
