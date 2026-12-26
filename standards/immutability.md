@@ -7,7 +7,7 @@ tags: [architecture]
 core: null
 triggers: [immutable, immutability, mutation, mutate, readonly, read-only, frozen, freeze, defensive copy, persistent data structure, structural sharing, append-only, event sourcing, audit trail, ledger, value object, copy-on-write, frozen dataclass, final field, record type, static mut, refcell, const correctness, constexpr, static const, mutable constant, data class, val, var, init accessor, record struct, must_be_immutable, freezed, package-level var, global state, mutable default]
 enforced-by: [hooks/mutation-method-blocker.py, hooks/python-mutation-guard.py, hooks/polyglot-immutability-guard.py, hooks/immutability-analyzers.py]
-version: 1.6.0
+version: 1.7.0
 ---
 
 # Immutability Across Languages
@@ -49,7 +49,7 @@ Every value starts readonly. Mutability is a decision with a reason, written whe
 | TypeScript | `readonly` fields, `readonly T[]`, `ReadonlyMap`, `as const` | `{ ...obj, k: v }`, `arr.with(i, v)`, `arr.toSorted()` | Compiler, plus [`../hooks/mutation-method-blocker.py`](../hooks/mutation-method-blocker.py) and the oxlint passes of [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | `as any`, `Object.freeze` used as a substitute for types |
 | Python | `@dataclass(frozen=True, slots=True)`, `Final`, `tuple`, `Mapping` parameters | `dataclasses.replace(obj, k=v)`, `(*items, new)` | `mypy --strict`, `pyright` or `ty`, plus [`../hooks/python-mutation-guard.py`](../hooks/python-mutation-guard.py) | `object.__setattr__` on a frozen instance |
 | Go | Unexported fields with value receivers, returning copies | `slices.Clone`, `maps.Clone`, struct copy | [`../hooks/polyglot-immutability-guard.py`](../hooks/polyglot-immutability-guard.py) for package-level state and writes into slice or map parameters; `golangci-lint` with `reassign`, `gocritic` and `revive` | Returning a slice or map that aliases internal state |
-| Rust | Bindings are immutable unless `mut`, shared references are readonly | `Clone` then mutate the clone, or a struct update expression | The compiler; the polyglot hook blocks `static mut` | `unsafe`, `static mut`, interior mutability without a stated reason |
+| Rust | Bindings are immutable unless `mut`, shared references are readonly | `Clone` then mutate the clone, or a struct update expression | The compiler; the polyglot hook blocks `static mut`; clippy through [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | `unsafe`, `static mut`, interior mutability without a stated reason |
 | C and C++ | `static const` and `constexpr` tables, `const` pointers and parameters | Copy into a local, return by value | The polyglot hook for file-scope tables; `clang-tidy` `misc-const-correctness` for the rest | A writable table that never changes |
 | Kotlin | `val`, `data class`, read-only `List` interfaces | `copy(k = v)` | The polyglot hook; detekt `DataClassShouldBeImmutable` | Casting a read-only `List` to `MutableList` |
 | C# | `record`, `readonly record struct`, `init` accessors, `ImmutableArray`, `FrozenDictionary` | `with { K = v }` | The polyglot hook; analyzers IDE0044 and CA2227 | Exposing a `List<T>` field as a property |
@@ -161,18 +161,20 @@ Immutability costs allocations. The cost matters in a narrow set of places and i
 | [`../hooks/mutation-method-blocker.py`](../hooks/mutation-method-blocker.py) | TypeScript and JavaScript: array, collection, property, prototype, destructuring and loop-target writes, plus framework state rules |
 | [`../hooks/python-mutation-guard.py`](../hooks/python-mutation-guard.py) | Python, parsed with `ast`: mutable defaults, parameter mutation, `object.__setattr__` outside init hooks, `global`, module-level and class-level containers, an UPPER_CASE constant bound twice in one scope, and dataclasses without `frozen=True` as advisory |
 | [`../hooks/polyglot-immutability-guard.py`](../hooks/polyglot-immutability-guard.py) | Go, Rust, C, C++, Swift, Kotlin, C#, Dart |
-| [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, ty, oxlint, ShellCheck, detekt and swiftlint on every edited file; see Analyzer Catalog |
+| [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, ty, oxlint, ShellCheck, clippy, detekt and swiftlint on every edited file; see Analyzer Catalog |
 | Type checkers | `tsc` with the strict flag set, `mypy --strict`, `pyright` or `ty`, the Rust, Swift and Kotlin compilers |
 | Linters | `prefer-readonly-parameter-types` from typescript-eslint or oxlint, `ruff` B006 and RUF012, `golangci-lint`, `clang-tidy`, detekt, the Dart analyzer |
 | Review | [`../checklists/checklist.md`](../checklists/checklist.md) categories 1 and 5 |
 
-Checks that need type information stay with the real tool: aliasing returns in Go, needless `&mut` in Rust, const correctness in C and C++, and IDE0044 in C#. A text hook cannot see the types those rules depend on.
+Checks that need type information stay with the real tool: aliasing returns in Go, needless `&mut` in Rust, const correctness in C and C++, and IDE0044 in C#. A text hook cannot see the types those rules depend on. For needless `&mut`, that tool is clippy, which the analyzer hook runs at the end of the turn.
 
 ## Analyzer Catalog
 
 The same hook runs a second clang-tidy pass for C and C++ bug checks with [`../analyzers/clang-tidy-bugs.yaml`](../analyzers/clang-tidy-bugs.yaml); its rules are listed in the table below beside the immutability rules. A `compile_commands.json` gives it the real include paths, so a project exports one.
 
 ShellCheck runs on sh, bash, dash and ksh files, picked by suffix or by the shebang of an extensionless file, including scripts under `bin/`. Its rules are shell bug checks for quoting, unset variables and unchecked failures. It runs with `--norc`, so a project `.shellcheckrc` cannot disable them. A file with no shebang is read as bash, or as ksh or dash when its suffix says so. A Zsh file is listed as advisory, because ShellCheck does not support Zsh.
+
+clippy runs per Cargo package and keeps only findings in the edited file. It builds in its own cache directory, so it never waits on the project's build lock. The lint levels go on the command line with `--cap-lints=warn`, and `CLIPPY_CONF_DIR` points at [`../analyzers/clippy.toml`](../analyzers/clippy.toml), so neither a `[lints]` table nor a project `clippy.toml` can lower them, and public functions are checked too. A crate that does not compile blocks. A `.rs` file with no `Cargo.toml` above it is listed as advisory, and so is a cold first build that runs past the timeout.
 
 Literal 100% detection is impossible from source alone: writes through aliased pointers, reflection, FFI and native code escape every tool. The guarantee is narrower and checkable: every rule below is enforced, and each one is proven by a fixture that makes the real tool report it.
 
@@ -241,6 +243,12 @@ Three layers enforce the directives:
 | Shell | `shellcheck` | `SC2155` | Blocks |
 | Shell | `shellcheck` | `SC2164` | Blocks |
 | Shell | `shellcheck` | `SC2034` | Warns |
+| Rust | `clippy` | `needless_pass_by_ref_mut` | Blocks |
+| Rust | `clippy` | `mut_from_ref` | Blocks |
+| Rust | `clippy` | `declare_interior_mutable_const` | Blocks |
+| Rust | `clippy` | `borrow_interior_mutable_const` | Blocks |
+| Rust | `clippy` | `static_mut_refs` | Blocks |
+| Rust | `clippy` | `mut_mut` | Warns |
 | Kotlin | `detekt` | `DataClassShouldBeImmutable` | Blocks |
 | Swift | `swiftlint` | `shared_static_var` | Warns |
 | Swift | `swiftlint` | `top_level_var` | Warns |

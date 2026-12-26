@@ -12,6 +12,44 @@ if str(HOOKS_DIR) not in sys.path:
 
 from _lib.analyzer_runs import ANALYZERS, run
 
+RUST_LIB = (
+    "use std::cell::{Cell, UnsafeCell};\n"
+    "\n"
+    "pub fn read_only(value: &mut u32) -> u32 {\n"
+    "    *value + 1\n"
+    "}\n"
+    "\n"
+    "pub struct Slot {\n"
+    "    inner: UnsafeCell<u32>,\n"
+    "}\n"
+    "\n"
+    "impl Slot {\n"
+    "    pub fn widen(&self) -> &mut u32 {\n"
+    "        unsafe { &mut *self.inner.get() }\n"
+    "    }\n"
+    "}\n"
+    "\n"
+    "pub const SHARED: Cell<u32> = Cell::new(0);\n"
+    "\n"
+    "pub fn borrow_shared() -> u32 {\n"
+    "    SHARED.get()\n"
+    "}\n"
+    "\n"
+    "pub static mut COUNTER: u32 = 0;\n"
+    "\n"
+    "pub fn counter_ref() -> &'static u32 {\n"
+    "    unsafe { &COUNTER }\n"
+    "}\n"
+    "\n"
+    "pub fn nested(value: &mut &mut u32) -> u32 {\n"
+    "    **value\n"
+    "}\n"
+)
+CARGO_MANIFEST = '[package]\nname = "probe"\nversion = "0.1.0"\nedition = "2021"\n'
+SUPPORT_FILES: dict[str, dict[str, str]] = {
+    "rust": {"Cargo.toml": CARGO_MANIFEST},
+}
+
 FIXTURES: dict[str, tuple[str, str]] = {
     "c": (
         "a.cpp",
@@ -175,6 +213,10 @@ FIXTURES: dict[str, tuple[str, str]] = {
             "unused=3\n"
         ),
     ),
+    "rust": (
+        "src/lib.rs",
+        RUST_LIB,
+    ),
     "kotlin": (
         "A.kt",
         ("data class User(val id: String, var name: String)\n"),
@@ -191,12 +233,20 @@ def _expected(key: str) -> frozenset[str]:
     return analyzer.blocking | analyzer.advisory
 
 
+def _write(root: Path, files: dict[str, str]) -> None:
+    for name, body in files.items():
+        destination = root / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(body, encoding="utf-8")
+
+
 @pytest.mark.parametrize("key", sorted(ANALYZERS))
-def test_every_catalog_rule_fires_on_its_fixture(tmp_path, key):
+def test_every_catalog_rule_fires_on_its_fixture(tmp_path, monkeypatch, key):
     # Arrange
+    monkeypatch.setenv("CLAUDE_ANALYZER_CACHE", str(tmp_path / "cache"))
     name, text = FIXTURES[key]
     source = tmp_path / name
-    source.write_text(text, encoding="utf-8")
+    _write(tmp_path, {**SUPPORT_FILES.get(key, {}), name: text})
     (tmp_path / "go.mod").write_text(
         "module example.com/probe\n\ngo 1.22\n", encoding="utf-8"
     )
@@ -239,3 +289,51 @@ def test_shellcheck_skips_a_zsh_script(tmp_path):
         "",
         (),
     )
+
+
+def test_project_settings_cannot_weaken_the_clippy_lints(tmp_path, monkeypatch):
+    # Arrange
+    monkeypatch.setenv("CLAUDE_ANALYZER_CACHE", str(tmp_path / "cache"))
+    manifest = (
+        CARGO_MANIFEST
+        + "\n[lints.clippy]\n"
+        + 'needless_pass_by_ref_mut = "allow"\n'
+        + 'pedantic = { level = "deny", priority = -1 }\n'
+    )
+    source = tmp_path / "src" / "lib.rs"
+    _write(
+        tmp_path,
+        {
+            "Cargo.toml": manifest,
+            "clippy.toml": "avoid-breaking-exported-api = true\n",
+            "src/lib.rs": "pub fn read_only(value: &mut u32) -> u32 {\n    *value + 1\n}\n",
+        },
+    )
+
+    # Act
+    result = run(ANALYZERS["rust"], source)
+
+    # Assert
+    assert (
+        result.failure,
+        {f.rule for f in result.findings} >= {"needless_pass_by_ref_mut"},
+    ) == (
+        "",
+        True,
+    )
+
+
+def test_a_crate_that_does_not_compile_fails_the_clippy_run(tmp_path, monkeypatch):
+    # Arrange
+    monkeypatch.setenv("CLAUDE_ANALYZER_CACHE", str(tmp_path / "cache"))
+    source = tmp_path / "src" / "lib.rs"
+    _write(
+        tmp_path,
+        {"Cargo.toml": CARGO_MANIFEST, "src/lib.rs": "pub fn broken() -> u32 {\n"},
+    )
+
+    # Act
+    result = run(ANALYZERS["rust"], source)
+
+    # Assert
+    assert result.failure.startswith("clippy exited 101:")

@@ -13,6 +13,7 @@ if str(HOOKS_DIR) not in sys.path:
 
 from _lib.analyzer_parsers import (  # noqa: E402
     RawFinding,
+    parse_cargo_json,
     parse_checkstyle,
     parse_clang_tidy,
     parse_golangci,
@@ -336,6 +337,70 @@ def test_parse_shellcheck_rejects_malformed_output(output):
 
     # Act
     findings = parse_shellcheck(raw)
+
+    # Assert
+    assert findings is None
+
+
+def _cargo_message(code: object, spans: list[dict[str, object]]) -> str:
+    return json.dumps(
+        {
+            "reason": "compiler-message",
+            "package_id": "path+file:///r#probe@0.1.0",
+            "manifest_path": "/r/Cargo.toml",
+            "message": {
+                "message": "this parameter is a mutable reference but is not used mutably",
+                "code": None if code is None else {"code": code, "explanation": None},
+                "level": "warning",
+                "spans": spans,
+                "children": [],
+                "rendered": "warning: ...",
+            },
+        }
+    )
+
+
+def _span(file_name: str, line: int, primary: bool) -> dict[str, object]:
+    return {"file_name": file_name, "line_start": line, "is_primary": primary}
+
+
+def test_parse_cargo_json_reads_compiler_messages():
+    # Arrange
+    output = "\n".join(
+        (
+            "   Compiling probe v0.1.0",
+            _cargo_message(
+                "clippy::needless_pass_by_ref_mut",
+                [_span("src/other.rs", 9, False), _span("src/lib.rs", 3, True)],
+            ),
+            _cargo_message("static_mut_refs", [_span("src/lib.rs", 7, True)]),
+            _cargo_message(None, [_span("src/lib.rs", 8, True)]),
+            _cargo_message("clippy::mut_mut", [_span("src/lib.rs", 9, False)]),
+            _cargo_message("clippy::mut_mut", []),
+            json.dumps({"reason": "compiler-artifact", "fresh": True}),
+            json.dumps(["not", "a", "message"]),
+            json.dumps({"reason": "build-finished", "success": True}),
+        )
+    )
+
+    # Act
+    findings = parse_cargo_json(output)
+
+    # Assert
+    message = "this parameter is a mutable reference but is not used mutably"
+    assert findings == (
+        RawFinding("src/lib.rs", 3, "needless_pass_by_ref_mut", message),
+        RawFinding("src/lib.rs", 7, "static_mut_refs", message),
+    )
+
+
+@pytest.mark.parametrize("output", ["", "error: no such command: `clippy`\n"])
+def test_parse_cargo_json_rejects_output_without_json(output):
+    # Arrange
+    raw = output
+
+    # Act
+    findings = parse_cargo_json(raw)
 
     # Assert
     assert findings is None

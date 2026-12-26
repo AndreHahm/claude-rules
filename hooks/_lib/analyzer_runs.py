@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import glob
+import os
 import re
 import shutil
 import subprocess
@@ -12,8 +13,10 @@ from pathlib import Path
 
 from .analyzer_commands import (
     Invocation,
+    cargo_precheck,
     clang_tidy,
     clang_tidy_bugs,
+    clippy,
     detekt,
     golangci,
     oxlint,
@@ -26,6 +29,7 @@ from .analyzer_commands import (
 from .analyzer_parsers import (
     Parsed,
     RawFinding,
+    parse_cargo_json,
     parse_checkstyle,
     parse_clang_tidy,
     parse_golangci,
@@ -46,6 +50,7 @@ CLANG_TIDY_FALLBACKS = (
 CLANG_TIDY_VERSIONED = "/usr/lib/llvm-*/bin/clang-tidy"
 LLVM_VERSION = re.compile(r"llvm-(\d+)")
 CLANG_TIDY_HINT = InstallHint(brew("llvm"), apt("clang-tidy"))
+CLIPPY_INSTALL = "run `rustup component add clippy`"
 OXLINT_HINT = InstallHint(
     "run `pnpm add --global oxlint oxlint-tsgolint`",
     "run `pnpm add --global oxlint oxlint-tsgolint`",
@@ -242,6 +247,25 @@ ANALYZERS: dict[str, Analyzer] = {
         parse_shellcheck,
         precheck=zsh_precheck,
     ),
+    "rust": Analyzer(
+        "clippy",
+        "cargo",
+        InstallHint(CLIPPY_INSTALL, CLIPPY_INSTALL),
+        frozenset({0}),
+        _rules(
+            "needless_pass_by_ref_mut",
+            "mut_from_ref",
+            "declare_interior_mutable_const",
+            "borrow_interior_mutable_const",
+            "static_mut_refs",
+        ),
+        _rules("mut_mut"),
+        clippy,
+        parse_cargo_json,
+        precheck=cargo_precheck,
+        timeout_is_advisory=True,
+        requires=("cargo-clippy",),
+    ),
     "kotlin": Analyzer(
         "detekt",
         "detekt",
@@ -273,6 +297,7 @@ LANGUAGE_BY_SUFFIX: dict[str, tuple[str, ...]] = {
         (".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp"), ("c", "c-bugs")
     ),
     ".go": ("go",),
+    ".rs": ("rust",),
     ".py": ("python-ruff", "python-ty"),
     ".kt": ("kotlin",),
     ".kts": ("kotlin",),
@@ -293,10 +318,17 @@ def analyzers_for(path: Path) -> tuple[Analyzer, ...]:
     return tuple(ANALYZERS[key] for key in _language_keys(path))
 
 
+def _environment(invocation: Invocation) -> dict[str, str] | None:
+    if not invocation.environment:
+        return None
+    return {**os.environ, **invocation.environment}
+
+
 def _execute(invocation: Invocation) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         invocation.argv,
         cwd=invocation.cwd,
+        env=_environment(invocation),
         capture_output=True,
         text=True,
         timeout=TOOL_TIMEOUT_S,

@@ -1,11 +1,35 @@
 from __future__ import annotations
 
+import hashlib
+import tomllib
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import MappingProxyType
 
+from .analyzer_batch import cache_dir
 from .shell_scripts import dialect_args
 
 CONFIG_DIR = Path(__file__).resolve().parents[2] / "analyzers"
+CARGO_MANIFEST = "Cargo.toml"
+CLIPPY_DIGEST_CHARS = 16
+NO_CARGO_MANIFEST = "no Cargo.toml above this file, so clippy did not run"
+CLIPPY_LINTS = (
+    "-A",
+    "clippy::all",
+    "-W",
+    "clippy::needless_pass_by_ref_mut",
+    "-W",
+    "clippy::mut_from_ref",
+    "-W",
+    "clippy::declare_interior_mutable_const",
+    "-W",
+    "clippy::borrow_interior_mutable_const",
+    "-W",
+    "clippy::mut_mut",
+    "-W",
+    "static_mut_refs",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -14,6 +38,7 @@ class Invocation:
     cwd: Path
     report: Path | None = None
     path_map: dict[str, str] = field(default_factory=dict)
+    environment: Mapping[str, str] = MappingProxyType({})
 
 
 def config(name: str) -> Path:
@@ -148,3 +173,47 @@ def oxlint_types(binary: str, path: Path, _scratch: Path) -> Invocation:
 def shellcheck(binary: str, path: Path, _scratch: Path) -> Invocation:
     argv = (binary, "--norc", "--format=json1", *dialect_args(path), str(path))
     return Invocation(argv=argv, cwd=path.parent)
+
+
+def cargo_precheck(path: Path) -> str:
+    return "" if _nearest(path.parent, CARGO_MANIFEST) else NO_CARGO_MANIFEST
+
+
+def _declares_workspace(directory: Path) -> bool:
+    try:
+        manifest = tomllib.loads((directory / CARGO_MANIFEST).read_text("utf-8"))
+    except (OSError, tomllib.TOMLDecodeError):
+        return False
+    return "workspace" in manifest
+
+
+def _workspace_root(package: Path) -> Path:
+    return next(
+        (d for d in (package, *package.parents) if _declares_workspace(d)), package
+    )
+
+
+def clippy(binary: str, path: Path, _scratch: Path) -> Invocation:
+    package = _nearest(path.parent, CARGO_MANIFEST) or path.parent
+    root = _workspace_root(package)
+    digest = hashlib.sha256(str(root.resolve()).encode("utf-8")).hexdigest()
+    argv = (
+        binary,
+        "clippy",
+        "--all-targets",
+        "--message-format=json",
+        "--quiet",
+        "--",
+        "--cap-lints=warn",
+        *CLIPPY_LINTS,
+    )
+    environment = {
+        "CARGO_TARGET_DIR": str(cache_dir() / "clippy" / digest[:CLIPPY_DIGEST_CHARS]),
+        "CLIPPY_CONF_DIR": str(CONFIG_DIR),
+    }
+    return Invocation(
+        argv=argv,
+        cwd=package,
+        path_map={str(path.relative_to(root)): str(path)},
+        environment=environment,
+    )
