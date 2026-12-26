@@ -132,23 +132,6 @@
       }
     },
     {
-      "name": "embedded-pack",
-      "source": "./plugins/embedded-pack",
-      "version": "1.0.0-alpha.0",
-      "description": "Firmware and hardware work: embedded C, ESP-IDF, RTL and FPGA, hardware-software protocols, safe firmware updates, hardware fidelity, and guards on actions that touch real hardware.",
-      "category": "embedded",
-      "tags": [
-        "embedded",
-        "firmware",
-        "esp-idf",
-        "fpga",
-        "hardware"
-      ],
-      "metadata": {
-        "status": "skeleton"
-      }
-    },
-    {
       "name": "knowledge-vault-pack",
       "source": "./plugins/knowledge-vault-pack",
       "version": "1.0.0-alpha.0",

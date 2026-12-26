@@ -62,7 +62,7 @@ def test_render_findings_caps_each_file():
     findings = tuple(Finding(line=n, message=f"hit {n}") for n in range(1, 20))
 
     # Act
-    rendered = render_findings("Intro:", [("/repo/a.rb", findings)])
+    rendered = render_findings("Intro:", [("/repo/a.go", findings)])
 
     # Assert
     assert rendered.count("  L") == MAX_FINDINGS_PER_FILE

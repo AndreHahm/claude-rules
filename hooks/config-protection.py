@@ -46,7 +46,6 @@ PROTECTED_BASENAMES = {
     ".golangci.yml",
     ".golangci.yaml",
     ".golangci.toml",
-    ".rubocop.yml",
     "detekt.yml",
     "detekt-config.yml",
     "eslint.config.mts",

@@ -7,7 +7,7 @@ tags: [documentation]
 core: null
 triggers: [openapi, asyncapi, swagger, typedoc, docs generation, api docs, schema docs, docusaurus, mkdocs, documentation site]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Documentation Generation
@@ -66,7 +66,7 @@ Doc comments and docstrings are comments, and comments are banned in every langu
 | Python | mkdocs with mkdocstrings | Reference from type hints and signatures; prose in Markdown pages, no docstrings |
 | Go | pkgsite or `go doc` | Reference from exported identifiers and types; prose in a per-package Markdown guide, no doc comments |
 | Rust | rustdoc (built-in) | Reference from signatures; prose and compiled examples in the crate's Markdown guide pulled in with the `include_str!` doc attribute, no `///` blocks |
-| Java/Kotlin | Javadoc / Dokka | Reference from public signatures; prose in Markdown module docs, no Javadoc blocks |
+| Kotlin | Dokka | Reference from public signatures; prose in Markdown module docs, no Javadoc blocks |
 
 ## Documentation as Code
 

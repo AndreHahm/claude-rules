@@ -25,7 +25,6 @@ SOURCE_EXTS: tuple[str, ...] = (
     ".py",
     ".rs",
     ".go",
-    ".java",
     ".kt",
     ".kts",
     ".c",
@@ -37,7 +36,6 @@ SOURCE_EXTS: tuple[str, ...] = (
     ".hh",
     ".cs",
     ".swift",
-    ".rb",
     ".php",
     ".scala",
     ".m",
@@ -45,12 +43,6 @@ SOURCE_EXTS: tuple[str, ...] = (
     ".sh",
     ".bash",
     ".zsh",
-    ".v",
-    ".vh",
-    ".sv",
-    ".svh",
-    ".vhd",
-    ".vhdl",
 )
 
 SKIP_SEGMENTS: tuple[str, ...] = (

@@ -49,19 +49,7 @@ Pick the row that matches the invocation, then follow that subcommand's section 
 - Node.js: `vitest.config.*` or vitest in devDeps, `jest.config.*` or jest in devDeps, `mocha` in devDeps.
 - Rust: `cargo test`. Go: `go test ./...`. Python: look for `pytest.toml`, `pytest.ini`, `pyproject.toml` with `[tool.pytest]` or `[tool.pytest.ini_options]`, `tox.ini` with `[pytest]`, or `setup.cfg` with `[tool:pytest]`.
 - Shell: check for `shellcheck`.
-- Host C: a `scripts/test-*.sh`, `CTest`, `ceedling` or Makefile test target. Run it under AddressSanitizer and UndefinedBehaviorSanitizer, and report a run without them as incomplete.
-- RTL: a bench script, `cocotb`, `Makefile` or `*_tb` modules under Icarus Verilog, Verilator or GHDL. A bench that does not fail non-zero is reported as waveform-only.
-
-### Firmware And RTL Suites
-
-Run them in a container, so the host needs Docker and git only. Use the project's image when it has one; otherwise a pinned one, mounted from the home directory:
-
-```bash
-docker run --rm -v "$PWD":/work -w /work espressif/idf:v5.3.1 timeout 1200 ./scripts/test-firmware.sh
-docker run --rm -v "$PWD":/work -w /work <project-rtl-image>@sha256:<digest> timeout 1200 ./scripts/test-rtl.sh
-```
-
-The images and scripts named are examples: use the project's own. A project with no RTL image gets a Dockerfile with a pinned base and pinned tool versions, never an `apt-get install` at run time. Run no command that reaches a board; that is `/bench`. Coverage and baseline rules are in [`../../standards/embedded-testing.md`](../../standards/embedded-testing.md).
+- C: a `scripts/test-*.sh`, `CTest`, `ceedling` or Makefile test target. Run it under AddressSanitizer and UndefinedBehaviorSanitizer, and report a run without them as incomplete.
 
 ### Steps
 
@@ -81,7 +69,6 @@ Run linters based on project configuration.
 - Go: `golangci-lint run`.
 - Shell: `shellcheck` on `.sh`/`.zsh` files.
 - C: `clang-tidy` with the project's `compile_commands.json`.
-- Verilog: `verilator --lint-only -Wall`, reported as new warnings against the last commit.
 - Python: `ruff check .` or `flake8`.
 - GitHub Actions: `actionlint` on workflow files.
 
@@ -131,7 +118,7 @@ Load test HTTP endpoints. Auto-detects the best available tool.
 2. Detect tool, preference order: k6, wrk, hey, ab.
 3. Build command:
    - **k6**: generate temp script with VUs, duration/iterations, headers, body. Run with `--summary-trend-stats`.
-   - **wrk**: `wrk -t<threads> -c<concurrency> -d<duration> <url>`. Lua script for POST.
+   - **wrk**: `wrk -t<threads> -c<concurrency> -d<duration> <url>`. `-s <script>` for POST.
    - **hey**: `hey -n <n> -c <c> -m <method> <url>`.
    - **ab**: `ab -n <n> -c <c> <url>`. Temp file for POST body.
 4. Run and extract metrics:

@@ -70,7 +70,7 @@ This skill accepts optional arguments after `/assessment`:
 
    Match signals against trigger keywords in the `on_demand` section of the index. Read each standard whose triggers match the stack in front of you, and open any other only when a finding needs it. The `always_loaded` rules are already in context.
 
-   Record which standards and rules were loaded. These become additional audit criteria in step 8, beyond the 76-category checklist. A project using PostgreSQL loads [`standards/database.md`](../../standards/database.md). A project with GraphQL loads [`standards/graphql-api-design.md`](../../standards/graphql-api-design.md). A project with Terraform loads [`standards/terraform-testing.md`](../../standards/terraform-testing.md).
+   Record which standards and rules were loaded. These become additional audit criteria in step 8, beyond the 71-category checklist. A project using PostgreSQL loads [`standards/database.md`](../../standards/database.md). A project with GraphQL loads [`standards/graphql-api-design.md`](../../standards/graphql-api-design.md). A project with Terraform loads [`standards/terraform-testing.md`](../../standards/terraform-testing.md).
 
    These references serve the fix and convergence phases. Open one when that phase needs it:
    - [`rules/architecture-defaults.md`](../../rules/architecture-defaults.md): universal principles, six-question architecture gate, hard rules, domain layer contract, idempotency and deduplication specifics. Always-loaded baseline that drives the DDD/hexagonal/state-machine decisions in step 7
@@ -173,7 +173,6 @@ This skill accepts optional arguments after `/assessment`:
    | Uses an ORM with migrations | Prisma, TypeORM, Drizzle, Sequelize | 69 |
    | Has dependencies | package.json, go.mod, requirements.txt | 56 |
    | Uses events or queues | Message brokers, event handlers, pub/sub | 57 |
-   | Runs on or talks to hardware | Embedded C, HDL, a device protocol, firmware update, a flash or bench script | 72, 73, 74, 75, 76 |
 
    If `--focus` was provided, only check categories in that area and force-load the corresponding standards.
 
@@ -229,7 +228,7 @@ This skill accepts optional arguments after `/assessment`:
    - **Contract alignment:** Do types, field names, and data formats align across module boundaries? Does the API match what the consumer sends? Do error types thrown in one layer match what the caller catches?
    - **Behavioral symmetry:** If a resource is acquired, is it released on all code paths? If a feature is enabled, can it be disabled? If data is written, can it be read back consistently?
 
-   In addition to the 76 checklist categories, also assess:
+   In addition to the 71 checklist categories, also assess:
 
    - **README and presentation quality.** The README is the first thing a reviewer reads. Check: does it explain what the project does, how to set it up, how to run it, and how to test it? Are architecture decisions documented? Is there a clear project structure section? For interview submissions, a well-structured README with setup instructions, architecture explanation, and trade-off discussion can be the difference between an interview and a rejection. A missing or minimal README is a HIGH finding.
    - **Badges.** Run `python3 ~/.claude/tools/readme-badges.py <repo> --visibility <v> --release <r> --check`. Each README it names is a MEDIUM finding: the header carries a stale static version, a stack badge, a coverage number the build does not enforce, or a missing CI, release or license badge. Fix it with `--write`.
@@ -307,7 +306,7 @@ This skill accepts optional arguments after `/assessment`:
    4. **Build**: compile the project such as `pnpm build`, `go build`, `cargo build`.
    5. **Test with coverage**: run the full test suite with coverage reporting such as `pnpm test --coverage`, `pytest --cov`, `go test -cover`.
 
-   Pin the runtime version in the pipeline to match the project's version manager config. Prefer `.mise.toml` or `.tool-versions` so a single `mise install` step pins every runtime. Legacy file fallbacks: `.node-version`, `.nvmrc`, `.python-version`, `.ruby-version`, `.terraform-version`, `rust-toolchain.toml`. Use caching for dependencies to speed up runs. Set `fail-fast: true` so the pipeline stops at the first failure.
+   Pin the runtime version in the pipeline to match the project's version manager config. Prefer `.mise.toml` or `.tool-versions` so a single `mise install` step pins every runtime. Legacy file fallbacks: `.node-version`, `.nvmrc`, `.python-version`, `.terraform-version`, `rust-toolchain.toml`. Use caching for dependencies to speed up runs. Set `fail-fast: true` so the pipeline stops at the first failure.
 
    For GitHub Actions, follow the CI rules in [`rules/git-workflow.md`](../../rules/git-workflow.md): look up the current major of each `actions/*` action before writing it, pin third-party actions to a full SHA, and use a pinned Ubuntu LTS label. Use matrix strategy only when the project needs to support multiple runtime versions.
 
@@ -315,7 +314,7 @@ This skill accepts optional arguments after `/assessment`:
 
    **Then, reorganize the project** applying all relevant software engineering patterns: DDD, bounded contexts, aggregates, domain events, SOLID, DRY, KISS, YAGNI, clean architecture, domain core without framework imports, infrastructure adapters at boundaries, composition over inheritance, CQS, repository pattern, and functional core/imperative shell. Rename files to `name.type.extension` (e.g., `user.service.ts`, `order.repository.ts`). Group by domain, not by technical layer. This reorganization is a single commit before the pattern fixes.
 
-   **Test data must use a faker library, not hardcoded literals.** Every test that generates input data, whether for names, emails, amounts, dates, or IDs, must use a faker library for the language ecosystem like `@faker-js/faker` for JS and TS, `Faker` for Python, or `faker` for Ruby. Install the library as a dev dependency if not already present. Hardcoded test data like `"John"`, `"test@example.com"`, or `42` makes tests brittle and hides assumptions about valid input ranges. Reseed the faker before each test from the test's name, so a failing test reproduces whatever ran before it, per [`../../rules/testing.md`](../../rules/testing.md); the seeded values still exercise realistic input shapes. The exception is when a specific value is part of the test assertion, like verifying a known seed data record exists.
+   **Test data must use a faker library, not hardcoded literals.** Every test that generates input data, whether for names, emails, amounts, dates, or IDs, must use a faker library for the language ecosystem like `@faker-js/faker` for JS and TS, or `Faker` for Python. Install the library as a dev dependency if not already present. Hardcoded test data like `"John"`, `"test@example.com"`, or `42` makes tests brittle and hides assumptions about valid input ranges. Reseed the faker before each test from the test's name, so a failing test reproduces whatever ran before it, per [`../../rules/testing.md`](../../rules/testing.md); the seeded values still exercise realistic input shapes. The exception is when a specific value is part of the test assertion, like verifying a known seed data record exists.
 
    Identities never come from the seed: primary keys, unique columns, emails and usernames that hit a unique constraint, and cache or queue keys come from `randomUUID` or an equivalent, because a seeded identity collides with the previous run's leftovers and with other files. Use faker for values where the specific value does not matter: deposit amounts, invalid input strings, future dates, random names. This is a MEDIUM finding if tests use hardcoded data where faker would be appropriate.
 
@@ -436,7 +435,7 @@ State in the assessment output that the branch carries explanatory comments and 
 
 ## Assessment Checklist Categories
 
-The full 76-category checklist lives in [`../../checklists/checklist.md`](../../checklists/checklist.md), shared with completion gates, `/review`, and `/respond`. Read it directly for the complete criteria. The trait table in step 7 maps system traits to category numbers. Clean Room is category 50, Deployment Verification 51, Design Quality 52, LLM Trust Boundary 53, Performance Budget 54, Zero-Downtime Deployment 55, Supply Chain 56, Event-Driven 57, Licensing 58, Time Zone and Calendar 59, Numerical Precision 60, i18n Edge Cases 61, Browser and Device Diversity 62, Backups and Recovery 63, Disaster Recovery 64, Capacity Planning 65, Multi-Region 66, Compliance and Audit Trail 67, Vendor and Third-Party Risk 68, Schema-Migration Sync 69, Question and Communication Quality 70, and Frontend Compliance Defaults 71. Categories 72 to 76 are named in the checklist itself.
+The full 71-category checklist lives in [`../../checklists/checklist.md`](../../checklists/checklist.md), shared with completion gates, `/review`, and `/respond`. Read it directly for the complete criteria. The trait table in step 7 maps system traits to category numbers. Clean Room is category 50, Deployment Verification 51, Design Quality 52, LLM Trust Boundary 53, Performance Budget 54, Zero-Downtime Deployment 55, Supply Chain 56, Event-Driven 57, Licensing 58, Time Zone and Calendar 59, Numerical Precision 60, i18n Edge Cases 61, Browser and Device Diversity 62, Backups and Recovery 63, Disaster Recovery 64, Capacity Planning 65, Multi-Region 66, Compliance and Audit Trail 67, Vendor and Third-Party Risk 68, Schema-Migration Sync 69, Question and Communication Quality 70, and Frontend Compliance Defaults 71. Categories 72 to 76 are named in the checklist itself.
 
 ## Output Format
 
@@ -484,7 +483,7 @@ The full report follows the format below.
 | Output verification | PASS / FAIL / N/A | [Expected vs actual results] |
 
 ## Classification
-[System traits detected and which applicable categories from the 76-category checklist apply]
+[System traits detected and which applicable categories from the 71-category checklist apply]
 
 ### Conventional Comments Taxonomy
 
@@ -568,7 +567,7 @@ The lines are observational, not blocking. They surface the timing pressure to t
 |---|----------|--------|----------|--------|
 | 1 | ... | PRESENT / PARTIAL / MISSING | none / CRITICAL / HIGH / MEDIUM / LOW | none / S / M / L / XL |
 
-**Coverage**: X of Y applicable categories fully covered. Y is the count of categories triggered by the trait table in step 7 and the `--focus` filter, drawn from the 76-category checklist.
+**Coverage**: X of Y applicable categories fully covered. Y is the count of categories triggered by the trait table in step 7 and the `--focus` filter, drawn from the 71-category checklist.
 **Critical gaps**: N findings require immediate attention.
 
 ## Priority Matrix

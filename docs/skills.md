@@ -2,9 +2,9 @@
 
 **TL;DR:** 43 slash-command skills in [`skills/`](../skills/). The first table says what each skill does. The Workflow Decision Guide below it picks the skill for a task, and its last table settles the cases where two skills could apply.
 
-43 skills in [`skills/`](../skills/). Each is a folder with a `SKILL.md` that documents steps, output format, and rules, in the six-section template that [`tools/lint-skills.py`](../tools/lint-skills.py) enforces with `--strict` in CI: Overview, When to Use, Process, Common Rationalizations, Red Flags, Verification. The linter also parses frontmatter as strict YAML and rejects a description that a ` #` would silently truncate.
+42 skills in [`skills/`](../skills/). Each is a folder with a `SKILL.md` that documents steps, output format, and rules, in the six-section template that [`tools/lint-skills.py`](../tools/lint-skills.py) enforces with `--strict` in CI: Overview, When to Use, Process, Common Rationalizations, Red Flags, Verification. The linter also parses frontmatter as strict YAML and rejects a description that a ` #` would silently truncate.
 
-**Two kinds of skill.** A model-invoked skill keeps its description, with trigger phrases, in every session's context, so Claude can reach it on its own. A user-invoked skill sets `disable-model-invocation: true`: its description leaves the context, it costs nothing until typed, and only the user can start it. The hand-fired ones are user-invoked: `/deploy`, `/cleanup`, `/hotfix`, `/guard`, `/setup`, `/skill-new`, `/incident`, `/readme`, `/gan`, `/migrate`, `/assessment`, `/module-audit`, `/benchmark`, `/bench`, and `/session-log`. A skill that another skill must call stays model-invoked, which is why `/pr-summary` and `/fix-issue` do: `/morning` hands work to them.
+**Two kinds of skill.** A model-invoked skill keeps its description, with trigger phrases, in every session's context, so Claude can reach it on its own. A user-invoked skill sets `disable-model-invocation: true`: its description leaves the context, it costs nothing until typed, and only the user can start it. The hand-fired ones are user-invoked: `/deploy`, `/cleanup`, `/hotfix`, `/guard`, `/setup`, `/skill-new`, `/incident`, `/readme`, `/gan`, `/migrate`, `/assessment`, `/module-audit`, `/benchmark`, and `/session-log`. A skill that another skill must call stays model-invoked, which is why `/pr-summary` and `/fix-issue` do: `/morning` hands work to them.
 
 | Skill | What it does |
 |:------|:-------------|
@@ -30,7 +30,6 @@
 | [`/explain`](../skills/explain/SKILL.md) | Code explanation with Mermaid diagrams |
 | [`/fix-issue`](../skills/fix-issue/SKILL.md) | Fix a GitHub issue by number with tests |
 | [`/guard`](../skills/guard/SKILL.md) | Directory freeze and scope enforcement |
-| [`/bench`](../skills/bench/SKILL.md) | One hardware action on a board: preflight, operator acknowledgement, action, lab record |
 | [`/benchmark`](../skills/benchmark/SKILL.md) | Performance regression detection with baselines |
 | [`/profile`](../skills/profile/SKILL.md) | N+1 queries, missing indexes, complexity hot spots |
 | [`/onboard`](../skills/onboard/SKILL.md) | Codebase onboarding: architecture map, "Start Here". Phase 0 prompts before running the trust scan. Flags `--trust` and `--verify` pre-decide non-interactively |
@@ -113,7 +112,6 @@ Pick the skill by what you are trying to do, not by what the skill is called. Sc
 | "Something is broken" | `/investigate` |
 | "Why is this slow" | `/profile` |
 | "Performance regression vs baseline" | `/benchmark` |
-| "Flash or program a board and record it" | `/bench` |
 | "Prod is broken, fix NOW" | `/hotfix` |
 | "Write a postmortem" | `/incident` |
 | "Fix a GitHub issue by number" | `/fix-issue <number>` |
@@ -162,7 +160,7 @@ Pick the skill by what you are trying to do, not by what the skill is called. Sc
 | Ambiguity | Choose | Because |
 |:----------|:-------|:--------|
 | `/review` vs `/assessment` | `/review` for diff-level findings; `/assessment` for whole-system audit | `/review` catches bugs in what was written; `/assessment` finds patterns that should be present but are not |
-| `/review` vs `/audit` | `/audit` for security focus; `/review` for general quality | `/audit` runs STRIDE, dependency scans, and secret detection; `/review` runs the 76-category checklist |
+| `/review` vs `/audit` | `/audit` for security focus; `/review` for general quality | `/audit` runs STRIDE, dependency scans, and secret detection; `/review` runs the 71-category checklist |
 | `/respond` vs `/deliver --pipeline` | `/respond` for an attended pass over human and AI-bot threads, bots included by default, `--humans-only` to skip them; `/deliver --pipeline` for unattended AI-bot threads | Set `RESPOND_DRIVES_PIPELINE=1` to delegate the bot loop to `/respond` and unify the vocabulary across both flows |
 | `/investigate` vs `/profile` | `/investigate` for correctness; `/profile` for performance | `/investigate` debugs why something fails; `/profile` finds bottlenecks in working code |
 | `/refactor` vs `/migrate` | `/refactor` for internal restructure; `/migrate` for framework or version change | `/refactor` preserves behavior in your own code; `/migrate` follows the upstream's official upgrade docs |

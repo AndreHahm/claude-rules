@@ -11,7 +11,6 @@ from .guard_runner import Finding
 class CommentStyle(Enum):
     C = "c"
     HASH = "hash"
-    LUA = "lua"
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,13 +22,13 @@ class LineRule:
 
 
 SUPPRESSION_DIRECTIVE = re.compile(
-    r"NOLINT|//\s*nolint|rubocop:disable|@Suppress(?:Warnings)?\s*\(|#!?\[allow\(|"
-    r"//\s*ignore(?:_for_file)?\s*:|swiftlint:disable|luacheck:\s*ignore|#\s*noqa|"
+    r"NOLINT|//\s*nolint|@Suppress(?:Warnings)?\s*\(|#!?\[allow\(|"
+    r"//\s*ignore(?:_for_file)?\s*:|swiftlint:disable|#\s*noqa|"
     r"shellcheck\s+disable|#pragma\s+warning\s+disable|tflint-ignore|checkov:skip"
 )
 QUOTES = ('"', "'", "`")
-BLOCK_COMMENTS = {CommentStyle.C: ("/*", "*/"), CommentStyle.LUA: ("--[[", "]]")}
-LINE_COMMENTS = {CommentStyle.C: "//", CommentStyle.LUA: "--", CommentStyle.HASH: "#"}
+BLOCK_COMMENTS = {CommentStyle.C: ("/*", "*/")}
+LINE_COMMENTS = {CommentStyle.C: "//", CommentStyle.HASH: "#"}
 
 
 def _blank(segment: str) -> str:

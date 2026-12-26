@@ -12,7 +12,7 @@ from _lib.audit_log import record as _audit  # noqa: E402
 from _lib.suppression import line_or_prev_has_suppression  # noqa: E402
 
 
-JS_EXTS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".go", ".rb")
+JS_EXTS = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".go")
 
 SKIP_SUFFIXES = (
     ".test.ts",

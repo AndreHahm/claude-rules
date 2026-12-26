@@ -21,7 +21,6 @@ HOOK = "config-protection"
         "/repo/pyrightconfig.json",
         "/repo/clippy.toml",
         "/repo/.golangci.yml",
-        "/repo/.rubocop.yml",
         "/repo/detekt.yml",
     ],
 )

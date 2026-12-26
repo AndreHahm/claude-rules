@@ -19,7 +19,7 @@
   <a href="https://github.com/andrehahm/claude-rules/releases">Releases</a>
 </p>
 
-52 always-on rules, 154 on-demand standards, 43 skills, 118 hooks, and 23 agents, plus a 967-item review checklist in 76 categories.
+52 always-on rules, 146 on-demand standards, 42 skills, 116 hooks, and 19 agents, plus a 924-item review checklist in 71 categories.
 
 ---
 
@@ -67,7 +67,7 @@ graph LR
 | [`hooks/`](hooks) | Guardrails: runtime blocks for destructive commands, secrets, banned patterns | Before every tool call |
 | [`skills/`](skills) | Documented multi-step workflows: deliver, review, plan, audit | When the user invokes `/<name>` |
 | [`agents/`](agents) | Specialized subagents for focused review tasks | When delegated explicitly |
-| [`checklists/`](checklists) | 967-item review checklist for code, infra, and process | On demand during review |
+| [`checklists/`](checklists) | 924-item review checklist for code, infra, and process | On demand during review |
 
 ## What's Included
 
@@ -77,11 +77,11 @@ graph LR
 
 ### Standards, loaded on demand
 
-154 standards in [`standards/`](standards/) load only when a task matches their trigger keywords in [`rules/index.yml`](rules/index.yml). [`standards/README.md`](standards/README.md) covers the topics and how loading works.
+146 standards in [`standards/`](standards/) load only when a task matches their trigger keywords in [`rules/index.yml`](rules/index.yml). [`standards/README.md`](standards/README.md) covers the topics and how loading works.
 
 ### Skills
 
-43 skills in [`skills/`](skills/), typed as slash commands. [`docs/skills.md`](docs/skills.md) lists each one and what it does.
+42 skills in [`skills/`](skills/), typed as slash commands. [`docs/skills.md`](docs/skills.md) lists each one and what it does.
 
 ### Workflow Decision Guide
 
@@ -89,11 +89,11 @@ The guide in [`docs/skills.md`](docs/skills.md#workflow-decision-guide) picks th
 
 ### Hooks
 
-118 hooks in [`hooks/`](hooks/), wired through [`settings.json`](settings.json), run before, after, or around a tool call. [`docs/hooks.md`](docs/hooks.md) lists each hook and covers the bypass channels, the block-message schema, and the steps for adding a hook.
+116 hooks in [`hooks/`](hooks/), wired through [`settings.json`](settings.json), run before, after, or around a tool call. [`docs/hooks.md`](docs/hooks.md) lists each hook and covers the bypass channels, the block-message schema, and the steps for adding a hook.
 
 ### Custom Agents
 
-23 specialized subagents in [`agents/`](agents/) take focused review tasks off the main session. [`docs/agents.md`](docs/agents.md) lists each agent and explains how its model is chosen.
+19 specialized subagents in [`agents/`](agents/) take focused review tasks off the main session. [`docs/agents.md`](docs/agents.md) lists each agent and explains how its model is chosen.
 
 ## Quick Start
 
@@ -167,16 +167,16 @@ $HOME/.claude/
   CLAUDE.md              Core engineering rules, always loaded
   RTK.md                 RTK token-optimized CLI proxy reference
   settings.json          Permissions, hooks, MCP servers
-  checklists/            Unified 967-item review checklist across 76 categories
+  checklists/            Unified 924-item review checklist across 71 categories
   rules/                 52 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog, generated from standards frontmatter
     tags.yml             Allowed tags for standards frontmatter
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
-  standards/             154 on-demand standards, including the full text of every rule
-  agents/                23 specialized subagents
-  skills/                43 slash-command skills
+  standards/             146 on-demand standards, including the full text of every rule
+  agents/                19 specialized subagents
+  skills/                42 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 118 runtime hooks
+  hooks/                 116 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite
@@ -225,7 +225,7 @@ The testing rule treats unit tests as a fallback for pure functions. A test that
 <summary><strong>How does two-tier rule loading save context?</strong></summary>
 <br>
 
-The 154 standards total 29,131 lines. Loading all of them into every conversation would burn the context window. [`rules/index.yml`](rules/index.yml) maps each standard to trigger keywords. When a task matches, e.g. "add a database migration" pulls `database.md`, only the relevant standards load.
+The 146 standards total 29,818 lines. Loading all of them into every conversation would burn the context window. [`rules/index.yml`](rules/index.yml) maps each standard to trigger keywords. When a task matches, e.g. "add a database migration" pulls `database.md`, only the relevant standards load.
 
 </details>
 

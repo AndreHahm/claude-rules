@@ -28,7 +28,6 @@ from _lib.comment_families import (
     JUST,
     LISP,
     LOOKML,
-    LUA,
     M4,
     MAKE,
     MARKUP,
@@ -41,7 +40,6 @@ from _lib.comment_families import (
     PROPERTIES,
     PUG,
     PYTHON,
-    RUBY,
     RUST,
     R_LANG,
     SALT,
@@ -52,8 +50,6 @@ from _lib.comment_families import (
     STARLARK,
     TEX,
     TOML,
-    VERILOG,
-    VHDL,
     VIM,
     YAML,
     ZIG,
@@ -63,7 +59,6 @@ from _lib.comment_families import (
 EXTENSION_FAMILIES: dict[str, CommentFamily] = {
     **dict.fromkeys(
         (
-            ".java",
             ".c",
             ".cpp",
             ".cc",
@@ -79,7 +74,6 @@ EXTENSION_FAMILIES: dict[str, CommentFamily] = {
             ".kts",
             ".mm",
             ".dart",
-            ".ino",
             ".sol",
             ".proto",
             ".glsl",
@@ -92,15 +86,13 @@ EXTENSION_FAMILIES: dict[str, CommentFamily] = {
     **dict.fromkeys(
         (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"), JAVASCRIPT
     ),
-    **dict.fromkeys((".v", ".vh", ".sv", ".svh"), VERILOG),
-    **dict.fromkeys((".vhd", ".vhdl"), VHDL),
     ".rs": RUST,
     ".groovy": GROOVY,
     ".gradle": GROOVY,
     ".php": PHP,
     ".zig": ZIG,
     ".prisma": SLASH_ONLY,
-    **dict.fromkeys((".x", ".lds", ".ld", ".pld"), BLOCK_ONLY),
+    **dict.fromkeys((".x", ".lds", ".ld"), BLOCK_ONLY),
     **dict.fromkeys((".css", ".pcss"), CSS),
     **dict.fromkeys((".scss", ".sass", ".less", ".styl"), SCSS),
     **dict.fromkeys((".py", ".pyi", ".pyw"), PYTHON),
@@ -109,7 +101,6 @@ EXTENSION_FAMILIES: dict[str, CommentFamily] = {
         (".sh", ".bash", ".zsh", ".ksh", ".bats", ".fish", ".tmux", ".dockerfile"),
         SHELL,
     ),
-    **dict.fromkeys((".rb", ".rake", ".gemspec", ".ru"), RUBY),
     **dict.fromkeys((".pl", ".pm"), PERL),
     **dict.fromkeys((".ps1", ".psm1", ".psd1"), POWERSHELL),
     **dict.fromkeys((".yml", ".yaml"), YAML),
@@ -133,7 +124,6 @@ EXTENSION_FAMILIES: dict[str, CommentFamily] = {
     ".lkml": LOOKML,
     ".gdb": HASH_LINE_ONLY,
     **dict.fromkeys((".sql", ".pgsql", ".psql", ".plsql"), SQL),
-    ".lua": LUA,
     **dict.fromkeys((".hs", ".elm", ".purs"), HASKELL),
     **dict.fromkeys((".applescript", ".scpt"), APPLESCRIPT),
     **dict.fromkeys((".ml", ".mli"), OCAML),
@@ -194,6 +184,9 @@ BASENAME_FAMILIES: dict[str, CommentFamily] = {
     "workspace": STARLARK,
     "workspace.bazel": STARLARK,
     "procfile": HASH_LINE_ONLY,
+    **dict.fromkeys(
+        ("brewfile", "podfile", "fastfile", "appfile", "vagrantfile"), HASH_LINE_ONLY
+    ),
     "doxyfile": HASH_LINE_ONLY,
     ".gitignore": HASH_LINE_ONLY,
     ".dockerignore": HASH_LINE_ONLY,
@@ -209,19 +202,6 @@ BASENAME_FAMILIES: dict[str, CommentFamily] = {
     ".tmux.conf": SHELL,
     "configure.ac": M4,
     "configure.in": M4,
-    **dict.fromkeys(
-        (
-            "gemfile",
-            "rakefile",
-            "vagrantfile",
-            "brewfile",
-            "podfile",
-            "fastfile",
-            "guardfile",
-            "appfile",
-        ),
-        RUBY,
-    ),
     **dict.fromkeys(
         (
             ".bashrc",
@@ -246,7 +226,6 @@ BASENAME_PREFIX_FAMILIES: tuple[tuple[str, CommentFamily], ...] = (
 INTERPRETER_FAMILIES: dict[str, CommentFamily] = {
     **dict.fromkeys(("sh", "bash", "zsh", "ksh", "dash", "fish"), SHELL),
     **dict.fromkeys(("node", "deno", "bun", "tsx", "ts-node"), JAVASCRIPT),
-    "ruby": RUBY,
     "perl": PERL,
     "osascript": APPLESCRIPT,
     "awk": AWK,

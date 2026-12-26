@@ -30,12 +30,9 @@ SKIP_SUFFIXES = (
     "_test.py",
     ".test.py",
     "_test.go",
-    "test.java",
     "test.kt",
     "tests.cs",
     "test.cs",
-    "_spec.rb",
-    "_test.rb",
     "_test.dart",
     "_test.exs",
     "_test.clj",
@@ -85,13 +82,6 @@ DECLARATIONS: dict[str, Declaration] = {
             r"^var\s+(?P<name>\w+)\s*(?:=\s*(?:map\[|make\(\s*map\[|\[\])|map\[|sync\.Map\b|\[\])"
         ),
     ),
-    ".java": Declaration(
-        CommentStyle.C,
-        re.compile(
-            r"\b(?:private|protected|public|static)\b[^=;(]*\b(?:Set|Map|List|Collection|Queue|HashSet|"
-            r"HashMap|ConcurrentHashMap|ConcurrentMap)\s*<[^=;]*>\s+(?P<name>\w+)\s*="
-        ),
-    ),
     ".kt": Declaration(
         CommentStyle.C,
         re.compile(
@@ -105,13 +95,6 @@ DECLARATIONS: dict[str, Declaration] = {
         re.compile(
             r"\b(?:private|protected|public|internal|static)\b[^=;(]*\b(?:HashSet|Dictionary|"
             r"ConcurrentDictionary|List|ISet|IDictionary|ConcurrentBag)\s*<[^=;]*>\s+(?P<name>\w+)\s*="
-        ),
-    ),
-    ".rb": Declaration(
-        CommentStyle.HASH,
-        re.compile(
-            r"^\s*(?P<name>[A-Z][A-Z0-9_]*|@@\w+)\s*=\s*"
-            r"(?:Set\.new|\{\s*\}|\[\s*\]|Hash\.new|Concurrent::(?:Set|Map|Hash)\.new)"
         ),
     ),
     ".dart": Declaration(

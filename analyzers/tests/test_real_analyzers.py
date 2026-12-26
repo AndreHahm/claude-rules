@@ -125,39 +125,9 @@ FIXTURES: dict[str, tuple[str, str]] = {
         "a.py",
         ("MAX_SIZE = 10\nMAX_SIZE = 11\n"),
     ),
-    "ruby": (
-        "a.rb",
-        ("ROLES = [:a, :b]\n$count = 0\nclass A\n  @@seen = []\nend\n"),
-    ),
-    "lua": (
-        "a.lua",
-        (
-            "local count = 0\n"
-            "function bump(step)\n"
-            "  total = count + step\n"
-            "end\n"
-            "undefined_table.field = 1\n"
-            "print = nil\n"
-            "math.pi = 3\n"
-            "string.trim = nil\n"
-        ),
-    ),
     "kotlin": (
         "A.kt",
         ("data class User(val id: String, var name: String)\n"),
-    ),
-    "java": (
-        "A.java",
-        (
-            "public class A {\n"
-            "    public static int count = 0;\n"
-            "    private int size;\n"
-            "    private final int[] data;\n"
-            "    A(int[] d, int s) { this.data = d; this.size = s; count = s; }\n"
-            "    int[] data() { return data; }\n"
-            "    int grow(int n) { n = n + 1; return n + size; }\n"
-            "}\n"
-        ),
     ),
     "swift": (
         "a.swift",

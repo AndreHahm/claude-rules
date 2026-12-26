@@ -130,8 +130,8 @@
     "payload": {
       "hook_event_name": "PreToolUse",
       "tool_input": {
-        "content": "--[[ explain ]]\n",
-        "file_path": "/repo/lua/a.lua"
+        "content": "x = 1  # explain\n",
+        "file_path": "/repo/a.py"
       },
       "tool_name": "Write"
     }

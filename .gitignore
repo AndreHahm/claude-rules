@@ -43,7 +43,6 @@ settings.local.json
 solo-repos.txt
 machine-identifiers.txt
 comment-waivers.txt
-hardware-profile.json
 
 # Caches
 cache/
@@ -81,7 +80,6 @@ plugins/*
 !plugins/security-pack/
 !plugins/verification-pack/
 !plugins/infra-pack/
-!plugins/embedded-pack/
 !plugins/knowledge-vault-pack/
 telemetry/
 .caveman-active

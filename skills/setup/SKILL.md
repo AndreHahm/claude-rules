@@ -40,7 +40,7 @@ This skill takes no arguments. Run `/setup` and it walks through everything inte
    - `docker-compose.yml` or `compose.yml`: containerized services.
    - If multiple manifest files exist, report all detected project types.
 
-2. **Check prerequisites.** For each detected project type, verify the required runtime is installed. If `which mise` finds `mise` and the project has a `.mise.toml`, `.tool-versions`, `.node-version`, `.nvmrc`, `.python-version`, `.ruby-version`, or `.terraform-version` file, list what `mise install` would add, ask once, then run it and verify with `mise current`. After that, the per-runtime checks below confirm the right version is active:
+2. **Check prerequisites.** For each detected project type, verify the required runtime is installed. If `which mise` finds `mise` and the project has a `.mise.toml`, `.tool-versions`, `.node-version`, `.nvmrc`, `.python-version`, or `.terraform-version` file, list what `mise install` would add, ask once, then run it and verify with `mise current`. After that, the per-runtime checks below confirm the right version is active:
    - Node.js: `node --version`. Compare against `.node-version`, `.nvmrc`, `.tool-versions`, `.mise.toml`, or the `engines` field in `package.json`.
    - Go: `go version`. Compare against `.tool-versions` or `.mise.toml`.
    - Rust: `rustc --version` and `cargo --version`. Compare against `rust-toolchain.toml`.

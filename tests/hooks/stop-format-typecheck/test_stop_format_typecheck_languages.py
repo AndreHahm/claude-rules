@@ -117,7 +117,7 @@ def test_rust_files_invoke_rustfmt(tmp_path: Path) -> None:
     assert calls == [{"tool": "rustfmt", "args": [str(target)]}]
 
 
-def test_ruby_files_invoke_rubocop(tmp_path: Path) -> None:
+def test_ruby_files_are_not_formatted(tmp_path: Path) -> None:
     # Arrange
     (tmp_path / ".rubocop.yml").write_text("", encoding="utf-8")
     target = tmp_path / "main.rb"
@@ -134,11 +134,7 @@ def test_ruby_files_invoke_rubocop(tmp_path: Path) -> None:
     result = _run(batch, bin_dir=bin_dir, env={"PATH": f"{bin_dir}:{python_dir}"})
 
     # Assert
-    assert result.returncode == 0
-    calls = json.loads(log.read_text())
-    assert calls == [
-        {"tool": "rubocop", "args": ["-A", "--fail-level", "E", str(target)]}
-    ]
+    assert (result.returncode, log.exists()) == (0, False)
 
 
 def test_shell_files_invoke_shfmt(tmp_path: Path) -> None:

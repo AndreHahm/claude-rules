@@ -21,10 +21,6 @@ CLANG_TIDY_LINE = re.compile(
     r"^(?P<path>.+?):(?P<line>\d+):\d+: (?:warning|error): (?P<message>.+?) \[(?P<rule>[\w.\-]+)(?:,[^\]]*)?\]$",
     re.MULTILINE,
 )
-LUACHECK_LINE = re.compile(
-    r"^(?P<path>.+?):(?P<line>\d+):\d+: \((?P<rule>[EW]\d+)\) (?P<message>.+)$",
-    re.MULTILINE,
-)
 
 
 def _json(output: str) -> object | None:
@@ -58,15 +54,6 @@ def parse_clang_tidy(output: str) -> Parsed:
             m.group("path"), int(m.group("line")), m.group("rule"), m.group("message")
         )
         for m in CLANG_TIDY_LINE.finditer(output)
-    )
-
-
-def parse_luacheck(output: str) -> Parsed:
-    return tuple(
-        RawFinding(
-            m.group("path"), int(m.group("line")), m.group("rule"), m.group("message")
-        )
-        for m in LUACHECK_LINE.finditer(output)
     )
 
 
@@ -118,41 +105,6 @@ def _pyright_items(data: object) -> Iterable[RawFinding]:
 
 def parse_pyright(output: str) -> Parsed:
     return _from_json(output, _pyright_items)
-
-
-def _rubocop_items(data: object) -> Iterable[RawFinding]:
-    for entry in _sequence(_mapping(data).get("files")):
-        item = _mapping(entry)
-        for offense in _sequence(item.get("offenses")):
-            found = _mapping(offense)
-            location = _mapping(found.get("location"))
-            yield RawFinding(
-                str(item.get("path")),
-                int(str(location.get("line"))),
-                str(found.get("cop_name")),
-                str(found.get("message")),
-            )
-
-
-def parse_rubocop(output: str) -> Parsed:
-    return _from_json(output, _rubocop_items)
-
-
-def _pmd_items(data: object) -> Iterable[RawFinding]:
-    for entry in _sequence(_mapping(data).get("files")):
-        item = _mapping(entry)
-        for violation in _sequence(item.get("violations")):
-            found = _mapping(violation)
-            yield RawFinding(
-                str(item.get("filename")),
-                int(str(found.get("beginline"))),
-                str(found.get("rule")),
-                str(found.get("description")),
-            )
-
-
-def parse_pmd(output: str) -> Parsed:
-    return _from_json(output, _pmd_items)
 
 
 def _swiftlint_items(data: object) -> Iterable[RawFinding]:

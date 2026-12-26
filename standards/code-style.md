@@ -7,7 +7,7 @@ tags: [architecture]
 core: rules/code-style.md
 triggers: [style, completeness, fundamentals, command-query, cqs, data safety, delivery path, defensive invariants, analyzability, validation, zod, dto, removal safety, locale-aware, i18n, accent, diacritical, destructive action, llm output, trust boundary, bisect, comment, comments, no comments, comments policy]
 enforced-by: [hooks/comment-blocker.py, hooks/config-protection.py, hooks/console-log-blocker.py, hooks/interactive-cmd-blocker.py, hooks/settings-hygiene.py]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Code Style
@@ -308,7 +308,7 @@ Stricter checks catch bugs at compile time instead of production. The cost of fi
 | Go | `go vet` plus `staticcheck` or `golangci-lint` with all relevant linters enabled |
 | Rust | `#![deny(warnings)]` in `lib.rs`/`main.rs`. `clippy::pedantic` enabled in CI |
 | Python | `mypy --strict` or `pyright` in strict mode. `ruff` with all applicable rule sets |
-| Java/Kotlin | `-Xlint:all` for javac. `-Werror` to treat warnings as errors |
+| Kotlin | `allWarningsAsErrors = true` to treat warnings as errors |
 
 ### Rules
 

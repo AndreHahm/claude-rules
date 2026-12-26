@@ -42,17 +42,6 @@ def test_mask_source_blanks_hash_comments_but_keeps_code():
     assert [line.rstrip() for line in masked] == ["FOO = [1]", "puts '     '"]
 
 
-def test_mask_source_blanks_lua_comments():
-    # Arrange
-    text = "x = 1 -- y = 2\n--[[ z = 3\n]] w = 4\n"
-
-    # Act
-    masked = mask_source(text, CommentStyle.LUA)
-
-    # Assert
-    assert [line.strip() for line in masked] == ["x = 1", "", "w = 4"]
-
-
 def test_scan_rules_reports_each_matching_line():
     # Arrange
     text = "static mut A: u8 = 0;\nstatic B: u8 = 0;\nstatic mut C: u8 = 0;\n"

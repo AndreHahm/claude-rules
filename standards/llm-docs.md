@@ -7,7 +7,7 @@ tags: [ai, documentation]
 core: null
 triggers: [docs, documentation, api reference, library, framework, llms.txt]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # LLM-Optimized Documentation
@@ -43,7 +43,6 @@ When implementing, debugging, or making decisions about a technology, check the 
 | Bun | [llms.txt](https://bun.sh/llms.txt) | [llms-full.txt](https://bun.sh/llms-full.txt) |
 | Node.js | N/A | [Full API](https://nodejs.org/docs/latest/api/all.html) |
 | Go | N/A | [Docs](https://go.dev/doc/) |
-| Ruby | N/A | [Docs](https://docs.ruby-lang.org/en/master/) |
 | Python | N/A | [Docs](https://docs.python.org/3/) |
 | Rust | N/A | [Book](https://doc.rust-lang.org/book/) |
 | TypeScript | N/A | [Handbook](https://www.typescriptlang.org/docs/) |

@@ -16,34 +16,6 @@ from .polyglot_mutation_common import (
 
 Finder = Callable[[Edit], tuple[Finding, ...]]
 
-MUTABLE_JAVA_COLLECTIONS = (
-    "ArrayList|LinkedList|HashMap|LinkedHashMap|TreeMap|HashSet|LinkedHashSet|TreeSet|"
-    "ArrayDeque|ConcurrentHashMap|CopyOnWriteArrayList|EnumMap"
-)
-JAVA_RULES = (
-    NamedRule(
-        pattern=re.compile(
-            r"^\s*(?:(?:public|protected)\s+)?static\s+(?!final\b|class\b|interface\b|enum\b|record\b|void\b)"
-            r"(?:(?:volatile|transient)\s+)*[\w<>,.?\[\] ]+?\s+(?P<name>\w+)\s*(?:=(?!=)|;)"
-        ),
-        template="non-final static field `{name}` is shared mutable state; make it `static final` with an immutable value",
-        unless=re.compile(r"\bprivate\b"),
-    ),
-    NamedRule(
-        pattern=re.compile(
-            rf"\bstatic\s+final\s+[\w<>,.?\[\] ]+?\s+(?P<name>\w+)\s*=\s*new\s+(?:{MUTABLE_JAVA_COLLECTIONS})\b"
-        ),
-        template="`{name}` is a mutable collection behind a final reference; use `List.of`, `Map.of` or `List.copyOf`",
-    ),
-    NamedRule(
-        pattern=re.compile(
-            r"\bCollections\.unmodifiable(?P<kind>List|Set|Map|Collection)\s*\("
-        ),
-        template="`Collections.unmodifiable{kind}` is a live view; the caller can still change it underneath. Use `{kind}.copyOf`",
-        blocking=False,
-    ),
-)
-
 KOTLIN_MUTABLE_TYPES = re.compile(
     r":\s*(?P<kind>MutableList|MutableMap|MutableSet|MutableCollection|ArrayList|HashMap|HashSet|LinkedHashMap)\s*<"
 )
@@ -96,10 +68,6 @@ DART_RULES = (
         template="`makeCollectionsUnmodifiable: false` exposes mutable collections from a freezed class",
     ),
 )
-
-
-def find_java(edit: Edit) -> tuple[Finding, ...]:
-    return scan_named(edit.text, CommentStyle.C, JAVA_RULES)
 
 
 def _matching_paren(text: str, start: int) -> int:
@@ -219,7 +187,6 @@ def find_dart(edit: Edit) -> tuple[Finding, ...]:
 
 
 JVM_FINDERS: dict[str, Finder] = {
-    ".java": find_java,
     ".kt": find_kotlin,
     ".kts": find_kotlin,
     ".cs": find_csharp,

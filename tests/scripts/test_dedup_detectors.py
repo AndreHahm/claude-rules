@@ -34,11 +34,6 @@ FLAGGED: list[tuple[str, str, str]] = [
         "delivered",
     ),
     (
-        "A.java",
-        "class C {\n    private static final Set<String> processed = ConcurrentHashMap.newKeySet();\n    void f(String id) { if (!processed.add(id)) return; }\n}\n",
-        "processed",
-    ),
-    (
         "A.kt",
         "class C {\n    private val seenIds = mutableSetOf<String>()\n    fun f(id: String) { if (!seenIds.add(id)) return }\n}\n",
         "seenIds",
@@ -47,11 +42,6 @@ FLAGGED: list[tuple[str, str, str]] = [
         "A.cs",
         "class C\n{\n    private static readonly HashSet<string> _handled = new();\n    void F(string id) { if (!_handled.Add(id)) return; }\n}\n",
         "_handled",
-    ),
-    (
-        "a.rb",
-        "PROCESSED = Set.new\n\ndef call(id)\n  return if PROCESSED.include?(id)\n  PROCESSED << id\nend\n",
-        "PROCESSED",
     ),
     (
         "a.dart",
@@ -78,10 +68,6 @@ CLEAN: list[tuple[str, str]] = [
     (
         "a.go",
         "func dedupe(xs []string) []string {\n\tseen := map[string]bool{}\n\tfor _, x := range xs {\n\t\tseen[x] = true\n\t}\n\treturn nil\n}\n",
-    ),
-    (
-        "A.java",
-        "class C {\n    void f(List<String> xs) {\n        Set<String> seen = new HashSet<>();\n        seen.addAll(xs);\n    }\n}\n",
     ),
     (
         "a.ts",
@@ -122,7 +108,7 @@ def test_is_dedup_source_skips_tests_and_scratch():
         "/repo/src/a_test.go",
         "/repo/src/a.test.ts",
         "/repo/docs/a.md",
-        "/repo/lib/a_spec.rb",
+        "/repo/lib/a.cr",
     )
 
     # Act

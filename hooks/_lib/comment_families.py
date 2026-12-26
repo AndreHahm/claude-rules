@@ -135,10 +135,6 @@ PHP = CommentFamily(
     blocks=(C_BLOCK,),
     strings=(DOUBLE, SINGLE, BACKTICK),
 )
-VERILOG = CommentFamily(
-    "verilog", lines=(SLASH_LINE,), blocks=(C_BLOCK,), strings=(DOUBLE,)
-)
-VHDL = CommentFamily("vhdl", lines=(DASH_LINE,), blocks=(C_BLOCK,), strings=(DOUBLE,))
 ZIG = CommentFamily(
     "zig",
     lines=(SLASH_LINE,),
@@ -167,26 +163,6 @@ SHELL = CommentFamily(
     strings=(
         StringToken('"', '"', interpolations=("$(", "${")),
         verbatim("'", multiline=True),
-    ),
-    shebang=True,
-    premasks=(Premask.HEREDOC,),
-)
-RUBY = CommentFamily(
-    "ruby",
-    lines=(HASH_LINE,),
-    blocks=(BlockToken("=begin", "=end", column0=True),),
-    strings=(
-        StringToken('"', '"', interpolations=("#{",)),
-        plain("'", multiline=True),
-        BACKTICK,
-        StringToken(
-            "/",
-            "/",
-            line_terminated=True,
-            boundary=Boundary.EXPRESSION,
-            interpolations=("#{",),
-            regex=True,
-        ),
     ),
     shebang=True,
     premasks=(Premask.HEREDOC,),
@@ -321,15 +297,6 @@ SQL = CommentFamily(
         StringToken("'", "'", escape="", doubled=True),
         StringToken('"', '"', escape="", doubled=True),
         verbatim("`", multiline=True),
-    ),
-)
-LUA = CommentFamily(
-    "lua",
-    lines=(DASH_LINE,),
-    blocks=tuple(BlockToken(f"--[{level}[", f"]{level}]") for level in BRACKET_LEVELS),
-    strings=(DOUBLE, SINGLE)
-    + tuple(
-        StringToken(f"[{level}[", f"]{level}]", escape="") for level in BRACKET_LEVELS
     ),
 )
 HASKELL = CommentFamily(

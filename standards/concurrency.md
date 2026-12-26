@@ -7,7 +7,7 @@ tags: [concurrency]
 core: null
 triggers: [race, race condition, concurrent, concurrency, interleaving, toctou, check-then-act, lost update, write skew, phantom read, deadlock, lock, locking, row lock, select for update, advisory lock, optimistic locking, pessimistic locking, version column, isolation level, serializable, repeatable read, read committed, serialization failure, atomic, atomicity, mutex, semaphore, single-flight, stampede, thundering herd, parallel, promise.all, fan-out, fanout, worker, goroutine, thread, thread-safe, data race, double submit, double-click, redeem, claim, reserve, book, transfer, balance, counter, increment, seat, inventory, stock, quota]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Concurrency and Race Conditions
@@ -277,7 +277,7 @@ Other JavaScript-specific shapes:
 
 ### JVM
 
-- `synchronized` and `java.util.concurrent.locks` for mutual exclusion, `ConcurrentHashMap.compute` for atomic read-modify-write on a key.
+- `Mutex` from kotlinx.coroutines inside coroutines, `synchronized` blocks or JVM locks outside them, and `ConcurrentHashMap.compute` for atomic read-modify-write on a key.
 - `AtomicLong` and `LongAdder` for counters, with `LongAdder` preferred under contention.
 - Virtual threads change the cost of blocking, never the need for coordination. Pinning inside `synchronized` blocks is a performance trap, not a correctness one.
 
@@ -361,7 +361,7 @@ Other required checks:
 - Restart the process between the two calls in the deduplication test. An in-memory dedup store passes without this and fails in production.
 - Assert the loser's response, not only the winner's. A race test that ignores what the second caller received tolerates a 500.
 - Run the suite against the real database. Isolation-level behavior is the thing under test, and no mock reproduces it.
-- Go: `go test -race`. C and C++: ThreadSanitizer. Java: the `jcstress` harness for memory-model claims.
+- Go: `go test -race`. C and C++: ThreadSanitizer. Kotlin on the JVM: the `jcstress` harness for memory-model claims.
 - Seed the fake data generator so the parallel calls carry identical payloads, per [`../rules/testing.md`](../rules/testing.md).
 
 ## Observability

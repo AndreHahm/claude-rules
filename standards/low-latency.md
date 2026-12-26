@@ -7,12 +7,12 @@ tags: [performance]
 core: null
 triggers: [hft, high frequency trading, low latency, low-latency, realtime, real-time, real time, numa, hugepages, hugepage, tlb, translation lookaside buffer, mlockall, cyclictest, hwlatdetect, cpu pinning, kernel patch, jitter, nanoseconds, microseconds, soft realtime, hard realtime, scheduler latency, isolcpus, nmi watchdog, smi, c-states, numactl, taskset, numastat, libnuma]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Low-Latency Engineering
 
-On-demand standard. Loaded when a task touches HFT, embedded real-time, kernel-adjacent latency-critical code, or any scenario where nanoseconds and microseconds determine correctness. Not loaded for typical web or backend work; for those, see [`performance.md`](performance.md) and [`performance-budgets.md`](performance-budgets.md).
+On-demand standard. Loaded when a task touches HFT, kernel-adjacent latency-critical code, or any scenario where nanoseconds and microseconds determine correctness. Not loaded for typical web or backend work; for those, see [`performance.md`](performance.md) and [`performance-budgets.md`](performance-budgets.md).
 
 ## When This Standard Applies
 
@@ -21,7 +21,6 @@ On-demand standard. Loaded when a task touches HFT, embedded real-time, kernel-a
 | High-frequency trading order-path code | Yes |
 | Market-data ingestion under microsecond budgets | Yes |
 | Real-time signal processing, audio DSP, robotics control loops | Yes |
-| Embedded systems with hard-real-time deadlines | Yes |
 | Kernel modules, drivers, network stacks | Yes |
 | Web API latency tuning | No, use [`performance.md`](performance.md) |
 | Bundle size and Core Web Vitals | No, use [`performance.md`](performance.md) |

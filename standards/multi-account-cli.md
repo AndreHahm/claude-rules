@@ -7,7 +7,7 @@ tags: [tooling]
 core: null
 triggers: [multi-account, account switch, account isolation, docker context, kubectl context, aws profile, gcloud config, terraform workspace, mise, mise use, helm context, gh auth, glab auth, parallel terminal, global switch, colima profile]
 enforced-by: [hooks/gh-token-guard.py, hooks/glab-token-guard.py, hooks/docker-context-guard.py, hooks/kubectl-context-guard.py, hooks/aws-profile-guard.py, hooks/gcloud-config-guard.py, hooks/terraform-workspace-guard.py, hooks/mise-global-guard.py, hooks/git-author-guard.py]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Multi-Account CLI Safety
@@ -147,7 +147,7 @@ mise use <tool>@<version>
 
 `mise use` without `--global` writes to `.mise.toml` in the current directory, so it stays project-local.
 
-mise resolves the active tool version from project config, `.mise.toml`, `.tool-versions`, `.nvmrc`, `.node-version`, `.python-version`, `.ruby-version`, `.terraform-version`, on every invocation. There is no shared "active version" that another terminal can change. `mise use --global` is the only command that writes to the shared `~/.config/mise/config.toml`; the hook blocks it. Pin runtimes per project with `.mise.toml` instead.
+mise resolves the active tool version from project config, `.mise.toml`, `.tool-versions`, `.nvmrc`, `.node-version`, `.python-version`, `.terraform-version`, on every invocation. There is no shared "active version" that another terminal can change. `mise use --global` is the only command that writes to the shared `~/.config/mise/config.toml`; the hook blocks it. Pin runtimes per project with `.mise.toml` instead.
 
 ### `helm`
 

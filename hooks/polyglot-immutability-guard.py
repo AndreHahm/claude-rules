@@ -10,10 +10,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib.guard_runner import Edit, Finding, GuardSpec, run_guard  # noqa: E402
 from _lib.polyglot_mutation_jvm import JVM_FINDERS  # noqa: E402
 from _lib.polyglot_mutation_native import NATIVE_FINDERS  # noqa: E402
-from _lib.polyglot_mutation_scripting import find_lua, find_ruby  # noqa: E402
 from _lib.source_scope import in_scope  # noqa: E402
 
-FINDERS = {**NATIVE_FINDERS, **JVM_FINDERS, ".rb": find_ruby, ".lua": find_lua}
+FINDERS = {**NATIVE_FINDERS, **JVM_FINDERS}
 
 WHY = (
     "Shared mutable state is the source of aliasing bugs and data races: a value one\n"
@@ -25,19 +24,16 @@ WHY = (
 FIX = (
     "  - Go: pass state in and return the new value; `slices.Clone` before `append`.\n"
     "  - Rust: atomics, `Mutex`, `OnceLock` or `LazyLock` instead of `static mut`.\n"
-    "  - Java: `static final` with `List.of`, `Map.of` or `List.copyOf`; prefer records.\n"
     "  - Kotlin: `val`, `copy()`, and read-only `List`, `Map`, `Set` in public API.\n"
     "  - C#: `readonly record struct`, `init` accessors, `static readonly`.\n"
     "  - Dart: `final` fields, `const` constructors, `@freezed`.\n"
-    "  - Ruby: `# frozen_string_literal: true` and `.freeze` on constants.\n"
-    "  - C and C++: `static const` or `constexpr` tables, which also move them to ROM.\n"
-    "  - Lua: `local`, and `<const>` on Lua 5.4."
+    "  - C and C++: `static const` or `constexpr` tables, which also move them to read-only memory."
 )
 
 BYPASS_WHEN = (
-    "The state is genuinely shared by design, such as a hardware register map or a\n"
-    "DMA buffer. Prefer the language's own suppression comment on that line, such as\n"
-    "`// NOLINT`, `#[allow(...)]`, `@Suppress(...)` or `# rubocop:disable`, naming why."
+    "The state is genuinely shared by design, such as a memory-mapped region or a\n"
+    "lock-guarded process cache. Prefer the language's own suppression comment on that\n"
+    "line, such as `// NOLINT`, `#[allow(...)]` or `@Suppress(...)`, naming why."
 )
 
 

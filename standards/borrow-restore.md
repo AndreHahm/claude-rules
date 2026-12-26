@@ -7,7 +7,7 @@ tags: [tooling]
 core: null
 triggers: [borrow, restore, fallback, no per-command flag, podman, terraform backend, mise, node version, runtime version manager]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Borrow and Restore
@@ -35,7 +35,7 @@ No CLI in the user's current toolchain requires this pattern. Every tool the use
 
 Specifically:
 
-- Runtime version managers: the user runs `mise`. mise resolves the active version from project config, `.mise.toml`, `.tool-versions`, `.nvmrc`, `.node-version`, `.python-version`, `.ruby-version`, `.terraform-version`, on every shell entry and every `mise exec` call. There is no shared global "active version" that another terminal can change. Older managers like `nvm`, `rvm`, and `pyenv` do mutate a shell-global active version, but they are not in use here.
+- Runtime version managers: the user runs `mise`. mise resolves the active version from project config, `.mise.toml`, `.tool-versions`, `.nvmrc`, `.node-version`, `.python-version`, `.terraform-version`, on every shell entry and every `mise exec` call. There is no shared global "active version" that another terminal can change. Older managers like `nvm`, `rvm`, and `pyenv` do mutate a shell-global active version, but they are not in use here.
 - Multi-account CLIs, `gh`, `glab`, `docker`, `kubectl`, `aws`, `gcloud`, `terraform` workspace, `helm`: all use per-command forms. See [`standards/multi-account-cli.md`](multi-account-cli.md).
 
 Borrow-and-restore stays in the toolbox only for the rare case of a future CLI that has neither a per-command flag, an env var, nor a project config file. If you find such a tool, document it here before using the pattern.
@@ -44,7 +44,7 @@ Borrow-and-restore stays in the toolbox only for the rare case of a future CLI t
 
 For account and context detection, follow the order in [`standards/multi-account-cli.md`](multi-account-cli.md) covering env var, project config, git remote, ask. The same order applies when borrow-and-restore is the only option.
 
-For runtime versions under mise, prefer `.mise.toml` and `.tool-versions` for new projects. mise still reads `.nvmrc`, `.node-version`, `.python-version`, `.ruby-version`, and `.terraform-version` for compatibility with legacy projects, so existing files do not need migration. Run `mise current` to see what mise resolved for the working directory.
+For runtime versions under mise, prefer `.mise.toml` and `.tool-versions` for new projects. mise still reads `.nvmrc`, `.node-version`, `.python-version`, and `.terraform-version` for compatibility with legacy projects, so existing files do not need migration. Run `mise current` to see what mise resolved for the working directory.
 
 ## Rules
 

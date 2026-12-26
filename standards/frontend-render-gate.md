@@ -7,7 +7,7 @@ tags: [frontend, verification]
 core: rules/frontend-render-gate.md
 triggers: [frontend, ui, render, browser, playwright, cypress, puppeteer, e2e, end to end, acceptance, screenshot, visual, visual regression, viewport, responsive, css, styling, theme, design token, tsx, jsx, vue, svelte, dart, flutter, simulator, emulator, computed style, focus ring, focus visible, paint order, accessibility tree, tab order, iframe, stripe, hydration, tui, terminal ui, textual, ratatui, bubbletea, curses, desktop, qt, qml, xaml, before and after, attach, gh pr create, full page, fullpage, viewport-only, before and after, alt text, sips]
 enforced-by: [hooks/frontend-render-gate.py]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Frontend Render Gate
@@ -284,10 +284,6 @@ Then `agent-browser set device "iPhone 12"` for viewport behavior, and `agent-br
 Run `agent-browser skills get core --full` before composing a longer flow; the CLI ships version-matched usage guidance, which beats guessing flags.
 
 A one-off probe is the second evidence tier. When the project has its own browser suite, extending that suite still outranks it, because the probe does not run again.
-
-## Screens Drawn By A Device
-
-Firmware and RTL that draw a menu, a HUD or an overlay are a rendered surface. The project's simulator is the engine: it draws the changed screen at the target resolution, and the capture is the evidence. A capture card frame or a photograph of the real display is stronger, and carries a record from [`bench-evidence.md`](bench-evidence.md). Text stays inside the overscan safe area, and a screen nobody has drawn is reported as unverified.
 
 ## Mobile Has No Free Pass
 

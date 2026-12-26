@@ -1,6 +1,6 @@
 {
   "tool_name": "Bash",
   "tool_input": {
-    "command": "mise unuse --global ruby"
+    "command": "mise unuse --global node"
   }
 }

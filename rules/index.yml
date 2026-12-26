@@ -251,10 +251,6 @@ on_demand:
     path: standards/authentication.md
     description: OAuth 2.1 with PKCE, passkeys and FIDO2, token lifecycle, NIST 800-63B passwords, MFA, session management, auth rate limits
     triggers: [oauth, pkce, passkey, fido2, token, refresh token, jwt, mfa, two-factor, passwordless, auth flow]
-  bench-evidence:
-    path: standards/bench-evidence.md
-    description: What a claim about physical hardware needs. The operator gate before any command that reaches a board, three separate claims for simulated, programmed and verified at run time, the record fields that name board, revision, source, artifact digest, tool, command, conditions, repetitions and operator, what a single result covers and does not, how many attempts an intermittent fault needs, and how a cause is checked against extracted nets before it enters an erratum
-    triggers: [bench, lab record, real board, hardware test, hardware run, flash the board, program the fpga, esptool, openfpgaloader, serial capture, oscilloscope, logic analyzer, erratum, errata, bodge, board revision, power cycle, cold boot, verified on hardware, programmer, operator acknowledgement]
   borrow-restore:
     path: standards/borrow-restore.md
     description: Fallback pattern for any rare CLI that has no per-command form, no env var, and no project config. No tool in the current toolchain needs it (mise resolves per-project; multi-account CLIs have per-command forms). Kept as a documented escape hatch. Also includes Podman and Terraform backend guidance.
@@ -399,14 +395,6 @@ on_demand:
     path: standards/documentation-generation.md
     description: OpenAPI generation from code, AsyncAPI for events, GraphQL schema docs, TypeDoc, documentation-as-code, versioning, CI validation
     triggers: [openapi, asyncapi, swagger, typedoc, docs generation, api docs, schema docs, docusaurus, mkdocs, documentation site]
-  embedded-c:
-    path: standards/embedded-c.md
-    description: C for microcontrollers, with each language rule tied to its C11 clause. Integer promotion, overflow, shifts and wrap-safe bounds, alignment and aliasing, struct padding, lifetimes of task arguments and DMA buffers, volatile versus atomics, bounded waits, retries and boot loops, watchdog and stack measurement, interrupt handlers, status returns that decide the user message, and a host-testable core
-    triggers: [embedded, embedded c, microcontroller, mcu, firmware, bare metal, rtos, freertos, interrupt handler, isr, dma, watchdog, stack overflow, volatile, integer overflow, undefined behavior, misra, host test, asan, ubsan]
-  embedded-testing:
-    path: standards/embedded-testing.md
-    description: How the testing rules apply to firmware and RTL. 100 percent for host-testable C under AddressSanitizer and UndefinedBehaviorSanitizer, adapters with no decision plus a fake or a bench record, line, toggle and protocol coverage for RTL, a recorded baseline that never drops, Arrange Act Assert in C, fakes that reject what the device rejects, flow tests that never set internal state, literal expected values at pins, and negative tests that prove their cause
-    triggers: [firmware test, embedded test, host test, c unit test, cmocka, unity, ceedling, asan, ubsan, sanitizer, testbench, cocotb, toggle coverage, protocol coverage, flash fake, hardware fake, rtl test, hdl test]
   emulator-runs:
     path: standards/emulator-runs.md
     description: How to launch an emulator without taking the user's display. Headless for scripted runs, windowed and minimised for watched runs, never full screen, the per-emulator flags for MAME and mednafen with the macOS SDL window trap, why MAME's BIOS and configuration defaults make it a poor first witness, and what the interactive-cmd-blocker hook enforces
@@ -415,10 +403,6 @@ on_demand:
     path: standards/engineering-discipline.md
     description: Deep reference of daily-engineering principles drawn from Hunt and Thomas. End-to-end thin slice, prototype-to-learn, orthogonality, reversibility, critical reading, communication, estimating to learn, fix-the-problem-not-the-blame, prove-every-assumption, Law of Demeter, configure-not-integrate, services with explicit concurrency, view-model split, refactor as gardening, design for test, dig for requirements, find the box, broken windows, no manual procedures, find bugs once, build documentation in.
     triggers: [engineering, discipline, pragmatic programmer, hunt, thomas, thin slice, tracer bullet, orthogonality, reversibility, law of demeter, saboteur, state coverage, manual procedure, broken window, knowledge portfolio, design for test, wizard code, dig for requirements, find the box]
-  esp-idf:
-    path: standards/esp-idf.md
-    description: ESP-IDF rules, each with the file and section of the 5.3.1 documentation or header it comes from. esp_err_t discipline, tasks and cores, spinlocks, watchdogs, interrupt allocation and IRAM safety, DMA buffers, NVS commits and migrations, Wi-Fi thresholds and reconnects, partition layout, padded signed image size, OTA confirmation and rollback, and signed updates without hardware Secure Boot
-    triggers: [esp32, esp-idf, esp_idf, idf.py, sdkconfig, esp_err_t, nvs, ota, partition table, rollback, secure boot, espressif, portmux, esp_wifi, task watchdog]
   everyday-engineering:
     path: standards/everyday-engineering.md
     description: Daily checklist of engineering principles. Thin-slice before depth, spike to answer one question, orthogonality, reversibility, Law of Demeter, configure-not-integrate, view-model split, feedback loop before hypothesis, prove assumptions, blame-free debugging, regression test on every prod bug, no broken windows, signed work, communication discipline.
@@ -427,10 +411,6 @@ on_demand:
     path: standards/figures.md
     description: Figures and tables for papers, reports, slides and any PDF. Arial or Helvetica near caption size, embedded non-Type-3 fonts, vector-only export with HTML printed by headless Chrome and cropped with pdfcrop, a matplotlib style block, round ticks, landscape plots, square bars, black text and arrows with grey only secondary, one idea per diagram with side-by-side comparison, booktabs tables, self-contained captions below the figure, placement near the first reference, real samples and failure cases, and tools/figure-check.py on every exported PDF
     triggers: [figure, figures, plot, plots, matplotlib, savefig, pyplot, seaborn, line plot, bar chart, heatmap, scatter plot, diagram, teaser, caption, captions, subfigure, wrapfigure, pdfcrop, print-to-pdf, vector pdf, figure font, booktabs, results table, paper figure]
-  firmware-update-safety:
-    path: standards/firmware-update-safety.md
-    description: Safe replacement of code on a device. A power-loss matrix with the only good copy named at every step, journal before destructive step, erase after a failed verify, exits for every crash state, artifact identity from committed pins and read back from the device, channels that never move to an older version, signing versus enforcement, confirmation after a health check that can fail, padded size budget, and reporting only confirmed completions
-    triggers: [firmware update, ota, over the air, rollback, bootloader, power loss, torn write, flash erase, journal, rescue image, update channel, signed image, signing key, downgrade, build id, stale artifact]
   found-fix:
     path: standards/found-fix.md
     description: A problem surfaced by any verification surface (CI annotations, deprecations, linter warnings, security advisories, hook blockers, broken docs links) is in scope for the current task regardless of when it was introduced. Bans the "pre-existing", "not introduced by my change", "orthogonal", "out of scope" rationalizations in commit messages, PR descriptions, and code comments. Enforced by hooks/found-fix-rationalization-blocker.py with FOUND_FIX_RATIONALIZATION_DISABLE parent-shell bypass for writing about the rule itself
@@ -471,10 +451,6 @@ on_demand:
     path: standards/graphql-api-design.md
     description: GraphQL schema design, query complexity limits, N+1 prevention with DataLoader, error handling with union types, field-level authorization, federation, subscriptions, persisted queries, schema evolution and deprecation lifecycle
     triggers: [graphql, schema, resolver, mutation, subscription, dataloader, federation, supergraph, subgraph, apollo, relay, connection, edges, persisted query, query complexity, introspection]
-  hardware-fidelity:
-    path: standards/hardware-fidelity.md
-    description: Modelling real silicon. Four-rung authority ladder placing manufacturer documentation above every implementation, making an emulator or an FPGA core or a wiki rung 3 at best and rung 4 for any fact the manufacturer printed. Requires finding and reading the datasheet, pinning its figures as a machine-checkable artifact carrying the verbatim quote per fact, marking unverified parts unverified rather than adopting a secondary value, separating an inference from a printed fact, and measuring the artefact when it is in hand. Defines what a cycle-accuracy claim must state, namely clocks per instruction from the document, whose clock rate it is, and what is not deterministic. Never start memory or registers clean. Where a program is masked into the part, run the program rather than describing it, and never invent the inputs. When an FPGA core is the product, the claim is made on the shipped bitstream, each delta from upstream has a reason, and compatibility is reported per title and board. Evidence discipline, artifact identity, gates including machine independence and oldest-runtime, and conventions that bind only the SNES Python family.
-    triggers: [snes, mega drive, genesis, 32x, sega cd, master system, sh2, sh-2, "68000", m68k, z80, vdp, ym2612, fpga core, super nintendo, super famicom, nes, famicom, emulator, emulation, silicon, datasheet, data sheet, firmware, microcode, coprocessor, dsp, upd7725, upd77c25, upd96050, cycle accurate, cycle accuracy, clocks per instruction, cartridge, rom, romset, no-intro, redump, bios, mapper, sound chip, opcode, instruction, instruction set, conformance corpus, oracle, hardware fidelity, real hardware, fpga, mame, bsnes, higan, ares, snes9x]
   hexagonal-architecture:
     path: standards/hexagonal-architecture.md
     description: Ports and adapters pattern with dependency direction, port interfaces, adapter implementations, and per-layer testing strategy
@@ -483,10 +459,6 @@ on_demand:
     path: standards/hook-bypass.md
     description: Full text of the global Hook Bypass Discipline section. Once per session per hook, named false positive, narrow approval, clearing bypasses, waiver versus bypass, blocked calls run nothing, audit greps that spell banned literals
     triggers: [hook, bypass, blocked, hook blocked, "_DISABLE", false positive, waiver, bypass discipline]
-  hw-sw-protocol:
-    path: standards/hw-sw-protocol.md
-    description: Protocols between firmware, programmable logic and host tools. One machine-readable table of opcodes checked against C, RTL and the document by a test that was seen to fail, length encodings, checksum coverage, capability gating, both compatibility directions, repeated capability reads, parked parsers, address bounds in the driver, read-back, and host tools that exit non-zero on an unconfirmed completion
-    triggers: [opcode, wire protocol, spi protocol, uart protocol, register map, capability bit, handshake, crc, frame format, memory map, fpga spi, command byte, protocol parity]
   i18n-l10n:
     path: standards/i18n-l10n.md
     description: Text externalization, pluralization with ICU MessageFormat, number/date/currency formatting, RTL support, locale detection, translation workflow, pseudo-localization testing
@@ -505,16 +477,16 @@ on_demand:
     triggers: [identifier, id, uuid, ulid, tsid, snowflake, sonyflake, cuid, nanoid, typeid, primary key, pk, serial, auto-increment, bigserial, objectid, sqids, hashids, randflake, xid, overflow, partition key, shard key]
   immutability:
     path: standards/immutability.md
-    description: Cross-language immutability expression for TypeScript, Python, Go, Rust, C, C++, Java, Kotlin, C#, Swift, Dart, Ruby, Lua, shell, Elixir and Clojure, the collections-block attributes-warn severity rule, the write-time hooks per language, boundary defensive copies, structural sharing libraries, persistence-level immutability covering append-only ledgers, event sourcing and audit trails, which race classes immutability removes, and the performance carve-outs
-    triggers: [immutable, immutability, mutation, mutate, readonly, read-only, frozen, freeze, defensive copy, persistent data structure, structural sharing, append-only, event sourcing, audit trail, ledger, value object, copy-on-write, frozen dataclass, final field, record type, static mut, refcell, const correctness, constexpr, static const, frozen_string_literal, mutable constant, data class, val, var, init accessor, record struct, must_be_immutable, freezed, implicit global, package-level var, global state, mutable default]
+    description: Cross-language immutability expression for TypeScript, Python, Go, Rust, C, C++, Kotlin, C#, Swift, Dart, shell, Elixir and Clojure, the collections-block attributes-warn severity rule, the write-time hooks per language, boundary defensive copies, structural sharing libraries, persistence-level immutability covering append-only ledgers, event sourcing and audit trails, which race classes immutability removes, and the performance carve-outs
+    triggers: [immutable, immutability, mutation, mutate, readonly, read-only, frozen, freeze, defensive copy, persistent data structure, structural sharing, append-only, event sourcing, audit trail, ledger, value object, copy-on-write, frozen dataclass, final field, record type, static mut, refcell, const correctness, constexpr, static const, mutable constant, data class, val, var, init accessor, record struct, must_be_immutable, freezed, package-level var, global state, mutable default]
   infrastructure:
     path: standards/infrastructure.md
     description: IaC, networking, container orchestration, CI/CD pipeline design, cloud architecture, DORA metrics, cost allocation
     triggers: [infrastructure, terraform, kubernetes, docker, aws, gcp, cloud, deploy, ci, cd, helm, github actions, workflow, runs-on, runner, harden-runner, concurrency, cancel-in-progress, action pin]
   jvm:
     path: standards/jvm.md
-    description: JVM languages, Java and Kotlin tooling, Gradle, strictness, null handling with JSpecify and Kotlin types, immutability, virtual threads, coroutines, JUnit 5, Spring constructor injection
-    triggers: [java, kotlin, jvm, gradle, maven, spring, junit, kotest, coroutine, virtual thread, jmh, mockito]
+    description: Kotlin on the JVM. Gradle with the Kotlin DSL, strictness, null handling with Kotlin types, immutability, coroutines, virtual threads, JUnit 5 and Kotest, Spring constructor injection
+    triggers: [kotlin, jvm, gradle, spring, junit, kotest, coroutine, virtual thread, jmh, mockk]
   knowledge-notes:
     path: standards/knowledge-notes.md
     description: Specification for notes written to be retrieved by an agent. Fixed "For future agent" preamble, required frontmatter, recency stamps, verbatim sources, typed edges, confidence levels, anti-fabrication. Freshness policy with the timeless/snapshot/pointer trichotomy and FRESH-1 through FRESH-4. Bi-temporal timeline entries that append instead of overwriting. Selective linking. The boundary against duplicating repository truth. Memory compile contract with budget and demotion. Transcript ingest obligations for speaker attribution, confidence, retention, and credentials.
@@ -675,10 +647,6 @@ on_demand:
     path: standards/resilience.md
     description: Error classification, retries with backoff, idempotency, deduplication, DLQs, circuit breakers, back pressure, bulkheads
     triggers: [retry, idempotent, idempotency, idempotency key, circuit breaker, dlq, backpressure, timeout, rate limit, resilience, fault tolerance, deduplication, dedup, dedup key, double-click, double click, webhook, webhook receiver, message handler, queue consumer, scheduled job, cron job, write endpoint, post endpoint, put endpoint, patch endpoint, delete endpoint, mutation, mutating operation, side effect]
-  rtl-fpga:
-    path: standards/rtl-fpga.md
-    description: RTL and FPGA design, each vendor rule tied to its Efinity, T120, AXI or I2C document section. Clock constraints derived from programmed PLLs, clock groups, synchronizers, reset reach and release, latches, inference, initial values and undefined memory, open inputs, handshakes and timeouts, pads and contention, speed grade, build identity, forked files, setup and hold baselines, and self-checking simulation
-    triggers: [fpga, rtl, verilog, systemverilog, vhdl, hdl, ".sv", sdc, timing closure, slack, clock domain, cdc, metastability, synchronizer, pll, bitstream, efinity, efinix, trion, vivado, quartus, yosys, verilator, icarus, testbench, synthesis, block ram, axi, upscaler]
   rule-provenance:
     path: standards/rule-provenance.md
     description: A rule's history lives in the private vault, never in the repository. Rule, standard, skill, hook, test and README files state only the current state, with no dates of changes, no quoted instructions, and no project, employer, person, pull request or session behind a change. Promotion threshold of three occurrences before a logged lesson becomes a binding rule, with a single-incident skip for irreversible, silent, or catastrophic failures. Rules state their mechanism inline, written generically. Pruning triggers, with each removal recorded in the vault
