@@ -1,20 +1,20 @@
 ---
 id: RUL-0007
 name: repo-analysis
-description: Clone external repos to a temp directory for analysis instead of fetching files through gh/GitLab APIs. Forbids per-file API reads when more than two source files are needed, defines a mandatory mktemp + shallow-clone workflow, lists carve-outs (issues, PRs, single README probe, cross-repo search), and briefs subagents to use Read/Grep/Glob against the clone path
+description: Clone external repos to a temp directory for analysis instead of fetching files through the GitHub API. Forbids per-file API reads when more than two source files are needed, defines a mandatory mktemp + shallow-clone workflow, lists carve-outs (issues, PRs, single README probe, cross-repo search), and briefs subagents to use Read/Grep/Glob against the clone path
 kind: rule
 tags: [tooling]
 core: rules/repo-analysis.md
 triggers: [repo analysis, repository analysis, clone, external repo, gh api contents, raw.githubusercontent, fetch files, read repo, analyze repository, third-party repo, reference repo]
 enforced-by: [hooks/repo-fetch-blocker.py]
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Repository Analysis
 
 ## Core Rule
 
-When you need to read, search, or analyze code from a repository that is not already on disk, clone it to a temporary directory and work against the local checkout. Never fetch individual files through the GitHub or GitLab API one at a time.
+When you need to read, search, or analyze code from a repository that is not already on disk, clone it to a temporary directory and work against the local checkout. Never fetch individual files through the GitHub API one at a time.
 
 API-based file fetching is slow, token-expensive, rate-limited, and produces partial views. A single shallow clone gives full repo context for the same cost as 3-5 API file reads.
 
@@ -54,7 +54,7 @@ git -c credential."https://github.com".helper= \
 
 ## Carve-Outs
 
-The rule covers source-file content. Other GitHub or GitLab operations are unaffected:
+The rule covers source-file content. Other GitHub operations are unaffected:
 
 | Operation | Use |
 |-----------|-----|

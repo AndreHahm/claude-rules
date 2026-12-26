@@ -126,7 +126,7 @@ always_loaded:
     description: A subagent report, search snippet, summarized tool result, prior-session summary, memory note, or other model's answer is a relay and not a source. Relays garble the citation coordinate, the line number, timestamp, ticket id, file path, or version, and not only the content, so a well-formed specific claim can be wrong while reading as correct. Positive control before publishing any specific, citation of the source rather than the relay, and briefing subagents to return re-checkable coordinates
     triggers: [subagent, agent, relay, delegate, delegation, agent report, citation, cite, quote, coordinate, "file:line", timestamp, ticket id, snippet, summary, compaction, search result, secondhand, second-hand, verify citation]
   repo-analysis:
-    description: Clone external repos to a temp directory for analysis instead of fetching files through gh/GitLab APIs. Forbids per-file API reads when more than two source files are needed, defines a mandatory mktemp + shallow-clone workflow, lists carve-outs (issues, PRs, single README probe, cross-repo search), and briefs subagents to use Read/Grep/Glob against the clone path
+    description: Clone external repos to a temp directory for analysis instead of fetching files through the GitHub API. Forbids per-file API reads when more than two source files are needed, defines a mandatory mktemp + shallow-clone workflow, lists carve-outs (issues, PRs, single README probe, cross-repo search), and briefs subagents to use Read/Grep/Glob against the clone path
     triggers: [repo analysis, repository analysis, clone, external repo, gh api contents, raw.githubusercontent, fetch files, read repo, analyze repository, third-party repo, reference repo]
   rule-provenance:
     description: A rule's history lives in the private vault, never in the repository. Rule, standard, skill, hook, test and README files state only the current state, with no dates of changes, no quoted instructions, and no project, employer, person, pull request or session behind a change. Promotion threshold of three occurrences before a logged lesson becomes a binding rule, with a single-incident skip for irreversible, silent, or catastrophic failures. Rules state their mechanism inline, written generically. Pruning triggers, with each removal recorded in the vault
@@ -439,10 +439,6 @@ on_demand:
     path: standards/github-accounts.md
     description: Multi-account safety for gh CLI, require inline GH_TOKEN on every gh invocation, never gh auth switch, account mapping by remote URL. See multi-account-cli for the cross-cutting pattern.
     triggers: [github, gh, gh auth, multi-account, push, gh pr, gh repo, gh api, gh run]
-  gitlab-accounts:
-    path: standards/gitlab-accounts.md
-    description: Multi-account safety for glab CLI, require inline GITLAB_TOKEN and GITLAB_HOST on every glab invocation, never glab auth login. See multi-account-cli for the cross-cutting pattern.
-    triggers: [gitlab, glab, glab auth, multi-account, glab mr, glab repo, glab api, gitlab token]
   go:
     path: standards/go.md
     description: Go linting, error handling with errors.Is and errors.As, context propagation, concurrency with errgroup, slices and maps, generics, testing, build tags
@@ -549,8 +545,8 @@ on_demand:
     triggers: [monorepo, workspace, turborepo, nx, changeset, pnpm workspace, lerna, workspace protocol, mono repo]
   multi-account-cli:
     path: standards/multi-account-cli.md
-    description: Cross-cutting per-command safety pattern for multi-account CLIs (gh, glab, docker, kubectl, aws, gcloud, terraform workspace, mise, helm). Detection order, anti-pattern command list, hook coverage, recipe for adding new tools.
-    triggers: [multi-account, account switch, account isolation, docker context, kubectl context, aws profile, gcloud config, terraform workspace, mise, mise use, helm context, gh auth, glab auth, parallel terminal, global switch, colima profile]
+    description: Cross-cutting per-command safety pattern for multi-account CLIs (gh, docker, kubectl, aws, gcloud, terraform workspace, mise, helm). Detection order, anti-pattern command list, hook coverage, recipe for adding new tools.
+    triggers: [multi-account, account switch, account isolation, docker context, kubectl context, aws profile, gcloud config, terraform workspace, mise, mise use, helm context, gh auth, parallel terminal, global switch, colima profile]
   no-ai-process-leak:
     path: standards/no-ai-process-leak.md
     description: Block phase-N markers, planning-doc references, project planning-folder paths, canvas-region mappings, casual ADR-NNN references, and hyperbole tells (state-of-the-art, 100% faithful) in commit messages, PR descriptions, code comments, and other human-facing artifacts. Enforced by ai-process-leak-blocker.py hook with AI_PROCESS_LEAK_DISABLE parent-shell bypass for editing planning artifacts
@@ -589,7 +585,7 @@ on_demand:
     triggers: [postgres, postgresql, pgbouncer, pg_repack, pg_stat_statements, jsonb, vacuum, autovacuum, replication, pgcrypto, pg_trgm]
   pr-comment-channels:
     path: standards/pr-comment-channels.md
-    description: Every comment channel on a PR across GitHub, GitLab, and Bitbucket. Inline threads, review bodies, PR-level conversation, commit comments. Canonical fetch queries, terminal-state definitions per channel, completeness cross-check. Inline-only sweeps are the bug this prevents.
+    description: Every comment channel on a GitHub PR. Inline threads, review bodies, PR-level conversation, commit comments. Canonical fetch queries, terminal-state definitions per channel, completeness cross-check. Inline-only sweeps are the bug this prevents.
     triggers: [pr comment, review comment, top comment, top-level comment, inline comment, conversation comment, commit comment, review body, review thread, unresolved, resolve thread, respond, reply to pr, address comments, reviewer feedback, comment channel, "isResolved", "isMinimized", "reviewThreads", discussions, individual_note]
   pr-comment-discipline:
     path: standards/pr-comment-discipline.md
@@ -641,7 +637,7 @@ on_demand:
     triggers: [subagent, agent, relay, delegate, delegation, agent report, citation, cite, quote, coordinate, "file:line", timestamp, ticket id, snippet, summary, compaction, search result, secondhand, second-hand, verify citation]
   repo-analysis:
     path: standards/repo-analysis.md
-    description: Clone external repos to a temp directory for analysis instead of fetching files through gh/GitLab APIs. Forbids per-file API reads when more than two source files are needed, defines a mandatory mktemp + shallow-clone workflow, lists carve-outs (issues, PRs, single README probe, cross-repo search), and briefs subagents to use Read/Grep/Glob against the clone path
+    description: Clone external repos to a temp directory for analysis instead of fetching files through the GitHub API. Forbids per-file API reads when more than two source files are needed, defines a mandatory mktemp + shallow-clone workflow, lists carve-outs (issues, PRs, single README probe, cross-repo search), and briefs subagents to use Read/Grep/Glob against the clone path
     triggers: [repo analysis, repository analysis, clone, external repo, gh api contents, raw.githubusercontent, fetch files, read repo, analyze repository, third-party repo, reference repo]
   resilience:
     path: standards/resilience.md

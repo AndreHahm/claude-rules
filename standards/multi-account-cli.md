@@ -1,12 +1,12 @@
 ---
 id: STD-0019
 name: multi-account-cli
-description: Cross-cutting per-command safety pattern for multi-account CLIs (gh, glab, docker, kubectl, aws, gcloud, terraform workspace, mise, helm). Detection order, anti-pattern command list, hook coverage, recipe for adding new tools.
+description: Cross-cutting per-command safety pattern for multi-account CLIs (gh, docker, kubectl, aws, gcloud, terraform workspace, mise, helm). Detection order, anti-pattern command list, hook coverage, recipe for adding new tools.
 kind: domain
 tags: [tooling]
 core: null
-triggers: [multi-account, account switch, account isolation, docker context, kubectl context, aws profile, gcloud config, terraform workspace, mise, mise use, helm context, gh auth, glab auth, parallel terminal, global switch, colima profile]
-enforced-by: [hooks/gh-token-guard.py, hooks/glab-token-guard.py, hooks/docker-context-guard.py, hooks/kubectl-context-guard.py, hooks/aws-profile-guard.py, hooks/gcloud-config-guard.py, hooks/terraform-workspace-guard.py, hooks/mise-global-guard.py, hooks/git-author-guard.py]
+triggers: [multi-account, account switch, account isolation, docker context, kubectl context, aws profile, gcloud config, terraform workspace, mise, mise use, helm context, gh auth, parallel terminal, global switch, colima profile]
+enforced-by: [hooks/gh-token-guard.py, hooks/docker-context-guard.py, hooks/kubectl-context-guard.py, hooks/aws-profile-guard.py, hooks/gcloud-config-guard.py, hooks/terraform-workspace-guard.py, hooks/mise-global-guard.py, hooks/git-author-guard.py]
 version: 1.1.0
 ---
 
@@ -25,7 +25,6 @@ These CLIs are covered. Each has a per-command form that bypasses global state, 
 | CLI | Per-command form | Anti-pattern command (blocked) | Enforcing hook |
 |-----|------------------|-------------------------------|----------------|
 | `gh` | `GH_TOKEN=<token> gh ...` | `gh auth switch` | [`hooks/gh-token-guard.py`](../hooks/gh-token-guard.py) |
-| `glab` | `GITLAB_TOKEN=<token> GITLAB_HOST=<host> glab ...` | `glab auth login` | [`hooks/glab-token-guard.py`](../hooks/glab-token-guard.py) |
 | `docker` | `docker --context <name> ...` or `DOCKER_CONTEXT=<name>` env or `DOCKER_HOST=<socket>` env | `docker context use <name>` | [`hooks/docker-context-guard.py`](../hooks/docker-context-guard.py) |
 | `kubectl` | `kubectl --context <name> ...` or `KUBECONFIG=<path>` env | `kubectl config use-context <name>`, `kubectx <name>` | [`hooks/kubectl-context-guard.py`](../hooks/kubectl-context-guard.py) |
 | `aws` | `aws --profile <name> ...` or `AWS_PROFILE=<name>` env | `aws configure set ...` without `--profile` | [`hooks/aws-profile-guard.py`](../hooks/aws-profile-guard.py) |
@@ -41,9 +40,9 @@ Niche CLIs not covered yet, vercel, netlify, fly, az, doctl, heroku, firebase, s
 
 The agent picks the target account using these signals, in priority order. Stop at the first match.
 
-1. **Explicit env var.** Project's `.env`, `.env.local`, or `.envrc` defines `GH_TOKEN`, `GITLAB_TOKEN`, `DOCKER_CONTEXT`, `KUBECONFIG`, `AWS_PROFILE`, `CLOUDSDK_ACTIVE_CONFIG_NAME`, `TF_WORKSPACE`. Trust it.
+1. **Explicit env var.** Project's `.env`, `.env.local`, or `.envrc` defines `GH_TOKEN`, `DOCKER_CONTEXT`, `KUBECONFIG`, `AWS_PROFILE`, `CLOUDSDK_ACTIVE_CONFIG_NAME`, `TF_WORKSPACE`. Trust it.
 2. **Project config file.** Tool-specific files: `.terraform/environment` for workspace, `.kube/config` referenced by KUBECONFIG, `aws-vault` config files, etc.
-3. **Git remote inference.** `git remote get-url origin` maps to a known account by host or path. For `gh`, the owner segment of the GitHub URL identifies the account. For `glab`, the host identifies the GitLab instance.
+3. **Git remote inference.** `git remote get-url origin` maps to a known account by host or path. For `gh`, the owner segment of the GitHub URL identifies the account.
 4. **Ask the user.** If no signal exists, ask which account to use. Never guess.
 
 ## Per-command forms in detail
@@ -74,14 +73,6 @@ git -c credential."https://github.com".helper= \
 ```
 
 Never solve this by putting the token in the remote URL. That discloses it into `.git/config` and into the terminal at once; see [`../rules/security.md`](../rules/security.md).
-
-### `glab`
-
-```
-GITLAB_TOKEN=<token> GITLAB_HOST=<host> glab mr list
-```
-
-Both env vars are mandatory. `GITLAB_HOST` defaults to `gitlab.com` only when set explicitly; do not rely on the default. Read the stored token for a host with `glab config get token --host <host>`; glab has no `auth token` subcommand.
 
 ### `docker`
 
@@ -164,7 +155,6 @@ Every command in this table is blocked by a hook. The fix is always to use the p
 | Command | Why it breaks parallel terminals |
 |---------|----------------------------------|
 | `gh auth switch --user <login>` | Mutates the active GitHub account in shared config |
-| `glab auth login` | Rewrites global glab config including host and token |
 | `docker context use <name>` | Mutates active Docker context for every shell |
 | `kubectl config use-context <name>` | Mutates active Kubernetes context globally |
 | `kubectx <name>` (with arg) | Wrapper that calls `kubectl config use-context` |
@@ -197,6 +187,5 @@ When the user starts running a new CLI multi-account, add coverage in five steps
 ## Related standards
 
 - [`standards/github-accounts.md`](github-accounts.md): detailed per-command rules for `gh`.
-- [`standards/gitlab-accounts.md`](gitlab-accounts.md): detailed per-command rules for `glab`.
 - [`standards/borrow-restore.md`](borrow-restore.md): fallback pattern for tools without a per-command form.
 - [`standards/git-identity.md`](git-identity.md): author identity isolation for git, including the includeIf template and hook contract.

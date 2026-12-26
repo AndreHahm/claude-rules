@@ -347,15 +347,6 @@ Include submodules:
     args: --include-submodules lint
 ```
 
-### GitLab CI
-
-```yaml
-reuse:
-  image: fsfe/reuse:latest
-  script:
-    - reuse lint
-```
-
 ### Pre-commit Hook
 
 In `.pre-commit-config.yaml`:

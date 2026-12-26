@@ -2,7 +2,7 @@
 
 **TL;DR:** This folder holds the full text of every rule and every domain standard. None of it loads by default. [`rules/index.yml`](../rules/index.yml) maps each standard to trigger keywords, and a task that matches loads only those files.
 
-146 standards in this folder. Each file declares its trigger keywords in its frontmatter, and `make index` writes them into [`rules/index.yml`](../rules/index.yml). When a task matches, only those standards load. The frontmatter keys are described in [`docs/templates/STANDARDS.md`](../docs/templates/STANDARDS.md), and the allowed tags in [`rules/tags.yml`](../rules/tags.yml).
+145 standards in this folder. Each file declares its trigger keywords in its frontmatter, and `make index` writes them into [`rules/index.yml`](../rules/index.yml). When a task matches, only those standards load. The frontmatter keys are described in [`docs/templates/STANDARDS.md`](../docs/templates/STANDARDS.md), and the allowed tags in [`rules/tags.yml`](../rules/tags.yml).
 
 Topics: API design, authentication, caching, code review, concurrency and race conditions, container security, contract testing, database, DDD, debugging, distributed systems, idempotency and deduplication, immutability across languages, documentation, frontend, GraphQL, hexagonal architecture, i18n, infrastructure, low-latency engineering, message queues, mobile, monorepo, observability, authoring agent instruction files, OpenTelemetry, performance, postgres, PR comment channels, print design, figures and tables, academic writing, privacy, redis, resilience, secrets management, SRE, state machines, twelve-factor, TypeScript 5.x, WebSocket, zero-downtime deployments, and more.
 

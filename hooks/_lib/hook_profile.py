@@ -90,7 +90,6 @@ STANDARD_HOOKS = MINIMAL_HOOKS | frozenset(
         "bulk-resolve-blocker",
         "force-push-during-review",
         "gh-token-guard",
-        "glab-token-guard",
         "retro-pointer",
         "review-state-guard",
         "rtk-rewrite",

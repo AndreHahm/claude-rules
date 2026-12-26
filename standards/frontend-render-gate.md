@@ -218,7 +218,7 @@ gh pr view 42 --json body --jq .body
 
 Then reply with `![After: focus ring](<url>)` in the body. The upload also keeps the pull request's Evidence section current, which the description needs anyway.
 
-GitLab uploads through `glab api projects/:id/uploads -F file=@after.png`, and Linear through its `prepare_file_upload` tool. Each returns the Markdown to embed.
+Linear uploads through its `prepare_file_upload` tool, which returns the Markdown to embed.
 
 ### How The Hook Decides
 

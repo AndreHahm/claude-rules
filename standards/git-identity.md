@@ -7,7 +7,7 @@ tags: [git]
 core: null
 triggers: [git identity, git author, user.email, user.name, git commit identity, "includeIf", hasconfig, gitconfig, author leak, contributor]
 enforced-by: [hooks/git-author-guard.py]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Git Author Identity Isolation
@@ -122,5 +122,4 @@ The hook does not pick the identity. The user's `~/.gitconfig` does, through git
 
 - [`standards/multi-account-cli.md`](multi-account-cli.md): umbrella standard for the multi-account isolation pattern.
 - [`standards/github-accounts.md`](github-accounts.md): per-command rules for `gh`.
-- [`standards/gitlab-accounts.md`](gitlab-accounts.md): per-command rules for `glab`.
 - [`README.md`](../README.md) "Hooks": bypass channels, the block-message schema, and the steps for adding a hook.

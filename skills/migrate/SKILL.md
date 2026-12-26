@@ -127,7 +127,7 @@ Examples:
 - Preserve all existing test coverage. Migration must not reduce the test count or coverage percentage.
 - Do not add the target library without checking if it is already a dependency.
 - Follow [`../../rules/code-style.md`](../../rules/code-style.md) dependency evaluation criteria when the migration involves choosing between alternatives.
-- Prefix every `gh` or `glab` command with the appropriate token per [`standards/github-accounts.md`](../../standards/github-accounts.md) or [`standards/gitlab-accounts.md`](../../standards/gitlab-accounts.md).
+- Prefix every `gh` command with the account token per [`standards/github-accounts.md`](../../standards/github-accounts.md).
 
 ## Common Rationalizations
 

@@ -609,38 +609,6 @@
     "expect": 0
   },
   {
-    "section": "GLab Token Guard",
-    "description": "allows glab with GITLAB_TOKEN set",
-    "hook": "glab-token-guard.py",
-    "fixture": "bash-glab-with-token.json",
-    "render": false,
-    "expect": 0
-  },
-  {
-    "section": "GLab Token Guard",
-    "description": "blocks glab without GITLAB_TOKEN",
-    "hook": "glab-token-guard.py",
-    "fixture": "bash-glab-without-token.json",
-    "render": false,
-    "expect": 2
-  },
-  {
-    "section": "GLab Token Guard",
-    "description": "blocks glab auth login",
-    "hook": "glab-token-guard.py",
-    "fixture": "bash-glab-auth-login.json",
-    "render": false,
-    "expect": 2
-  },
-  {
-    "section": "GLab Token Guard",
-    "description": "allows non-glab commands",
-    "hook": "glab-token-guard.py",
-    "fixture": "bash-safe-command.json",
-    "render": false,
-    "expect": 0
-  },
-  {
     "section": "Docker Context Guard",
     "description": "blocks docker context use",
     "hook": "docker-context-guard.py",

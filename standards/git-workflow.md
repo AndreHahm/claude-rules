@@ -155,7 +155,7 @@ When a commit changes the database schema or environment variable configuration,
 After ANY push:
 
 1. **Cancel superseded runs.** List all in-progress and queued runs on the branch. Cancel every run except the one triggered by the latest push. Older runs test stale code and waste runner minutes.
-2. Check `gh api rate_limit`, then poll a one-shot `gh run view <id> --json status,conclusion` every 60 seconds, at most 20 times, and every 3 minutes while the run is `queued`; GitLab: `glab ci status -F json` on the same schedule. Never `gh run watch` or `gh pr checks --watch`, which poll every 3 seconds
+2. Check `gh api rate_limit`, then poll a one-shot `gh run view <id> --json status,conclusion` every 60 seconds, at most 20 times, and every 3 minutes while the run is `queued`. Never `gh run watch` or `gh pr checks --watch`, which poll every 3 seconds
 3. Wait for ALL checks
 4. Review CI annotations and warnings. Deprecation notices, version warnings, and non-fatal alerts require a fix in the same task
 5. If failed: `gh run view <id> --log-failed`
@@ -215,7 +215,7 @@ The author grading their own change is the weakest judge of reversibility, so tr
 
 The body describes the change, never how it was produced: no AI process language, per [`no-ai-process-leak.md`](../rules/no-ai-process-leak.md). Open questions go to the conversation with the requester, never into the PR body.
 
-**Never hard-wrap the description body.** GitHub and GitLab render a single newline inside a paragraph as a literal line break, so wrapping prose at 72 columns produces a jagged, broken-looking description. The "wrap at 72" convention applies to commit-message bodies only, never to PR/MR/issue descriptions. Write each paragraph as one long line and let the platform soft-wrap it. The only newlines in a description body are blank lines between blocks and one newline per list item. Same rule for `gh issue create` and for a reply inside a review thread, which is the only comment surface [`pr-comment-discipline.md`](../rules/pr-comment-discipline.md) permits.
+**Never hard-wrap the description body.** GitHub renders a single newline inside a paragraph as a literal line break, so wrapping prose at 72 columns produces a jagged, broken-looking description. The "wrap at 72" convention applies to commit-message bodies only, never to PR/MR/issue descriptions. Write each paragraph as one long line and let the platform soft-wrap it. The only newlines in a description body are blank lines between blocks and one newline per list item. Same rule for `gh issue create` and for a reply inside a review thread, which is the only comment surface [`pr-comment-discipline.md`](../rules/pr-comment-discipline.md) permits.
 
 Before opening:
 

@@ -56,7 +56,7 @@ Merge a PR, wait for the deployment pipeline, and verify production health.
    ```
    GH_TOKEN=$(gh auth token --user <account>) gh pr view --json number,state,reviewDecision,statusCheckRollup
    ```
-   If no `gh` is available, try `glab`. Prefix with the appropriate token per [`standards/github-accounts.md`](../../standards/github-accounts.md) or [`standards/gitlab-accounts.md`](../../standards/gitlab-accounts.md).
+   Prefix with the account token per [`standards/github-accounts.md`](../../standards/github-accounts.md).
 
 2. **Pre-merge checks.** Verify all conditions are met:
 
@@ -80,7 +80,7 @@ Merge a PR, wait for the deployment pipeline, and verify production health.
 
    | Signal | Platform | How to monitor |
    |--------|---------|---------------|
-   | [`.github/workflows/`](../../.github/workflows) with deploy job | GitHub Actions | `GH_TOKEN=$(gh auth token --user <account>) gh run list --branch main --limit 1 --json databaseId,status`, then poll a one-shot `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --json status,conclusion` every 3 minutes, at most 20 times; GitLab: `glab ci status -F json` on the same schedule |
+   | [`.github/workflows/`](../../.github/workflows) with deploy job | GitHub Actions | `GH_TOKEN=$(gh auth token --user <account>) gh run list --branch main --limit 1 --json databaseId,status`, then poll a one-shot `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --json status,conclusion` every 3 minutes, at most 20 times |
    | Vercel project | Vercel | Check Vercel MCP or `vercel ls --limit 1` |
    | Railway, Render, Fly | PaaS | Suggest user check the dashboard |
    | Manual deploy | Any | Ask user to trigger and confirm |
@@ -190,7 +190,7 @@ Monitor a recently deployed change for errors, performance regressions, and unex
 
 - Never merge a PR with failing CI checks. No exceptions.
 - Never merge without approval unless the user explicitly requests it.
-- Prefix every `gh` or `glab` command with the appropriate token per [`standards/github-accounts.md`](../../standards/github-accounts.md) or [`standards/gitlab-accounts.md`](../../standards/gitlab-accounts.md).
+- Prefix every `gh` command with the account token per [`standards/github-accounts.md`](../../standards/github-accounts.md).
 - All timestamps in GMT.
 - Canary monitoring is non-blocking: report findings, do not auto-rollback without user confirmation.
 - If rate limits are a concern for monitoring, use one-shot checks instead of continuous polling per [`../../rules/git-workflow.md`](../../rules/git-workflow.md).

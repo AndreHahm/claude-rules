@@ -275,7 +275,7 @@ Tests cover:
 - The voice, slop gate and language rules in [`SKILL.md`](SKILL.md) apply here too: `tools/slop-scan.py` exits 0 on the README, and no sentence argues that the work is good instead of showing what it does.
 - The "Design Decisions" section is the most important. This is where the engineer's thinking shows. Write each decision as a natural narrative paragraph, not as a structured template with labels. The reader should feel like a senior engineer is explaining their reasoning over coffee, not filling out a form.
 - The "What This Assessment Covers" table is the second most important. Each row must reference a specific, concrete implementation detail. "Clean architecture" is too vague. "Three-layer design with dependency inversion. Domain has zero framework imports. Use cases depend on repository interfaces, never on Sequelize or Express" is concrete.
-- Architecture diagrams use Mermaid with subgraphs for layers and labeled arrows for dependency direction. Max 15-20 nodes to keep diagrams readable. GitHub, GitLab, and most markdown renderers support Mermaid natively.
+- Architecture diagrams use Mermaid with subgraphs for layers and labeled arrows for dependency direction. Max 15-20 nodes to keep diagrams readable. GitHub and most Markdown renderers support Mermaid natively.
 - API documentation includes endpoint tables, JSON request/response examples with realistic data, and error condition tables with status codes and machine-readable error codes.
 - Skip sections that do not apply. A project without an API skips API Endpoints. A project without CI skips CI/CD.
 - Quantify everything: number of tests, coverage percentage, number of endpoints, specific TypeScript flags enabled, specific ESLint rules configured.

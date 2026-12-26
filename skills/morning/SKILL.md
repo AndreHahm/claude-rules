@@ -1,6 +1,6 @@
 ---
 name: morning
-description: Cross-account work triage. Sweeps every authenticated GitHub, GitLab, and Bitbucket identity plus the organizations they belong to, finds every pull request, issue, review request, and mention that demands a response, ranks by who is blocked, writes a dated report, then works the queue with per-item consent. Use when user says "morning", "inbox", "triage", "standup", "sweep", "rounds", "daily", "varredura", "what needs my attention", "what is waiting on me", or wants a start-of-day pass across all accounts. For a single pull request's review comments, use /respond; for performing one review, use /review; for one repository's branch hygiene, use /cleanup; for merging and deploying, use /deploy.
+description: Cross-account work triage. Sweeps every authenticated GitHub identity plus the organizations they belong to, finds every pull request, issue, review request, and mention that demands a response, ranks by who is blocked, writes a dated report, then works the queue with per-item consent. Use when user says "morning", "inbox", "triage", "standup", "sweep", "rounds", "daily", "varredura", "what needs my attention", "what is waiting on me", or wants a start-of-day pass across all accounts. For a single pull request's review comments, use /respond; for performing one review, use /review; for one repository's branch hygiene, use /cleanup; for merging and deploying, use /deploy.
 argument-hint: "/morning [--report-only] [--account <login>] [--lane <name>] [--since <date>] [--budget <n>]"
 allowed-tools: "Read, Grep, Glob, Bash, Write, Edit, AskUserQuestion, Skill, TodoWrite"
 sensitive: true
@@ -76,7 +76,7 @@ flowchart TD
 
 ### Phase 1: Discover
 
-1. **Enumerate accounts.** `gh auth status` lists every authenticated GitHub login. `glab auth status` and the Bitbucket credential probe follow the adapters in [`platform-gitlab.md`](platform-gitlab.md) and [`platform-bitbucket.md`](platform-bitbucket.md). An unauthenticated platform is reported in one line and skipped, never presented as covered.
+1. **Enumerate accounts.** `gh auth status` lists every authenticated GitHub login. GitHub is the only supported platform: name any GitLab or Bitbucket work the user expects as unsupported in one line, never as covered.
 
 2. **Resolve tokens per account.** `GH_TOKEN=$(gh auth token --user <login>) gh ...` on every call, per [`multi-account-cli.md`](../../standards/multi-account-cli.md). Never `gh auth switch`. A bare `gh` call that reaches the API is blocked by [`gh-token-guard.py`](../../hooks/gh-token-guard.py), so every query below runs with the prefix even where the table shortens it.
 
@@ -187,11 +187,10 @@ Report per account what was written, what was skipped, and why. Name every skipp
 - "Search returned nothing, so nothing is waiting": team-routed review requests do not appear in `--review-requested=@me`. Read notifications too.
 - "`mergeable` came back UNKNOWN, treat it as clean": it is computed lazily. Poll again.
 - "Merging this one is obviously right, I will lift the lock": finish the sweep, then use [`/deploy`](../deploy/SKILL.md).
-- "GitLab is probably fine, the adapter looks right": no GitLab instance is authenticated on this machine. Say so rather than reporting a path that never ran.
 
 ## Red Flags
 
-- About to run any `gh` or `glab` command without a per-command token.
+- About to run any `gh` command without a per-command token.
 - About to act on an item using an account other than the one that discovered it.
 - About to approve a pull request whose diff was never read in this run.
 - About to confirm a lane rather than an item.

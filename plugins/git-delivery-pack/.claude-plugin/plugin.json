@@ -24,7 +24,6 @@
       "standards/ai-review-convergence.md",
       "standards/git-identity.md",
       "standards/github-accounts.md",
-      "standards/gitlab-accounts.md",
       "standards/multi-account-cli.md",
       "standards/no-committed-symlinks.md"
     ],
@@ -37,7 +36,6 @@
       "hooks/staged-scope-guard.py",
       "hooks/symlink-commit-blocker.py",
       "hooks/gh-token-guard.py",
-      "hooks/glab-token-guard.py",
       "hooks/gh-short-sha-guard.py",
       "hooks/ci-rerun-guard.py",
       "hooks/gh-run-watch-blocker.py",
