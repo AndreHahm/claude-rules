@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from typing import TypeGuard
 
 from .guard_runner import Finding
+from .python_constant_redefinition import constant_redefinition_findings
 from .suppression import line_or_prev_has_suppression
 
 FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef
@@ -398,6 +399,7 @@ def _function_findings(func: FunctionNode, shared: frozenset[str]) -> Iterator[F
 
 def tree_findings(tree: ast.Module) -> Iterator[Finding]:
     shared = module_mutables(tree)
+    yield from constant_redefinition_findings(tree)
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             yield from _function_findings(node, shared)

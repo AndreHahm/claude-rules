@@ -1,0 +1,5 @@
+[rules]
+all = "ignore"
+invalid-assignment = "error"
+override-of-final-variable = "error"
+final-without-value = "error"

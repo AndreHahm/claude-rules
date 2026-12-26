@@ -7,7 +7,7 @@ tags: [architecture]
 core: null
 triggers: [immutable, immutability, mutation, mutate, readonly, read-only, frozen, freeze, defensive copy, persistent data structure, structural sharing, append-only, event sourcing, audit trail, ledger, value object, copy-on-write, frozen dataclass, final field, record type, static mut, refcell, const correctness, constexpr, static const, mutable constant, data class, val, var, init accessor, record struct, must_be_immutable, freezed, package-level var, global state, mutable default]
 enforced-by: [hooks/mutation-method-blocker.py, hooks/python-mutation-guard.py, hooks/polyglot-immutability-guard.py, hooks/immutability-analyzers.py]
-version: 1.3.0
+version: 1.4.0
 ---
 
 # Immutability Across Languages
@@ -47,7 +47,7 @@ Every value starts readonly. Mutability is a decision with a reason, written whe
 | Language | Declare immutable | Copy with change | Enforced by | Escape hatch to avoid |
 |----------|-------------------|------------------|-------------|-----------------------|
 | TypeScript | `readonly` fields, `readonly T[]`, `ReadonlyMap`, `as const` | `{ ...obj, k: v }`, `arr.with(i, v)`, `arr.toSorted()` | Compiler, plus [`../hooks/mutation-method-blocker.py`](../hooks/mutation-method-blocker.py) | `as any`, `Object.freeze` used as a substitute for types |
-| Python | `@dataclass(frozen=True, slots=True)`, `Final`, `tuple`, `Mapping` parameters | `dataclasses.replace(obj, k=v)`, `(*items, new)` | `mypy --strict` or `pyright`, plus [`../hooks/python-mutation-guard.py`](../hooks/python-mutation-guard.py) | `object.__setattr__` on a frozen instance |
+| Python | `@dataclass(frozen=True, slots=True)`, `Final`, `tuple`, `Mapping` parameters | `dataclasses.replace(obj, k=v)`, `(*items, new)` | `mypy --strict`, `pyright` or `ty`, plus [`../hooks/python-mutation-guard.py`](../hooks/python-mutation-guard.py) | `object.__setattr__` on a frozen instance |
 | Go | Unexported fields with value receivers, returning copies | `slices.Clone`, `maps.Clone`, struct copy | [`../hooks/polyglot-immutability-guard.py`](../hooks/polyglot-immutability-guard.py) for package-level state and writes into slice or map parameters; `golangci-lint` with `reassign`, `gocritic` and `revive` | Returning a slice or map that aliases internal state |
 | Rust | Bindings are immutable unless `mut`, shared references are readonly | `Clone` then mutate the clone, or a struct update expression | The compiler; the polyglot hook blocks `static mut` | `unsafe`, `static mut`, interior mutability without a stated reason |
 | C and C++ | `static const` and `constexpr` tables, `const` pointers and parameters | Copy into a local, return by value | The polyglot hook for file-scope tables; `clang-tidy` `misc-const-correctness` for the rest | A writable table that never changes |
@@ -159,10 +159,10 @@ Immutability costs allocations. The cost matters in a narrow set of places and i
 | Layer | Coverage |
 |-------|----------|
 | [`../hooks/mutation-method-blocker.py`](../hooks/mutation-method-blocker.py) | TypeScript and JavaScript: array, collection, property, prototype, destructuring and loop-target writes, plus framework state rules |
-| [`../hooks/python-mutation-guard.py`](../hooks/python-mutation-guard.py) | Python, parsed with `ast`: mutable defaults, parameter mutation, `object.__setattr__` outside init hooks, `global`, module-level and class-level containers, and dataclasses without `frozen=True` as advisory |
+| [`../hooks/python-mutation-guard.py`](../hooks/python-mutation-guard.py) | Python, parsed with `ast`: mutable defaults, parameter mutation, `object.__setattr__` outside init hooks, `global`, module-level and class-level containers, an UPPER_CASE constant bound twice in one scope, and dataclasses without `frozen=True` as advisory |
 | [`../hooks/polyglot-immutability-guard.py`](../hooks/polyglot-immutability-guard.py) | Go, Rust, C, C++, Swift, Kotlin, C#, Dart |
-| [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, pyright, detekt and swiftlint on every edited file; see Analyzer Catalog |
-| Type checkers | `tsc` with the strict flag set, `mypy --strict` or `pyright`, the Rust, Swift and Kotlin compilers |
+| [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, ty, detekt and swiftlint on every edited file; see Analyzer Catalog |
+| Type checkers | `tsc` with the strict flag set, `mypy --strict`, `pyright` or `ty`, the Rust, Swift and Kotlin compilers |
 | Linters | `@typescript-eslint/prefer-readonly-parameter-types`, `ruff` B006 and RUF012, `golangci-lint`, `clang-tidy`, detekt, the Dart analyzer |
 | Review | [`../checklists/checklist.md`](../checklists/checklist.md) categories 1 and 5 |
 
@@ -222,7 +222,10 @@ Three layers enforce the directives:
 | Python | `ruff` | `RUF008` | Blocks |
 | Python | `ruff` | `RUF009` | Blocks |
 | Python | `ruff` | `RUF012` | Blocks |
-| Python | `pyright` | `reportConstantRedefinition` | Blocks |
+| Python | `ty` | `invalid-assignment-final` | Blocks |
+| Python | `ty` | `override-of-final-variable` | Blocks |
+| Python | `ty` | `final-without-value` | Blocks |
+| Python | `ty` | `invalid-assignment` | Warns |
 | Kotlin | `detekt` | `DataClassShouldBeImmutable` | Blocks |
 | Swift | `swiftlint` | `shared_static_var` | Warns |
 | Swift | `swiftlint` | `top_level_var` | Warns |

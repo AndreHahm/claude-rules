@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS_DIR = REPO_ROOT / "hooks"
@@ -21,10 +23,16 @@ def boom(*_args, **_kwargs):
     raise subprocess.TimeoutExpired(cmd="ast-grep", timeout=2.0)
 
 
+@pytest.fixture(autouse=True)
+def _fresh_ast_grep_cache():
+    resolver = core.ast_grep_path
+    resolver.cache_clear()
+    yield
+    resolver.cache_clear()
+
+
 def test_ast_grep_path_disabled_via_env(monkeypatch):
     # Arrange
-    monkeypatch.setattr(core, "_AST_GREP_PATH", None, raising=False)
-    monkeypatch.setattr(core, "_AST_GREP_RESOLVED", False, raising=False)
     monkeypatch.setenv("MUTATION_METHOD_AST", "0")
 
     # Act
@@ -36,9 +44,10 @@ def test_ast_grep_path_disabled_via_env(monkeypatch):
 
 def test_ast_grep_path_cached_returns_same(monkeypatch):
     # Arrange
-    monkeypatch.setattr(core, "_AST_GREP_PATH", "/usr/bin/cached", raising=False)
-    monkeypatch.setattr(core, "_AST_GREP_RESOLVED", True, raising=False)
+    monkeypatch.delenv("MUTATION_METHOD_AST", raising=False)
+    monkeypatch.setattr(core.shutil, "which", lambda _name: "/usr/bin/cached")
     first = core.ast_grep_path()
+    monkeypatch.setattr(core.shutil, "which", lambda _name: "/usr/bin/other")
 
     # Act
     second = core.ast_grep_path()
@@ -50,8 +59,6 @@ def test_ast_grep_path_cached_returns_same(monkeypatch):
 
 def test_ast_grep_path_resolves_via_which(monkeypatch):
     # Arrange
-    monkeypatch.setattr(core, "_AST_GREP_PATH", None, raising=False)
-    monkeypatch.setattr(core, "_AST_GREP_RESOLVED", False, raising=False)
     monkeypatch.delenv("MUTATION_METHOD_AST", raising=False)
     monkeypatch.setattr(
         core.shutil,
@@ -68,8 +75,7 @@ def test_ast_grep_path_resolves_via_which(monkeypatch):
 
 def test_run_ast_grep_no_binary(monkeypatch):
     # Arrange
-    monkeypatch.setattr(core, "_AST_GREP_PATH", None, raising=False)
-    monkeypatch.setattr(core, "_AST_GREP_RESOLVED", True, raising=False)
+    monkeypatch.setattr(core, "ast_grep_path", lambda: None)
 
     # Act
     result = core.run_ast_grep("$X.push($Y)", "code", "ts")
@@ -80,8 +86,7 @@ def test_run_ast_grep_no_binary(monkeypatch):
 
 def test_run_ast_grep_unsupported_lang(monkeypatch):
     # Arrange
-    monkeypatch.setattr(core, "_AST_GREP_PATH", "/fake/ast-grep", raising=False)
-    monkeypatch.setattr(core, "_AST_GREP_RESOLVED", True, raising=False)
+    monkeypatch.setattr(core, "ast_grep_path", lambda: "/fake/ast-grep")
 
     # Act
     result = core.run_ast_grep("$X.push($Y)", "code", "rust")
@@ -92,8 +97,7 @@ def test_run_ast_grep_unsupported_lang(monkeypatch):
 
 def test_run_ast_grep_empty_source(monkeypatch):
     # Arrange
-    monkeypatch.setattr(core, "_AST_GREP_PATH", "/fake/ast-grep", raising=False)
-    monkeypatch.setattr(core, "_AST_GREP_RESOLVED", True, raising=False)
+    monkeypatch.setattr(core, "ast_grep_path", lambda: "/fake/ast-grep")
 
     # Act
     result = core.run_ast_grep("$X.push($Y)", "", "ts")
@@ -104,8 +108,7 @@ def test_run_ast_grep_empty_source(monkeypatch):
 
 def test_run_ast_grep_timeout(monkeypatch):
     # Arrange
-    monkeypatch.setattr(core, "_AST_GREP_PATH", "/fake/ast-grep", raising=False)
-    monkeypatch.setattr(core, "_AST_GREP_RESOLVED", True, raising=False)
+    monkeypatch.setattr(core, "ast_grep_path", lambda: "/fake/ast-grep")
     monkeypatch.setattr(core.subprocess, "run", boom)
 
     # Act
@@ -117,8 +120,7 @@ def test_run_ast_grep_timeout(monkeypatch):
 
 def test_run_ast_grep_oserror(monkeypatch):
     # Arrange
-    monkeypatch.setattr(core, "_AST_GREP_PATH", "/fake/ast-grep", raising=False)
-    monkeypatch.setattr(core, "_AST_GREP_RESOLVED", True, raising=False)
+    monkeypatch.setattr(core, "ast_grep_path", lambda: "/fake/ast-grep")
     boom = raising(OSError("not found"))
     monkeypatch.setattr(core.subprocess, "run", boom)
 
@@ -131,8 +133,7 @@ def test_run_ast_grep_oserror(monkeypatch):
 
 def test_run_ast_grep_non_zero_exit(monkeypatch):
     # Arrange
-    monkeypatch.setattr(core, "_AST_GREP_PATH", "/fake/ast-grep", raising=False)
-    monkeypatch.setattr(core, "_AST_GREP_RESOLVED", True, raising=False)
+    monkeypatch.setattr(core, "ast_grep_path", lambda: "/fake/ast-grep")
     monkeypatch.setattr(
         core.subprocess,
         "run",
@@ -148,8 +149,7 @@ def test_run_ast_grep_non_zero_exit(monkeypatch):
 
 def test_run_ast_grep_valid_output(monkeypatch):
     # Arrange
-    monkeypatch.setattr(core, "_AST_GREP_PATH", "/fake/ast-grep", raising=False)
-    monkeypatch.setattr(core, "_AST_GREP_RESOLVED", True, raising=False)
+    monkeypatch.setattr(core, "ast_grep_path", lambda: "/fake/ast-grep")
     payload = json.dumps(
         {
             "range": {"start": {"line": 4, "column": 2}},
@@ -177,8 +177,7 @@ def test_run_ast_grep_valid_output(monkeypatch):
 
 def test_run_ast_grep_exit_code_one_returns_no_matches(monkeypatch):
     # Arrange
-    monkeypatch.setattr(core, "_AST_GREP_PATH", "/fake/ast-grep", raising=False)
-    monkeypatch.setattr(core, "_AST_GREP_RESOLVED", True, raising=False)
+    monkeypatch.setattr(core, "ast_grep_path", lambda: "/fake/ast-grep")
     monkeypatch.setattr(
         core.subprocess,
         "run",

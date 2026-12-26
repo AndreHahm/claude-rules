@@ -30,7 +30,7 @@ def test_analyzers_for_maps_suffixes_to_tools():
     # Assert
     assert names == (
         ("clang-tidy", "clang-tidy"),
-        ("ruff", "pyright"),
+        ("ruff", "ty"),
         ("detekt",),
         (),
     )
@@ -43,7 +43,7 @@ def test_every_analyzer_config_file_exists():
         "clang-tidy-bugs.yaml",
         "golangci.yml",
         "ruff.toml",
-        "pyrightconfig.json",
+        "ty.toml",
         "detekt.yml",
         "swiftlint.yml",
     )

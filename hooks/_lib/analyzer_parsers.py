@@ -16,6 +16,9 @@ class RawFinding:
 
 
 Parsed = tuple[RawFinding, ...] | None
+TY_FINAL_ASSIGNMENT = re.compile(
+    r"Reassignment of `Final` symbol|Cannot assign to final attribute"
+)
 
 CLANG_TIDY_LINE = re.compile(
     r"^(?P<path>.+?):(?P<line>\d+):\d+: (?:warning|error): (?P<message>.+?) \[(?P<rule>[\w.\-]+)(?:,[^\]]*)?\]$",
@@ -90,21 +93,28 @@ def parse_ruff(output: str) -> Parsed:
     return _from_json(output, _ruff_items)
 
 
-def _pyright_items(data: object) -> Iterable[RawFinding]:
-    for entry in _sequence(_mapping(data).get("generalDiagnostics")):
+def _ty_rule(check: str, description: str) -> str:
+    if check == "invalid-assignment" and TY_FINAL_ASSIGNMENT.search(description):
+        return "invalid-assignment-final"
+    return check
+
+
+def _ty_items(data: object) -> Iterable[RawFinding]:
+    for entry in _sequence(data):
         item = _mapping(entry)
-        start = _mapping(_mapping(item.get("range")).get("start"))
-        rule = str(item.get("rule") or "pyright")
+        location = _mapping(item.get("location"))
+        begin = _mapping(_mapping(location.get("positions")).get("begin"))
+        description = str(item.get("description"))
         yield RawFinding(
-            str(item.get("file")),
-            int(str(start.get("line"))) + 1,
-            rule,
-            str(item.get("message")),
+            str(location.get("path")),
+            int(str(begin.get("line"))),
+            _ty_rule(str(item.get("check_name")), description),
+            description,
         )
 
 
-def parse_pyright(output: str) -> Parsed:
-    return _from_json(output, _pyright_items)
+def parse_ty(output: str) -> Parsed:
+    return _from_json(output, _ty_items)
 
 
 def _swiftlint_items(data: object) -> Iterable[RawFinding]:
