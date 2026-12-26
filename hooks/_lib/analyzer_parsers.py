@@ -197,3 +197,31 @@ def parse_shellcheck(output: str) -> Parsed:
     if any(finding is None for finding in findings):
         return None
     return tuple(finding for finding in findings if finding is not None)
+
+
+def _cargo_finding(data: object) -> RawFinding | None:
+    record = _mapping(data)
+    message = _mapping(record.get("message"))
+    code = _mapping(message.get("code")).get("code")
+    spans = (_mapping(span) for span in _sequence(message.get("spans")))
+    primary = next((span for span in spans if span.get("is_primary") is True), None)
+    if record.get("reason") != "compiler-message" or not code or primary is None:
+        return None
+    return RawFinding(
+        str(primary.get("file_name")),
+        int(str(primary.get("line_start"))),
+        str(code).removeprefix("clippy::"),
+        str(message.get("message")),
+    )
+
+
+def parse_cargo_json(output: str) -> Parsed:
+    records = [
+        data
+        for line in output.splitlines()
+        if line.startswith("{") and (data := _json(line)) is not None
+    ]
+    if not records:
+        return None
+    findings = (_cargo_finding(data) for data in records)
+    return tuple(finding for finding in findings if finding is not None)

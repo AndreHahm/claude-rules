@@ -7,7 +7,7 @@ tags: [rust]
 core: null
 triggers: [rust, cargo, clippy, tokio, anyhow, thiserror, lifetime, ownership, borrow checker, miri]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Rust
@@ -66,7 +66,7 @@ version: 1.0.0
 | Tool | Purpose |
 |------|---------|
 | `cargo fmt` | Formatter, run before every commit |
-| `cargo clippy` | Linter |
+| `cargo clippy` | Linter; the end-of-turn analyzer hook also runs its immutability lints, listed in [`immutability.md`](immutability.md) Analyzer Catalog |
 | `cargo test --all-features` | Run tests across feature flags |
 | `cargo doc --no-deps` | Generate documentation; check for broken links |
 | `cargo audit` | RustSec advisory database scan |

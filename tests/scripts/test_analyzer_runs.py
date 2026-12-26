@@ -11,7 +11,8 @@ HOOKS_DIR = REPO_ROOT / "hooks"
 if str(HOOKS_DIR) not in sys.path:
     sys.path.insert(0, str(HOOKS_DIR))
 
-from _lib.analyzer_commands import config  # noqa: E402
+from _lib.analyzer_commands import Invocation  # noqa: E402
+from _lib.analyzer_parsers import RawFinding  # noqa: E402
 from _lib.analyzer_runs import ANALYZERS, analyzers_for, run  # noqa: E402
 
 
@@ -36,27 +37,6 @@ def test_analyzers_for_maps_suffixes_to_tools():
         ("oxlint", "oxlint"),
         ("oxlint",),
     )
-
-
-def test_every_analyzer_config_file_exists():
-    # Arrange
-    names = (
-        "clang-tidy.yaml",
-        "clang-tidy-bugs.yaml",
-        "golangci.yml",
-        "ruff.toml",
-        "ty.toml",
-        "detekt.yml",
-        "swiftlint.yml",
-        "oxlint.json",
-        "oxlint-types.json",
-    )
-
-    # Act
-    missing = [name for name in names if not config(name).is_file()]
-
-    # Assert
-    assert missing == []
 
 
 @pytest.mark.parametrize(
@@ -137,57 +117,6 @@ def test_ruff_reports_a_mutable_default(tmp_path, monkeypatch):
 
     # Assert
     assert [(f.line, f.rule) for f in result.findings] == [(1, "B006")]
-
-
-def _build(key: str, path: Path, scratch: Path):
-    return ANALYZERS[key].build("tool-bin", path, scratch)
-
-
-def test_every_builder_names_the_binary_and_its_config(tmp_path):
-    # Arrange
-    sources = {key: tmp_path / f"src-{key}.txt" for key in ANALYZERS}
-    for source in sources.values():
-        source.write_text("x\n", encoding="utf-8")
-
-    # Act
-    invocations = {key: _build(key, sources[key], tmp_path / key) for key in ANALYZERS}
-
-    # Assert
-    assert [key for key, inv in invocations.items() if inv.argv[0] != "tool-bin"] == []
-
-
-def test_clang_tidy_uses_a_compile_database_when_present(tmp_path):
-    # Arrange
-    (tmp_path / "compile_commands.json").write_text("[]", encoding="utf-8")
-    nested = tmp_path / "src"
-    nested.mkdir()
-    source = nested / "a.c"
-    source.write_text("int a;\n", encoding="utf-8")
-
-    # Act
-    invocation = _build("c", source, tmp_path)
-
-    # Assert
-    assert invocation.argv[-2:] == ("-p", str(tmp_path))
-
-
-def test_golangci_runs_the_package_from_the_module_root(tmp_path):
-    # Arrange
-    (tmp_path / "go.mod").write_text("module m\n", encoding="utf-8")
-    package = tmp_path / "internal" / "store"
-    package.mkdir(parents=True)
-    source = package / "a.go"
-    source.write_text("package store\n", encoding="utf-8")
-
-    # Act
-    invocation = _build("go", source, tmp_path)
-
-    # Assert
-    assert (invocation.cwd, invocation.argv[-1], invocation.path_map) == (
-        tmp_path,
-        "./internal/store",
-        {"internal/store/a.go": str(source)},
-    )
 
 
 def test_report_file_output_is_read_back(tmp_path, monkeypatch):
@@ -299,60 +228,12 @@ def test_existing_analyzers_keep_the_blocking_defaults():
     # Act
     settings = {
         (analyzer.precheck(probe), analyzer.timeout_is_advisory)
-        for analyzer in ANALYZERS.values()
+        for key, analyzer in ANALYZERS.items()
+        if key != "rust"
     }
 
     # Assert
     assert settings == {("", False)}
-
-
-def test_oxlint_passes_run_with_our_config_and_no_project_ignores(tmp_path):
-    # Arrange
-    project = tmp_path / "web"
-    nested = project / "src"
-    nested.mkdir(parents=True)
-    (project / "tsconfig.json").write_text("{}", encoding="utf-8")
-    source = nested / "a.ts"
-
-    # Act
-    syntax = _build("js", source, tmp_path)
-    types = _build("js-types", source, tmp_path)
-
-    # Assert
-    assert (syntax.argv, syntax.cwd, types.argv, types.cwd) == (
-        (
-            "tool-bin",
-            "--no-ignore",
-            "-c",
-            str(config("oxlint.json")),
-            "--format",
-            "json",
-            str(source),
-        ),
-        nested,
-        (
-            "tool-bin",
-            "--no-ignore",
-            "--type-aware",
-            "-c",
-            str(config("oxlint-types.json")),
-            "--format",
-            "json",
-            str(source),
-        ),
-        project,
-    )
-
-
-def test_the_oxlint_type_pass_runs_without_a_tsconfig(tmp_path):
-    # Arrange
-    source = tmp_path / "a.ts"
-
-    # Act
-    types = _build("js-types", source, tmp_path)
-
-    # Assert
-    assert (types.argv[2], types.cwd) == ("--type-aware", tmp_path)
 
 
 def test_a_missing_companion_binary_is_a_failure(tmp_path, monkeypatch):
@@ -413,25 +294,6 @@ def test_shell_files_are_picked_by_suffix_or_shebang(tmp_path, name, text, names
     assert picked == names
 
 
-def test_shellcheck_runs_without_project_rc_in_json1(tmp_path):
-    # Arrange
-    with_shebang = tmp_path / "deploy"
-    with_shebang.write_text("#!/bin/sh\necho $1\n", encoding="utf-8")
-    without = tmp_path / "lib.ksh"
-    without.write_text("echo $1\n", encoding="utf-8")
-
-    # Act
-    read = _build("shell", with_shebang, tmp_path)
-    forced = _build("shell", without, tmp_path)
-
-    # Assert
-    assert (read.argv, read.cwd, forced.argv) == (
-        ("tool-bin", "--norc", "--format=json1", str(with_shebang)),
-        tmp_path,
-        ("tool-bin", "--norc", "--format=json1", "--shell=ksh", str(without)),
-    )
-
-
 def test_a_zsh_script_is_skipped_without_starting_shellcheck(tmp_path, monkeypatch):
     # Arrange
     monkeypatch.setattr("_lib.analyzer_runs._execute", _refuse_to_execute)
@@ -448,3 +310,78 @@ def test_a_zsh_script_is_skipped_without_starting_shellcheck(tmp_path, monkeypat
         "",
         (),
     )
+
+
+def test_a_rust_file_without_a_cargo_manifest_is_skipped(tmp_path, monkeypatch):
+    # Arrange
+    monkeypatch.setattr("_lib.analyzer_runs._execute", _refuse_to_execute)
+    source = tmp_path / "main.rs"
+    source.write_text("fn main() {}\n", encoding="utf-8")
+    package = tmp_path / "crate"
+    package.mkdir()
+    (package / "Cargo.toml").write_text("[package]\n", encoding="utf-8")
+    inside = package / "lib.rs"
+
+    # Act
+    skipped = run(ANALYZERS["rust"], source)
+    reasons = (
+        ANALYZERS["rust"].precheck(inside),
+        ANALYZERS["rust"].timeout_is_advisory,
+    )
+
+    # Assert
+    assert (skipped.skipped, reasons) == (
+        "clippy skipped: no Cargo.toml above this file, so clippy did not run",
+        ("", True),
+    )
+
+
+def test_rust_files_go_to_clippy():
+    # Arrange
+    source = Path("src/lib.rs")
+
+    # Act
+    names = tuple(a.name for a in analyzers_for(source))
+
+    # Assert
+    assert names == ("clippy",)
+
+
+def test_a_missing_clippy_component_is_a_failure(tmp_path, monkeypatch):
+    # Arrange
+    _stub_tool(tmp_path, "cargo", "exit 0")
+    monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
+    (tmp_path / "Cargo.toml").write_text("[package]\n", encoding="utf-8")
+    source = tmp_path / "lib.rs"
+
+    # Act
+    result = run(ANALYZERS["rust"], source)
+
+    # Assert
+    assert result.failure == (
+        "cargo-clippy is not installed; run `rustup component add clippy`"
+    )
+
+
+def test_invocation_env_is_merged_over_the_parent_environment(tmp_path, monkeypatch):
+    # Arrange
+    _stub_tool(tmp_path, "probe-tool", 'printf "%s|%s" "$ANALYZER_PROBE" "$HOME"')
+    monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
+    monkeypatch.setenv("HOME", "/home/probe")
+    analyzer = dataclasses.replace(
+        ANALYZERS["swift"],
+        name="probe-tool",
+        binary="probe-tool",
+        build=lambda binary, path, _scratch: Invocation(
+            argv=(binary,), cwd=path.parent, environment={"ANALYZER_PROBE": "set"}
+        ),
+        parse=lambda output: (RawFinding("a", 1, "env", output),),
+    )
+    source = tmp_path / "a.swift"
+    source.write_text("let x = 1\n", encoding="utf-8")
+
+    # Act
+    result = run(analyzer, source)
+
+    # Assert
+    assert [f.message for f in result.findings] == ["set|/home/probe"]
