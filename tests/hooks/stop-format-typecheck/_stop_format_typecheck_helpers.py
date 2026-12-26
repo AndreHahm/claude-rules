@@ -1,5 +1,6 @@
 from __future__ import annotations
 import importlib.util as _util
+import json
 import os
 import subprocess
 import sys
@@ -67,6 +68,37 @@ def _run(
         timeout=TIMEOUT_S,
         check=False,
     )
+
+
+def _format_calls(
+    root: Path,
+    config: dict[str, str | bytes],
+    edited: tuple[str, ...],
+    stubs: tuple[str, ...],
+    filler: str,
+) -> tuple[subprocess.CompletedProcess[str], list[dict]]:
+    for name, content in config.items():
+        marker = root / name
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(content, bytes):
+            marker.write_bytes(content)
+        else:
+            marker.write_text(content, encoding="utf-8")
+    targets = [root / name for name in edited]
+    for target in targets:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(f"{filler}\n", encoding="utf-8")
+    batch = root / "batch.txt"
+    batch.write_text("".join(f"{target}\n" for target in targets), encoding="utf-8")
+    bin_dir = root / "bin"
+    bin_dir.mkdir()
+    log = root / "calls.json"
+    for stub in stubs:
+        _make_recording_stub(bin_dir, stub, log)
+    python_dir = str(Path(sys.executable).parent)
+    result = _run(batch, bin_dir=bin_dir, env={"PATH": f"{bin_dir}:{python_dir}"})
+    calls = json.loads(log.read_text()) if log.exists() else []
+    return result, calls
 
 
 def _load(name: str):
