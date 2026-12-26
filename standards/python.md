@@ -1,13 +1,13 @@
 ---
 id: RUL-0057
 name: python
-description: Python 2026 tooling stack (uv, ruff, pyright or mypy strict, pytest with auto async mode), src project layout, full type hints with Protocol-based structural subtyping, no Any, frozen dataclasses with slots for immutability parity with TypeScript readonly rules, Pydantic v2 validation at boundaries, asyncio with TaskGroup, structured logging, common pitfalls
+description: Python 2026 tooling stack (uv, ruff, pyright, mypy strict or ty, pytest with auto async mode), src project layout, full type hints with Protocol-based structural subtyping, no Any, frozen dataclasses with slots for immutability parity with TypeScript readonly rules, Pydantic v2 validation at boundaries, asyncio with TaskGroup, structured logging, common pitfalls
 kind: rule
 tags: [python]
 core: rules/lang/python.md
 triggers: [python, py, py3, python3, uv, uv.lock, uv add, uv sync, uv run, ruff, ruff check, ruff format, mypy, mypy strict, pyright, ty type checker, pyrefly, pytest, pytest-asyncio, asyncio_mode, pyproject, pyproject.toml, asyncio, "asyncio.TaskGroup", anyio, pydantic, pydantic v2, fastapi, django, flask, sqlalchemy, src layout, dataclass, "frozen=True", "slots=True", "Protocol", "TypeGuard", "TypeIs", "ParamSpec", "Self", "LiteralString", hypothesis, faker, structlog]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Python
@@ -20,7 +20,7 @@ Cross-language baselines live in [`rules/code-style.md`](../rules/code-style.md)
 |---------|--------|-------|
 | Environment and dependencies | `uv` | Replaces pip, pip-tools, poetry, pyenv, and virtualenv in one tool. 10-100x faster than pip. Always commit `uv.lock` |
 | Lint and format | `ruff` | Replaces black, isort, flake8, pyupgrade, and most plugins. Run `ruff check` and `ruff format` in CI. Enable all rule sets the project can pass |
-| Type check | `pyright` or `mypy --strict` | Pyright is faster and ships in VSCode. `mypy --strict` is the safer baseline. `ty` (Astral) and `pyrefly` (Meta) are emerging alternatives worth trying once they stabilize |
+| Type check | `pyright`, `mypy --strict` or `ty` | Pyright is faster and ships in VSCode. `mypy --strict` is the safer baseline. `ty` from Astral is the checker the end-of-turn analyzer runs for `Final` rules. `pyrefly` from Meta is an emerging alternative worth trying once it stabilizes |
 | Testing | `pytest` | With `asyncio_mode = "auto"` to remove per-test `@pytest.mark.asyncio` decorators |
 | Validation at boundaries | `pydantic` v2 | The mainstream choice for request, response, and config validation. Adopt the v2 API; v1 is unsupported |
 
@@ -43,7 +43,7 @@ project/
     integration/
 ```
 
-`pyproject.toml` centralizes config for `uv`, `ruff`, `pyright` or `mypy`, `pytest`, and any other tool that supports it. Never split tool config across multiple files like `setup.cfg`, `tox.ini`, and `.flake8`.
+`pyproject.toml` centralizes config for `uv`, `ruff`, `pyright`, `mypy` or `ty`, `pytest`, and any other tool that supports it. Never split tool config across multiple files like `setup.cfg`, `tox.ini`, and `.flake8`.
 
 ## Typing Discipline
 
