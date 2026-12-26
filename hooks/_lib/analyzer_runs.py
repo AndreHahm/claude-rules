@@ -23,6 +23,7 @@ from .analyzer_commands import (
     oxlint_types,
     ruff,
     shellcheck,
+    sqlfluff,
     swiftlint,
     ty,
 )
@@ -36,6 +37,7 @@ from .analyzer_parsers import (
     parse_oxlint,
     parse_ruff,
     parse_shellcheck,
+    parse_sqlfluff,
     parse_swiftlint,
     parse_ty,
 )
@@ -51,6 +53,7 @@ CLANG_TIDY_VERSIONED = "/usr/lib/llvm-*/bin/clang-tidy"
 LLVM_VERSION = re.compile(r"llvm-(\d+)")
 CLANG_TIDY_HINT = InstallHint(brew("llvm"), apt("clang-tidy"))
 CLIPPY_INSTALL = "run `rustup component add clippy`"
+SQLFLUFF_INSTALL = "run `uv tool install sqlfluff`"
 OXLINT_HINT = InstallHint(
     "run `pnpm add --global oxlint oxlint-tsgolint`",
     "run `pnpm add --global oxlint oxlint-tsgolint`",
@@ -266,6 +269,16 @@ ANALYZERS: dict[str, Analyzer] = {
         timeout_is_advisory=True,
         requires=("cargo-clippy",),
     ),
+    "sql": Analyzer(
+        "sqlfluff",
+        "sqlfluff",
+        InstallHint(SQLFLUFF_INSTALL, SQLFLUFF_INSTALL),
+        frozenset({0, 1}),
+        _rules("AM01", "AM02", "AM03", "AM05", "AM07", "RF01", "RF02"),
+        _rules("AM04", "PRS", "TMP", "LXR"),
+        sqlfluff,
+        parse_sqlfluff,
+    ),
     "kotlin": Analyzer(
         "detekt",
         "detekt",
@@ -298,6 +311,7 @@ LANGUAGE_BY_SUFFIX: dict[str, tuple[str, ...]] = {
     ),
     ".go": ("go",),
     ".rs": ("rust",),
+    ".sql": ("sql",),
     ".py": ("python-ruff", "python-ty"),
     ".kt": ("kotlin",),
     ".kts": ("kotlin",),

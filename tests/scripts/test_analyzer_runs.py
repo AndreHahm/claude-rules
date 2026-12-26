@@ -385,3 +385,14 @@ def test_invocation_env_is_merged_over_the_parent_environment(tmp_path, monkeypa
 
     # Assert
     assert [f.message for f in result.findings] == ["set|/home/probe"]
+
+
+def test_sql_files_go_to_sqlfluff():
+    # Arrange
+    source = Path("models/a.SQL")
+
+    # Act
+    names = tuple(a.name for a in analyzers_for(source))
+
+    # Assert
+    assert names == ("sqlfluff",)

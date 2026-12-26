@@ -225,3 +225,33 @@ def parse_cargo_json(output: str) -> Parsed:
         return None
     findings = (_cargo_finding(data) for data in records)
     return tuple(finding for finding in findings if finding is not None)
+
+
+def _sqlfluff_finding(filepath: str, entry: object) -> RawFinding | None:
+    item = _mapping(entry)
+    code, description = item.get("code"), item.get("description")
+    line = item.get("start_line_no", item.get("line_no"))
+    if not isinstance(code, str) or type(line) is not int:
+        return None
+    return RawFinding(filepath, line, code, str(description))
+
+
+def _sqlfluff_file(entry: object) -> tuple[RawFinding | None, ...] | None:
+    item = _mapping(entry)
+    filepath, violations = item.get("filepath"), item.get("violations")
+    if not isinstance(filepath, str) or not isinstance(violations, list):
+        return None
+    return tuple(_sqlfluff_finding(filepath, v) for v in violations)
+
+
+def parse_sqlfluff(output: str) -> Parsed:
+    files = _json(output)
+    if not isinstance(files, list):
+        return None
+    groups = (_sqlfluff_file(entry) for entry in files)
+    findings = tuple(
+        f for group in groups for f in (group if group is not None else (None,))
+    )
+    if any(finding is None for finding in findings):
+        return None
+    return tuple(finding for finding in findings if finding is not None)

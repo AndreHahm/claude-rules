@@ -9,6 +9,7 @@ from types import MappingProxyType
 
 from .analyzer_batch import cache_dir
 from .shell_scripts import dialect_args
+from .sql_dialects import project_dialect
 
 CONFIG_DIR = Path(__file__).resolve().parents[2] / "analyzers"
 CARGO_MANIFEST = "Cargo.toml"
@@ -217,3 +218,19 @@ def clippy(binary: str, path: Path, _scratch: Path) -> Invocation:
         path_map={str(path.relative_to(root)): str(path)},
         environment=environment,
     )
+
+
+def sqlfluff(binary: str, path: Path, _scratch: Path) -> Invocation:
+    argv = (
+        binary,
+        "lint",
+        "--format",
+        "json",
+        "--ignore-local-config",
+        "--config",
+        str(config("sqlfluff.cfg")),
+        "--dialect",
+        project_dialect(path),
+        str(path),
+    )
+    return Invocation(argv=argv, cwd=path.parent)

@@ -217,6 +217,21 @@ FIXTURES: dict[str, tuple[str, str]] = {
         "src/lib.rs",
         RUST_LIB,
     ),
+    "sql": (
+        "models/a.sql",
+        (
+            "SELECT DISTINCT a FROM t GROUP BY a;\n"
+            "SELECT a FROM t UNION SELECT a FROM u;\n"
+            "SELECT a, b FROM t ORDER BY a, b DESC;\n"
+            "SELECT * FROM t;\n"
+            "SELECT t.a FROM t JOIN u ON t.id = u.id;\n"
+            "SELECT a FROM t UNION ALL SELECT a, b FROM u;\n"
+            "SELECT v.a FROM t;\n"
+            "SELECT a, u.b FROM t JOIN u ON t.id = u.id;\n"
+            "SELECT a FROM t WHERE b @> c;\n"
+            "SELECT {{ missing }} FROM t;\n"
+        ),
+    ),
     "kotlin": (
         "A.kt",
         ("data class User(val id: String, var name: String)\n"),
@@ -337,3 +352,47 @@ def test_a_crate_that_does_not_compile_fails_the_clippy_run(tmp_path, monkeypatc
 
     # Assert
     assert result.failure.startswith("clippy exited 101:")
+
+
+@pytest.mark.parametrize(
+    ("config", "codes"),
+    [
+        ({}, {"PRS"}),
+        ({".sqlfluff": "[sqlfluff]\ndialect = postgres\n"}, set()),
+        ({"pyproject.toml": '[tool.sqlfluff.core]\ndialect = "postgres"\n'}, set()),
+    ],
+)
+def test_sqlfluff_parses_with_the_project_dialect(tmp_path, config, codes):
+    # Arrange
+    source = tmp_path / "models" / "upsert.sql"
+    _write(
+        tmp_path,
+        {
+            **config,
+            "models/upsert.sql": "INSERT INTO t (a) VALUES (1) ON CONFLICT DO NOTHING;\n",
+        },
+    )
+
+    # Act
+    result = run(ANALYZERS["sql"], source)
+
+    # Assert
+    assert (result.failure, {f.rule for f in result.findings}) == ("", codes)
+
+
+def test_a_local_sqlfluff_config_cannot_drop_a_rule(tmp_path):
+    # Arrange
+    source = tmp_path / "a.sql"
+    _write(
+        tmp_path,
+        {
+            ".sqlfluff": "[sqlfluff]\nexclude_rules = AM01\n",
+            "a.sql": "SELECT DISTINCT a FROM t GROUP BY a;\n",
+        },
+    )
+
+    # Act
+    result = run(ANALYZERS["sql"], source)
+
+    # Assert
+    assert (result.failure, {f.rule for f in result.findings}) == ("", {"AM01"})
