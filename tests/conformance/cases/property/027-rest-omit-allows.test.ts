@@ -5,4 +5,3 @@ payload: write
 ---
 const obj = { x: 1, y: 2 }
 const { x, ...rest } = obj
-

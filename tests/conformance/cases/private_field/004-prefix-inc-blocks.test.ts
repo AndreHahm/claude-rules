@@ -8,4 +8,3 @@ class Counter {
   #count = 0;
   bump() { ++this.#count }
 }
-

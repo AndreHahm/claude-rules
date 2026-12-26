@@ -5,4 +5,3 @@ detector: global.assignment
 payload: edit
 ---
 globalThis.x = 1
-

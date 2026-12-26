@@ -6,4 +6,3 @@ payload: edit
 ---
 const obj: any = {}
 obj[Symbol.hasInstance] = () => true
-

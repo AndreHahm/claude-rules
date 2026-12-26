@@ -17,6 +17,7 @@ repos:
       - id: check-yaml
         args: [--allow-multiple-documents]
       - id: detect-private-key
+        exclude: ^agents/opensource-sanitizer\.md$
       - id: end-of-file-fixer
       - id: mixed-line-ending
         args: [--fix=lf]
@@ -47,7 +48,7 @@ repos:
       - id: actionlint
 
   - repo: https://github.com/woodruffw/zizmor-pre-commit
-    rev: v1.31.1
+    rev: v1.33.1
     hooks:
       - id: zizmor
         args: [--persona=regular, --min-severity=low]

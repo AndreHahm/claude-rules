@@ -6,4 +6,3 @@ payload: edit
 ---
 const state: any = {}
 state.value = 1
-

@@ -9,4 +9,3 @@ const next = produce(state, (draft) => {
   draft.items.push(1)
   draft.count = 0
 })
-

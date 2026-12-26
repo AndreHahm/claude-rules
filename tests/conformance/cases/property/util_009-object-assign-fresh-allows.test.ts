@@ -5,4 +5,3 @@ payload: write
 ---
 const obj = { a: 1 }
 const merged = Object.assign({}, obj, { b: 2 })
-

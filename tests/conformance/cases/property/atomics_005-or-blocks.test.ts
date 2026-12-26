@@ -8,4 +8,3 @@ file: /repo/src/business/atomic.ts
 const sab = new SharedArrayBuffer(8)
 const buf = new Int32Array(sab)
 Atomics.or(buf, 0, 1)
-

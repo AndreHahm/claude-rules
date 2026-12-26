@@ -6,4 +6,3 @@ payload: edit
 ---
 const d = new Date()
 d.setTime(0)
-

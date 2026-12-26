@@ -7,4 +7,3 @@ file: /repo/src/business/data.ts
 ---
 const buf = new Uint8Array(4)
 buf.reverse()
-

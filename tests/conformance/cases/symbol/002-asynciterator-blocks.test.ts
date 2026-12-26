@@ -6,4 +6,3 @@ payload: edit
 ---
 const obj: any = {}
 obj[Symbol.asyncIterator] = async function* () { yield 1 }
-

@@ -8,4 +8,3 @@ const state = { items: [] as number[] }
 const next = create(state, (draft) => {
   draft.items.push(1)
 })
-

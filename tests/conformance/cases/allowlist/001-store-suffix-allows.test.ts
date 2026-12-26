@@ -8,4 +8,3 @@ class CounterStore {
   #count = 0;
   bump() { this.#count += 1 }
 }
-
