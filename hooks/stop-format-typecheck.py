@@ -73,7 +73,14 @@ MANIFEST_MENTIONS = {
             "build.gradle.kts",
             re.compile(r'id\(\s*"org\.jlleitschuh\.gradle\.ktlint"\s*\)'),
         ),
-        ("build.gradle.kts", re.compile(r"com\.diffplug\.spotless[\s\S]*\bktlint\(")),
+        (
+            "build.gradle.kts",
+            re.compile(r"(?:com\.diffplug\.spotless|\bspotless\s*\{)[\s\S]*\bktlint\("),
+        ),
+        (
+            "gradle/libs.versions.toml",
+            re.compile(r'"org\.jlleitschuh\.gradle\.ktlint[":]'),
+        ),
     ),
     "sqlfluff": (
         ("pyproject.toml", re.compile(r"^\s*\[tool\.sqlfluff\b", re.MULTILINE)),
