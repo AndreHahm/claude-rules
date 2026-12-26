@@ -54,6 +54,14 @@ PROTECTED_BASENAMES = {
     "prettier.config.ts",
     "prettier.config.mts",
     ".prettierrc.toml",
+    ".oxfmtrc.json",
+    ".oxfmtrc.jsonc",
+    "oxfmt.config.ts",
+    "oxfmt.config.mts",
+    ".clang-format",
+    "_clang-format",
+    ".swift-format",
+    ".sqlfluff",
     ".bypass-state.json",
 }
 
