@@ -23,6 +23,14 @@ HOOK = "config-protection"
         "/repo/clippy.toml",
         "/repo/.golangci.yml",
         "/repo/detekt.yml",
+        "/repo/.oxfmtrc.json",
+        "/repo/.oxfmtrc.jsonc",
+        "/repo/oxfmt.config.ts",
+        "/repo/oxfmt.config.mts",
+        "/repo/.clang-format",
+        "/repo/_clang-format",
+        "/repo/.swift-format",
+        "/repo/.sqlfluff",
     ],
 )
 def test_blocks_protected_config_writes(tool_use, run_hook, file_path):
