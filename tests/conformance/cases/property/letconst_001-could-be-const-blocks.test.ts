@@ -7,4 +7,3 @@ payload: write
 let value = 1
 const doubled = value * 2
 export { doubled }
-

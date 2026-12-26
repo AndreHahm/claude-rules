@@ -6,4 +6,3 @@ payload: edit
 ---
 const d = new Date()
 d.setMinutes(30)
-

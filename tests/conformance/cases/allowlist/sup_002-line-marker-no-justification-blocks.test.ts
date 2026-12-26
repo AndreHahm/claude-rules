@@ -6,4 +6,3 @@ payload: edit
 ---
 const items = []
 items.push(1) // allow-mutation
-

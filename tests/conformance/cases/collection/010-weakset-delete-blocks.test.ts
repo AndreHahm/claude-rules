@@ -7,4 +7,3 @@ payload: edit
 const obj = {}
 const ws = new WeakSet()
 ws.delete(obj)
-

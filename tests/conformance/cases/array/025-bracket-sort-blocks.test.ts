@@ -6,4 +6,3 @@ payload: edit
 ---
 const items = [3, 1, 2]
 items["sort"]()
-

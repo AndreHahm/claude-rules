@@ -8,4 +8,3 @@ const params = new URLSearchParams()
 const headers = new Headers()
 const form = new FormData()
 params.set('k', 'v')
-

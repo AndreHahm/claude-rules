@@ -7,4 +7,3 @@ export function update(draft: any) {
   draft = { ...draft, edited: true }
   return draft
 }
-

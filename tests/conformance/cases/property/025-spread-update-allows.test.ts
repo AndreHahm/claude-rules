@@ -5,4 +5,3 @@ payload: write
 ---
 const obj = { x: 0 }
 const next = { ...obj, x: 1 }
-

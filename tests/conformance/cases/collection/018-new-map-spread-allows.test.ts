@@ -5,4 +5,3 @@ payload: write
 ---
 const a = new Map([['x', 1]])
 const b = new Map([...a, ['y', 2]])
-

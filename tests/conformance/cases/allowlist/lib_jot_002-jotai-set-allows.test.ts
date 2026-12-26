@@ -10,4 +10,3 @@ export function useItems() {
   const [items, setItems] = useAtom(itemsAtom)
   return () => setItems((prev) => [...prev, 1])
 }
-

@@ -8,4 +8,3 @@ export function handler(input: string) {
   input = input.trim()
   return input
 }
-

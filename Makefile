@@ -245,7 +245,7 @@ lint-yaml:
 	$(YAMLLINT) -d "$(YAMLLINT_RULES)" .github/
 
 lint-workflows:
-	$(ZIZMOR) $(if $(GH_TOKEN),,--offline) --persona=regular --min-severity=low .github/workflows/
+	$(ZIZMOR) $(if $(GH_TOKEN),,--offline) --persona=regular --min-severity=low .github/workflows/ .github/dependabot.yml
 
 lint-actions:
 ifndef ACTIONLINT

@@ -9,4 +9,3 @@ class Config {
     Config.endpoint = 'https://api.example.com'
   }
 }
-

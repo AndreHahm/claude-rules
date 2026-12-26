@@ -9,4 +9,3 @@ const src = { a: 1 }
 const obj: any = {}
 const proto = null
 Object.setPrototypeOf(obj, proto)
-

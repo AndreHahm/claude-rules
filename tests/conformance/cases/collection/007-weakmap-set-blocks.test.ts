@@ -7,4 +7,3 @@ payload: edit
 const obj = {}
 const wm = new WeakMap()
 wm.set(obj, 1)
-

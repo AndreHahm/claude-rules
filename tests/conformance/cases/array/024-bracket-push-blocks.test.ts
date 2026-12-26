@@ -6,4 +6,3 @@ payload: edit
 ---
 const items = [1]
 items['push'](2)
-

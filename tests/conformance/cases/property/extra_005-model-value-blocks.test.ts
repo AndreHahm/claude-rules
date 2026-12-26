@@ -6,4 +6,3 @@ payload: edit
 ---
 const model: any = {}
 model.value = 1
-

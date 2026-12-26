@@ -14,4 +14,3 @@ class Cache {
     }
   }
 }
-

@@ -10,4 +10,3 @@ const shadowRoot: any = element.shadowRoot
 const store: any = {}
 const cursor: any = {}
 el.classList.add('x')
-

@@ -7,4 +7,3 @@ payload: write
 // @allow-mutation -- ported from legacy module
 const items = []
 items.push(1)
-

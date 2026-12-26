@@ -58,7 +58,7 @@ def write_case(path: str, fields: dict[str, str], body: str) -> None:
     os.makedirs(os.path.dirname(target), exist_ok=True)
     lines = ["---", *(f"{k}: {v}" for k, v in fields.items()), "---", body]
     with open(target, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
+        fh.write("\n".join(lines).rstrip("\n") + "\n")
 
 
 def write_numbered(cases: tuple[Case, ...]) -> int:

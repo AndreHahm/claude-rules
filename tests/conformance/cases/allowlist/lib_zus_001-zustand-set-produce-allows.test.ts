@@ -10,4 +10,3 @@ export const useStore = create((set: any) => ({
   items: [] as number[],
   add: (x: number) => set(produce((draft: any) => { draft.items.push(x) })),
 }))
-

@@ -6,4 +6,3 @@ payload: edit
 ---
 const config: any = {}
 config.value = 1
-

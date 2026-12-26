@@ -8,4 +8,3 @@ file: /repo/src/business/atomic.ts
 const sab = new SharedArrayBuffer(8)
 const buf = new Int32Array(sab)
 Atomics.compareExchange(buf, 0, 0, 1)
-

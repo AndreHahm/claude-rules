@@ -10,4 +10,3 @@ export class Counter {
   constructor() { makeAutoObservable(this) }
   bump = action(() => { this.count += 1 })
 }
-

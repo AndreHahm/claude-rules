@@ -7,4 +7,3 @@ payload: edit
 const obj = {}
 const m = new Map()
 m.set('k', 1)
-

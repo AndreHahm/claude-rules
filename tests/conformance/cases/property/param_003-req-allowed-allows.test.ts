@@ -7,4 +7,3 @@ export function middleware(req: any) {
   req = { ...req, user: null }
   return req
 }
-

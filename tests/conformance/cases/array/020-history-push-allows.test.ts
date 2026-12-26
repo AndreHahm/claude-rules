@@ -4,4 +4,3 @@ verdict: allow
 payload: edit
 ---
 history.push('/dashboard')
-

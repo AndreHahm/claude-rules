@@ -4,4 +4,3 @@ verdict: allow
 payload: edit
 ---
 subject.next(value)
-
