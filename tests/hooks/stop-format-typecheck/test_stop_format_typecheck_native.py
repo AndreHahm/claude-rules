@@ -16,6 +16,11 @@ SPOTLESS_KTFMT = (
     'plugins {\n    id("com.diffplug.spotless") version "8.1.0"\n}\n'
     "spotless {\n    kotlin {\n        ktfmt()\n    }\n}\n"
 )
+CATALOG_KTLINT = '[plugins]\nktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }\n'
+ALIAS_SPOTLESS_KTLINT = (
+    "plugins {\n    alias(libs.plugins.spotless)\n}\n"
+    "spotless {\n    kotlin {\n        ktlint()\n    }\n}\n"
+)
 ZSH_SOURCE = (
     "typeset -A map\n"
     "for k in ${(k)map}; do\n"
@@ -75,8 +80,26 @@ def test_c_sources_are_left_alone_without_a_clang_format_file(
         {"build.gradle.kts": GRADLE_PLUGIN},
         {"build.gradle.kts": SPOTLESS_KTLINT},
         {"build.gradle.kts": b"\xff\n" + GRADLE_PLUGIN.encode()},
+        {
+            "gradle/libs.versions.toml": CATALOG_KTLINT,
+            "app/build.gradle.kts": "plugins {\n    alias(libs.plugins.ktlint)\n}\n",
+        },
+        {"build.gradle.kts": ALIAS_SPOTLESS_KTLINT},
+        {
+            "gradle/libs.versions.toml": (
+                '[plugins]\nktlint = "org.jlleitschuh.gradle.ktlint:14.2.0"\n'
+            )
+        },
     ],
-    ids=["editorconfig-key", "gradle-plugin", "spotless-ktlint", "undecodable-byte"],
+    ids=[
+        "editorconfig-key",
+        "gradle-plugin",
+        "spotless-ktlint",
+        "undecodable-byte",
+        "catalog-alias",
+        "spotless-alias",
+        "catalog-string-notation",
+    ],
 )
 def test_a_ktlint_signal_formats_kotlin_files(
     tmp_path: Path, faker: Faker, config: dict[str, str | bytes]
@@ -101,9 +124,19 @@ def test_a_ktlint_signal_formats_kotlin_files(
     [
         {".editorconfig": "[*.{kt,kts}]\nindent_size = 4\n"},
         {"build.gradle.kts": SPOTLESS_KTFMT},
+        {
+            "gradle/libs.versions.toml": (
+                '[plugins]\nkotlin-jvm = { id = "org.jetbrains.kotlin.jvm" }\n'
+            )
+        },
         {},
     ],
-    ids=["bare-kotlin-section", "spotless-without-ktlint", "no-signal"],
+    ids=[
+        "bare-kotlin-section",
+        "spotless-without-ktlint",
+        "catalog-without-ktlint",
+        "no-signal",
+    ],
 )
 def test_kotlin_files_are_left_alone_without_a_ktlint_signal(
     tmp_path: Path, faker: Faker, config: dict[str, str | bytes]
