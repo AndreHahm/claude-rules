@@ -16,6 +16,7 @@ from .analyzer_parsers import (
     parse_checkstyle,
     parse_clang_tidy,
     parse_golangci,
+    parse_oxlint,
     parse_ruff,
     parse_swiftlint,
     parse_ty,
@@ -31,6 +32,10 @@ CLANG_TIDY_FALLBACKS = (
 CLANG_TIDY_VERSIONED = "/usr/lib/llvm-*/bin/clang-tidy"
 LLVM_VERSION = re.compile(r"llvm-(\d+)")
 CLANG_TIDY_HINT = InstallHint(brew("llvm"), apt("clang-tidy"))
+OXLINT_HINT = InstallHint(
+    "run `pnpm add --global oxlint oxlint-tsgolint`",
+    "run `pnpm add --global oxlint oxlint-tsgolint`",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +62,7 @@ class Analyzer:
     parse: Callable[[str], Parsed]
     precheck: Callable[[Path], str] = _no_precheck
     timeout_is_advisory: bool = False
+    requires: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -190,6 +196,35 @@ def _swiftlint(binary: str, path: Path, _scratch: Path) -> Invocation:
     return Invocation(argv=argv, cwd=path.parent)
 
 
+def _oxlint(binary: str, path: Path, _scratch: Path) -> Invocation:
+    argv = (
+        binary,
+        "--no-ignore",
+        "-c",
+        str(config("oxlint.json")),
+        "--format",
+        "json",
+        str(path),
+    )
+    return Invocation(argv=argv, cwd=path.parent)
+
+
+def _oxlint_types(binary: str, path: Path, _scratch: Path) -> Invocation:
+    argv = (
+        binary,
+        "--no-ignore",
+        "--type-aware",
+        "-c",
+        str(config("oxlint-types.json")),
+        "--format",
+        "json",
+        str(path),
+    )
+    return Invocation(
+        argv=argv, cwd=_nearest(path.parent, "tsconfig.json") or path.parent
+    )
+
+
 def _rules(*names: str) -> frozenset[str]:
     return frozenset(names)
 
@@ -290,6 +325,27 @@ ANALYZERS: dict[str, Analyzer] = {
         _ty,
         parse_ty,
     ),
+    "js": Analyzer(
+        "oxlint",
+        "oxlint",
+        OXLINT_HINT,
+        frozenset({0, 1}),
+        _rules("no-import-assign", "no-global-assign", "react/immutability"),
+        _rules(),
+        _oxlint,
+        parse_oxlint,
+    ),
+    "js-types": Analyzer(
+        "oxlint",
+        "oxlint",
+        OXLINT_HINT,
+        frozenset({0, 1}),
+        _rules("typescript/prefer-readonly"),
+        _rules("typescript/prefer-readonly-parameter-types"),
+        _oxlint_types,
+        parse_oxlint,
+        requires=("tsgolint",),
+    ),
     "kotlin": Analyzer(
         "detekt",
         "detekt",
@@ -325,6 +381,8 @@ LANGUAGE_BY_SUFFIX: dict[str, tuple[str, ...]] = {
     ".kt": ("kotlin",),
     ".kts": ("kotlin",),
     ".swift": ("swift",),
+    **dict.fromkeys((".js", ".jsx", ".mjs", ".cjs"), ("js",)),
+    **dict.fromkeys((".ts", ".tsx", ".mts", ".cts"), ("js", "js-types")),
 }
 
 
@@ -386,18 +444,25 @@ def _run_in(analyzer: Analyzer, binary: str, path: Path, scratch: Path) -> RunRe
     return RunResult(findings=_remap(parsed, invocation))
 
 
+def _not_installed(analyzer: Analyzer, tool: str) -> RunResult:
+    return RunResult(
+        failure=(
+            f"{tool} is not installed; "
+            f"{analyzer.install_hint.for_platform(sys.platform)}"
+        )
+    )
+
+
 def run(analyzer: Analyzer, path: Path) -> RunResult:
     reason = analyzer.precheck(path)
     if reason:
         return RunResult(skipped=f"{analyzer.name} skipped: {reason}")
     binary = resolve_binary(analyzer.binary)
     if binary is None:
-        return RunResult(
-            failure=(
-                f"{analyzer.name} is not installed; "
-                f"{analyzer.install_hint.for_platform(sys.platform)}"
-            )
-        )
+        return _not_installed(analyzer, analyzer.name)
+    missing = next((name for name in analyzer.requires if not resolve_binary(name)), "")
+    if missing:
+        return _not_installed(analyzer, missing)
     try:
         with tempfile.TemporaryDirectory(prefix="analyzer-") as scratch:
             return _run_in(analyzer, binary, path, Path(scratch))

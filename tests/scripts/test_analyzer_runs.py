@@ -22,7 +22,7 @@ def _stub_tool(directory: Path, name: str, body: str) -> None:
 
 def test_analyzers_for_maps_suffixes_to_tools():
     # Arrange
-    paths = (Path("a.cpp"), Path("a.py"), Path("a.kt"), Path("a.ts"))
+    paths = (Path("a.cpp"), Path("a.py"), Path("a.kt"), Path("a.ts"), Path("a.mjs"))
 
     # Act
     names = tuple(tuple(a.name for a in analyzers_for(p)) for p in paths)
@@ -32,7 +32,8 @@ def test_analyzers_for_maps_suffixes_to_tools():
         ("clang-tidy", "clang-tidy"),
         ("ruff", "ty"),
         ("detekt",),
-        (),
+        ("oxlint", "oxlint"),
+        ("oxlint",),
     )
 
 
@@ -46,6 +47,8 @@ def test_every_analyzer_config_file_exists():
         "ty.toml",
         "detekt.yml",
         "swiftlint.yml",
+        "oxlint.json",
+        "oxlint-types.json",
     )
 
     # Act
@@ -300,3 +303,83 @@ def test_existing_analyzers_keep_the_blocking_defaults():
 
     # Assert
     assert settings == {("", False)}
+
+
+def test_oxlint_passes_run_with_our_config_and_no_project_ignores(tmp_path):
+    # Arrange
+    project = tmp_path / "web"
+    nested = project / "src"
+    nested.mkdir(parents=True)
+    (project / "tsconfig.json").write_text("{}", encoding="utf-8")
+    source = nested / "a.ts"
+
+    # Act
+    syntax = _build("js", source, tmp_path)
+    types = _build("js-types", source, tmp_path)
+
+    # Assert
+    assert (syntax.argv, syntax.cwd, types.argv, types.cwd) == (
+        (
+            "tool-bin",
+            "--no-ignore",
+            "-c",
+            str(config("oxlint.json")),
+            "--format",
+            "json",
+            str(source),
+        ),
+        nested,
+        (
+            "tool-bin",
+            "--no-ignore",
+            "--type-aware",
+            "-c",
+            str(config("oxlint-types.json")),
+            "--format",
+            "json",
+            str(source),
+        ),
+        project,
+    )
+
+
+def test_the_oxlint_type_pass_runs_without_a_tsconfig(tmp_path):
+    # Arrange
+    source = tmp_path / "a.ts"
+
+    # Act
+    types = _build("js-types", source, tmp_path)
+
+    # Assert
+    assert (types.argv[2], types.cwd) == ("--type-aware", tmp_path)
+
+
+def test_a_missing_companion_binary_is_a_failure(tmp_path, monkeypatch):
+    # Arrange
+    _stub_tool(tmp_path, "oxlint", "echo '{\"diagnostics\": []}'")
+    monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
+    source = tmp_path / "a.ts"
+    source.write_text("export const x = 1;\n", encoding="utf-8")
+
+    # Act
+    result = run(ANALYZERS["js-types"], source)
+
+    # Assert
+    assert result.failure == (
+        "tsgolint is not installed; run `pnpm add --global oxlint oxlint-tsgolint`"
+    )
+
+
+def test_a_present_companion_binary_lets_the_pass_run(tmp_path, monkeypatch):
+    # Arrange
+    _stub_tool(tmp_path, "oxlint", "echo '{\"diagnostics\": []}'")
+    _stub_tool(tmp_path, "tsgolint", "exit 0")
+    monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
+    source = tmp_path / "a.ts"
+    source.write_text("export const x = 1;\n", encoding="utf-8")
+
+    # Act
+    result = run(ANALYZERS["js-types"], source)
+
+    # Assert
+    assert (result.failure, result.findings) == ("", ())

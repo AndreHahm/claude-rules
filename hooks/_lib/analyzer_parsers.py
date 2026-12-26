@@ -5,6 +5,7 @@ import re
 import xml.etree.ElementTree as ElementTree
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from urllib.parse import unquote, urlparse
 
 
 @dataclass(frozen=True, slots=True)
@@ -16,6 +17,7 @@ class RawFinding:
 
 
 Parsed = tuple[RawFinding, ...] | None
+OXLINT_CODE = re.compile(r"^(?P<plugin>[\w-]+)\((?P<rule>[^)]+)\)$")
 TY_FINAL_ASSIGNMENT = re.compile(
     r"Reassignment of `Final` symbol|Cannot assign to final attribute"
 )
@@ -115,6 +117,36 @@ def _ty_items(data: object) -> Iterable[RawFinding]:
 
 def parse_ty(output: str) -> Parsed:
     return _from_json(output, _ty_items)
+
+
+def _oxlint_rule(code: str) -> str:
+    match = OXLINT_CODE.match(code)
+    if match is None:
+        return code
+    plugin, rule = match.group("plugin"), match.group("rule")
+    return rule if plugin == "eslint" else f"{plugin}/{rule}"
+
+
+def _oxlint_path(filename: str) -> str:
+    parsed = urlparse(filename)
+    return unquote(parsed.path) if parsed.scheme == "file" else filename
+
+
+def _oxlint_items(data: object) -> Iterable[RawFinding]:
+    for entry in _sequence(_mapping(data).get("diagnostics")):
+        item = _mapping(entry)
+        labels = _sequence(item.get("labels"))
+        span = _mapping(_mapping(labels[0]).get("span")) if labels else {}
+        yield RawFinding(
+            _oxlint_path(str(item.get("filename"))),
+            int(str(span.get("line", 0))),
+            _oxlint_rule(str(item.get("code"))),
+            str(item.get("message")),
+        )
+
+
+def parse_oxlint(output: str) -> Parsed:
+    return _from_json(output, _oxlint_items)
 
 
 def _swiftlint_items(data: object) -> Iterable[RawFinding]:
