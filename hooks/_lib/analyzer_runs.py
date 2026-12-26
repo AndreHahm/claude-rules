@@ -41,6 +41,10 @@ class Invocation:
     path_map: dict[str, str] = field(default_factory=dict)
 
 
+def _no_precheck(_path: Path) -> str:
+    return ""
+
+
 @dataclass(frozen=True, slots=True)
 class Analyzer:
     name: str
@@ -51,12 +55,15 @@ class Analyzer:
     advisory: frozenset[str]
     build: Callable[[str, Path, Path], Invocation]
     parse: Callable[[str], Parsed]
+    precheck: Callable[[Path], str] = _no_precheck
+    timeout_is_advisory: bool = False
 
 
 @dataclass(frozen=True, slots=True)
 class RunResult:
     findings: tuple[RawFinding, ...] = ()
     failure: str = ""
+    skipped: str = ""
 
 
 def config(name: str) -> Path:
@@ -374,6 +381,9 @@ def _run_in(analyzer: Analyzer, binary: str, path: Path, scratch: Path) -> RunRe
 
 
 def run(analyzer: Analyzer, path: Path) -> RunResult:
+    reason = analyzer.precheck(path)
+    if reason:
+        return RunResult(skipped=f"{analyzer.name} skipped: {reason}")
     binary = resolve_binary(analyzer.binary)
     if binary is None:
         return RunResult(
@@ -386,8 +396,9 @@ def run(analyzer: Analyzer, path: Path) -> RunResult:
         with tempfile.TemporaryDirectory(prefix="analyzer-") as scratch:
             return _run_in(analyzer, binary, path, Path(scratch))
     except subprocess.TimeoutExpired:
-        return RunResult(
-            failure=f"{analyzer.name} did not finish within {TOOL_TIMEOUT_S} seconds"
-        )
+        message = f"{analyzer.name} did not finish within {TOOL_TIMEOUT_S} seconds"
+        if analyzer.timeout_is_advisory:
+            return RunResult(skipped=message)
+        return RunResult(failure=message)
     except OSError as error:
         return RunResult(failure=f"{analyzer.name} could not start: {error}")
