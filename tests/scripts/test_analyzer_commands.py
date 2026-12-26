@@ -26,6 +26,7 @@ def test_every_analyzer_config_file_exists():
         "oxlint.json",
         "oxlint-types.json",
         "clippy.toml",
+        "sqlfluff.cfg",
     )
 
     # Act
@@ -244,4 +245,33 @@ def test_clippy_maps_member_paths_from_the_workspace_root(tmp_path, monkeypatch)
         member,
         {"crates/m/src/lib.rs": str(source)},
         _clippy_dir(cache, workspace),
+    )
+
+
+def test_sqlfluff_uses_our_rules_and_the_project_dialect(tmp_path):
+    # Arrange
+    (tmp_path / ".sqlfluff").write_text(
+        "[sqlfluff]\ndialect = postgres\n", encoding="utf-8"
+    )
+    source = tmp_path / "models" / "a.sql"
+    source.parent.mkdir()
+
+    # Act
+    invocation = _build("sql", source, tmp_path / "scratch")
+
+    # Assert
+    assert (invocation.argv, invocation.cwd) == (
+        (
+            "tool-bin",
+            "lint",
+            "--format",
+            "json",
+            "--ignore-local-config",
+            "--config",
+            str(config("sqlfluff.cfg")),
+            "--dialect",
+            "postgres",
+            str(source),
+        ),
+        source.parent,
     )

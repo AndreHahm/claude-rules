@@ -7,7 +7,7 @@ tags: [architecture]
 core: null
 triggers: [immutable, immutability, mutation, mutate, readonly, read-only, frozen, freeze, defensive copy, persistent data structure, structural sharing, append-only, event sourcing, audit trail, ledger, value object, copy-on-write, frozen dataclass, final field, record type, static mut, refcell, const correctness, constexpr, static const, mutable constant, data class, val, var, init accessor, record struct, must_be_immutable, freezed, package-level var, global state, mutable default]
 enforced-by: [hooks/mutation-method-blocker.py, hooks/python-mutation-guard.py, hooks/polyglot-immutability-guard.py, hooks/immutability-analyzers.py]
-version: 1.7.0
+version: 1.8.0
 ---
 
 # Immutability Across Languages
@@ -161,7 +161,7 @@ Immutability costs allocations. The cost matters in a narrow set of places and i
 | [`../hooks/mutation-method-blocker.py`](../hooks/mutation-method-blocker.py) | TypeScript and JavaScript: array, collection, property, prototype, destructuring and loop-target writes, plus framework state rules |
 | [`../hooks/python-mutation-guard.py`](../hooks/python-mutation-guard.py) | Python, parsed with `ast`: mutable defaults, parameter mutation, `object.__setattr__` outside init hooks, `global`, module-level and class-level containers, an UPPER_CASE constant bound twice in one scope, and dataclasses without `frozen=True` as advisory |
 | [`../hooks/polyglot-immutability-guard.py`](../hooks/polyglot-immutability-guard.py) | Go, Rust, C, C++, Swift, Kotlin, C#, Dart |
-| [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, ty, oxlint, ShellCheck, clippy, detekt and swiftlint on every edited file; see Analyzer Catalog |
+| [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, ty, oxlint, ShellCheck, clippy, sqlfluff, detekt and swiftlint on every edited file; see Analyzer Catalog |
 | Type checkers | `tsc` with the strict flag set, `mypy --strict`, `pyright` or `ty`, the Rust, Swift and Kotlin compilers |
 | Linters | `prefer-readonly-parameter-types` from typescript-eslint or oxlint, `ruff` B006 and RUF012, `golangci-lint`, `clang-tidy`, detekt, the Dart analyzer |
 | Review | [`../checklists/checklist.md`](../checklists/checklist.md) categories 1 and 5 |
@@ -175,6 +175,8 @@ The same hook runs a second clang-tidy pass for C and C++ bug checks with [`../a
 ShellCheck runs on sh, bash, dash and ksh files, picked by suffix or by the shebang of an extensionless file, including scripts under `bin/`. Its rules are shell bug checks for quoting, unset variables and unchecked failures. It runs with `--norc`, so a project `.shellcheckrc` cannot disable them. A file with no shebang is read as bash, or as ksh or dash when its suffix says so. A Zsh file is listed as advisory, because ShellCheck does not support Zsh.
 
 clippy runs per Cargo package and keeps only findings in the edited file. It builds in its own cache directory, so it never waits on the project's build lock. The lint levels go on the command line with `--cap-lints=warn`, and `CLIPPY_CONF_DIR` points at [`../analyzers/clippy.toml`](../analyzers/clippy.toml), so neither a `[lints]` table nor a project `clippy.toml` can lower them, and public functions are checked too. A crate that does not compile blocks. A `.rs` file with no `Cargo.toml` above it is listed as advisory, and so is a cold first build that runs past the timeout.
+
+The SQL rules are correctness checks run by the same hook, as the clang-tidy bug pass is. sqlfluff runs with [`../analyzers/sqlfluff.cfg`](../analyzers/sqlfluff.cfg) and `--ignore-local-config`, so a project config cannot drop a rule. Only the dialect comes from the project: the nearest `pyproject.toml` `[tool.sqlfluff.core]` or `.sqlfluff` `[sqlfluff]` that names one, with `pyproject.toml` first in the same directory, falling back to ansi. A file sqlfluff cannot lex, parse or template is listed as advisory.
 
 Literal 100% detection is impossible from source alone: writes through aliased pointers, reflection, FFI and native code escape every tool. The guarantee is narrower and checkable: every rule below is enforced, and each one is proven by a fixture that makes the real tool report it.
 
@@ -249,6 +251,17 @@ Three layers enforce the directives:
 | Rust | `clippy` | `borrow_interior_mutable_const` | Blocks |
 | Rust | `clippy` | `static_mut_refs` | Blocks |
 | Rust | `clippy` | `mut_mut` | Warns |
+| SQL | `sqlfluff` | `AM01` | Blocks |
+| SQL | `sqlfluff` | `AM02` | Blocks |
+| SQL | `sqlfluff` | `AM03` | Blocks |
+| SQL | `sqlfluff` | `AM05` | Blocks |
+| SQL | `sqlfluff` | `AM07` | Blocks |
+| SQL | `sqlfluff` | `RF01` | Blocks |
+| SQL | `sqlfluff` | `RF02` | Blocks |
+| SQL | `sqlfluff` | `AM04` | Warns |
+| SQL | `sqlfluff` | `LXR` | Warns |
+| SQL | `sqlfluff` | `PRS` | Warns |
+| SQL | `sqlfluff` | `TMP` | Warns |
 | Kotlin | `detekt` | `DataClassShouldBeImmutable` | Blocks |
 | Swift | `swiftlint` | `shared_static_var` | Warns |
 | Swift | `swiftlint` | `top_level_var` | Warns |

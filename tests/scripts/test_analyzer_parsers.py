@@ -20,6 +20,7 @@ from _lib.analyzer_parsers import (  # noqa: E402
     parse_oxlint,
     parse_ruff,
     parse_shellcheck,
+    parse_sqlfluff,
     parse_swiftlint,
     parse_ty,
 )
@@ -401,6 +402,89 @@ def test_parse_cargo_json_rejects_output_without_json(output):
 
     # Act
     findings = parse_cargo_json(raw)
+
+    # Assert
+    assert findings is None
+
+
+def _sqlfluff_violation(code: object, line_key: str, line: object) -> dict[str, object]:
+    return {
+        "code": code,
+        "description": "Ambiguous use of 'DISTINCT' in a 'SELECT' statement with 'GROUP BY'.",
+        "name": "ambiguous.distinct",
+        "warning": False,
+        line_key: line,
+        "start_line_pos": 1,
+    }
+
+
+def test_parse_sqlfluff_reads_violations_of_every_file():
+    # Arrange
+    output = json.dumps(
+        [
+            {
+                "filepath": "/r/a.sql",
+                "violations": [
+                    _sqlfluff_violation("AM01", "start_line_no", 1),
+                    _sqlfluff_violation("PRS", "line_no", 4),
+                ],
+            },
+            {"filepath": "/r/b.sql", "violations": []},
+        ]
+    )
+
+    # Act
+    findings = parse_sqlfluff(output)
+
+    # Assert
+    description = "Ambiguous use of 'DISTINCT' in a 'SELECT' statement with 'GROUP BY'."
+    assert findings == (
+        RawFinding("/r/a.sql", 1, "AM01", description),
+        RawFinding("/r/a.sql", 4, "PRS", description),
+    )
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        "not json",
+        "{}",
+        '["x"]',
+        '[{"filepath": "/r/a.sql", "violations": {}}]',
+        '[{"filepath": 3, "violations": []}]',
+        '[{"filepath": "/r/a.sql", "violations": ["x"]}]',
+        json.dumps(
+            [
+                {
+                    "filepath": "/r/a.sql",
+                    "violations": [_sqlfluff_violation(1, "start_line_no", 1)],
+                }
+            ]
+        ),
+        json.dumps(
+            [
+                {
+                    "filepath": "/r/a.sql",
+                    "violations": [_sqlfluff_violation("AM01", "start_line_no", "1")],
+                }
+            ]
+        ),
+        json.dumps(
+            [
+                {
+                    "filepath": "/r/a.sql",
+                    "violations": [_sqlfluff_violation("AM01", "end_line_no", 1)],
+                }
+            ]
+        ),
+    ],
+)
+def test_parse_sqlfluff_rejects_malformed_output(output):
+    # Arrange
+    raw = output
+
+    # Act
+    findings = parse_sqlfluff(raw)
 
     # Assert
     assert findings is None
