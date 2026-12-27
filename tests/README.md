@@ -11,14 +11,30 @@
 | `make test-cov` | pytest with branch coverage, fails under 100% |
 | `make test-shard PYTEST_GROUP=N PYTEST_SEED=S` | one of the four CI shards, keeping its coverage data in `.coverage/` |
 | `make cov-combine` | combines the shards' coverage data, fails under 100% |
-| `make test-durations` | re-records `.test_durations`, which balances the shards |
+| `make durations-combine` | merges the shards' recorded durations into `.test_durations`, fails when two shards ran the same test |
+| `make test-durations` | re-records `.test_durations` on this machine |
 | `make test-smoke` | every hook against its smoke fixtures, as CI does |
 | `make test-analyzers` | every analyzer catalog rule against the real tools, local only |
 | `make test-all` | `test-cov`, `test-smoke`, `benchmark`, `mutation-scan`, `lint`, `typecheck` and `validate` |
 
 pytest, coverage and ruff read their settings from [`pyproject.toml`](../pyproject.toml). Coverage data is written to `.coverage/`, which is gitignored. A test that starts a hook or script as a subprocess must pass `COVERAGE_PROCESS_START` and `PYTHONPATH` on to it, or its lines are never measured. [`_helpers/cov_env.py`](_helpers/cov_env.py) builds that environment, and [`_subprocess_cov/sitecustomize.py`](_subprocess_cov/sitecustomize.py) starts coverage inside the child.
 
-CI splits the suite across four runners with pytest-split. The split reads each test's recorded time from [`.test_durations`](../.test_durations); a test missing from it counts at the average and still runs. Every shard gets the same pytest-randomly seed, so all four compute the same split. Run `make test-durations` after adding or removing many tests, or when one shard runs far longer than the others, and commit the file.
+CI splits the suite across four runners with pytest-split. The split reads each test's recorded time from [`.test_durations`](../.test_durations); a test missing from it counts at the average and still runs. Every shard gets the same pytest-randomly seed, so all four compute the same split.
+
+Each shard also records the time of every test it ran, and the combine job merges those records. The merge fails when two shards ran the same test, because that means their splits diverged. The merged file is uploaded as the `test-durations` artifact. Refresh the committed file from it after adding or removing many tests, or when one shard runs far longer than the others:
+
+1. Open the latest green CI run on `main` under Actions, then CI.
+2. Download the `test-durations` artifact from the run's summary page and unzip it over `.test_durations`.
+3. Commit the file.
+
+From the command line:
+
+```bash
+run_id="$(gh run list --workflow CI --branch main --status success --limit 1 --json databaseId -q '.[0].databaseId')"
+gh run download "$run_id" --name test-durations --dir .
+```
+
+CI timings balance the shards better than `make test-durations`, which records them on the local machine.
 
 Tests that take more than 5 seconds on CI carry the `slow` marker. `make test PYTEST_M="not slow"` skips them for a quick local loop; CI always runs them.
 
