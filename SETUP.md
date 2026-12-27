@@ -114,6 +114,8 @@ Each tool enables one hook, analyzer or skill step. A missing one is skipped wit
 | Formatters: ruff or black, oxfmt or prettier, gofmt, rustfmt, shfmt, clang-format, ktlint, swift-format, sqlfluff | The Stop-hook formatting in [`hooks/stop-format-typecheck.py`](hooks/stop-format-typecheck.py), only in a project that configures the tool | From the project's own setup | From the project's own setup |
 | `tsc` in the project's `node_modules/.bin` | The Stop-hook type check of TypeScript | `pnpm install` in that project | `pnpm install` in that project |
 
+agent-browser needs a Chrome browser. You do not have to install Google Chrome yourself. `agent-browser install` downloads its own copy, Chrome for Testing, into `~/.agent-browser/browsers`. It does this whether or not Google Chrome is already installed. agent-browser does not use an installed Google Chrome unless you point it there with `--executable-path` or `AGENT_BROWSER_EXECUTABLE_PATH`. If you skip the `install` step, `agent-browser doctor` reports Chrome as missing, and `agent-browser doctor --fix` runs the download.
+
 Guards for docker, kubectl, gcloud, aws, terraform, mise and colima act only on commands that use those tools. Nothing needs installing for them.
 
 ## Settings and environment
