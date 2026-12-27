@@ -74,7 +74,7 @@ In a session, `/mcp` shows the same list with each server's status. `claude mcp 
 
 ## How the Stdio Servers Start
 
-Most stdio servers run through `npx -y <package>@<version>`, Qdrant and Semgrep through `uvx <package>==<version>`, and Railway through its own CLI. Every package is pinned to an exact version, so a start never fetches a release nobody reviewed; moving a pin is a change to [`settings.json`](../../settings.json). The catalog holds no package that its registry marks deprecated or archived. The catalog is a menu, not a set to register in full: [`standards/mcp-security.md`](../../standards/mcp-security.md) caps the servers active at once at 5 to 6. [`docs/maintenance.md`](../maintenance.md) includes a supply-chain review of these packages.
+Most stdio servers run through `pnpm --silent dlx <package>@<version>`, which keeps pnpm's own output off the stdout that carries the MCP messages, Qdrant and Semgrep through `uvx <package>==<version>`, and Railway through its own CLI. Every package is pinned to an exact version, so a start never fetches a release nobody reviewed; moving a pin is a change to [`settings.json`](../../settings.json). The catalog holds no package that its registry marks deprecated or archived. The catalog is a menu, not a set to register in full: [`standards/mcp-security.md`](../../standards/mcp-security.md) caps the servers active at once at 5 to 6. [`docs/maintenance.md`](../maintenance.md) includes a supply-chain review of these packages.
 
 ## Checks
 

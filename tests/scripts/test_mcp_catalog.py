@@ -38,7 +38,7 @@ def test_prints_each_catalog_server_missing_from_the_user_scope(tmp_path, capsys
         tmp_path / "settings.json",
         {
             "mcpServers": {
-                "github": {"command": "npx", "env": {"TOKEN": "${GITHUB_TOKEN}"}},
+                "github": {"command": "pnpm", "env": {"TOKEN": "${GITHUB_TOKEN}"}},
                 "linear": {"type": "http", "url": "https://mcp.linear.app/mcp"},
             }
         },
@@ -53,7 +53,7 @@ def test_prints_each_catalog_server_missing_from_the_user_scope(tmp_path, capsys
     # Assert
     assert code == 0
     assert capsys.readouterr().out == (
-        'github\t{"command":"npx","env":{"TOKEN":"${GITHUB_TOKEN}"}}\n'
+        'github\t{"command":"pnpm","env":{"TOKEN":"${GITHUB_TOKEN}"}}\n'
     )
 
 

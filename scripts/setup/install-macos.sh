@@ -34,7 +34,7 @@ ensure_formula() {
 
 platform_tier1() {
   ensure_formula git git
-  ensure_formula npx node
+  ensure_formula npm node
 }
 
 # The system python3 of macOS is older than the minimum; the Homebrew one is
