@@ -67,6 +67,9 @@ KNOWN_HOOK_PHASES = {
 }
 
 
+REMOTE_MCP_TYPES = frozenset({"http", "sse", "ws"})
+
+
 def validate_mcpservers(data):
     errors = []
     servers = data.get("mcpServers", {})
@@ -81,6 +84,11 @@ def validate_mcpservers(data):
         if has_command and not isinstance(cfg.get("args", []), list):
             errors.append(
                 f"  mcpServers.{name}: 'args' must be a list when 'command' is set"
+            )
+        if has_url and cfg.get("type") not in REMOTE_MCP_TYPES:
+            errors.append(
+                f"  mcpServers.{name}: a 'url' needs 'type' set to 'http', 'sse' "
+                "or 'ws'; claude mcp add-json rejects it otherwise"
             )
     return errors
 

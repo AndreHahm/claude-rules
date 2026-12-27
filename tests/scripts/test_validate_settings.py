@@ -99,7 +99,7 @@ def test_mcp_servers_need_a_command_or_url_and_list_args():
             "a": "not an object",
             "b": {},
             "c": {"command": "x", "args": "y"},
-            "d": {"url": "https://x.test"},
+            "d": {"type": "http", "url": "https://x.test"},
         }
     }
 
@@ -111,6 +111,34 @@ def test_mcp_servers_need_a_command_or_url_and_list_args():
         "  mcpServers.a: must be an object",
         "  mcpServers.b: must have either 'command' or 'url'",
         "  mcpServers.c: 'args' must be a list when 'command' is set",
+    ]
+
+
+@pytest.mark.parametrize("transport", ["http", "sse", "ws"])
+def test_a_remote_mcp_server_with_a_known_type_passes(transport):
+    # Arrange
+    data = {"mcpServers": {"remote": {"type": transport, "url": "https://x.test"}}}
+
+    # Act
+    result = validate_settings.validate_mcpservers(data)
+
+    # Assert
+    assert result == []
+
+
+@pytest.mark.parametrize(
+    "entry", [{"url": "https://x.test"}, {"type": "stdio", "url": "https://x.test"}]
+)
+def test_a_remote_mcp_server_needs_an_http_sse_or_ws_type(entry):
+    # Arrange
+    data = {"mcpServers": {"remote": entry}}
+
+    # Act
+    result = validate_settings.validate_mcpservers(data)
+
+    # Assert
+    assert result == [
+        "  mcpServers.remote: a 'url' needs 'type' set to 'http', 'sse' or 'ws'; claude mcp add-json rejects it otherwise"
     ]
 
 
