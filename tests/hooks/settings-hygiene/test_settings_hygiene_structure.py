@@ -7,7 +7,10 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "hooks"))
 
-from _lib.settings_hygiene_structure import check_structure  # noqa: E402
+from _lib.settings_hygiene_structure import (  # noqa: E402
+    KNOWN_HOOK_EVENTS,
+    check_structure,
+)
 
 VALID_COMMAND = {"type": "command", "command": "python3 hook.py"}
 
@@ -58,12 +61,24 @@ def test_event_level_problems_are_reported_in_order() -> None:
 
     # Assert
     assert findings == [
-        "unknown hook event `Nope`. Known events: Notification, PostCompact, "
-        "PostToolUse, PreCompact, PreToolUse, SessionEnd, SessionStart, Stop, "
-        "SubagentStop, UserPromptSubmit.",
+        f"unknown hook event `Nope`. Known events: {', '.join(sorted(KNOWN_HOOK_EVENTS))}.",
         "hooks.Stop must be a list of matcher groups.",
         "hooks.SessionStart[0] must be an object.",
     ]
+
+
+@pytest.mark.parametrize(
+    "event", ["WorktreeCreate", "WorktreeRemove", "PostToolUseFailure", "SessionEnd"]
+)
+def test_every_documented_event_this_config_uses_is_known(event: str) -> None:
+    # Arrange
+    parsed = {"hooks": {event: [{"hooks": [VALID_COMMAND]}]}}
+
+    # Act
+    findings = check_structure(parsed)
+
+    # Assert
+    assert findings == []
 
 
 def test_command_level_problems_are_reported_in_order() -> None:

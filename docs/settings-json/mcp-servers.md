@@ -1,6 +1,6 @@
 # MCP Servers
 
-**TL;DR:** `mcpServers` in [`settings.json`](../../settings.json) lists 41 MCP servers, but Claude Code does not load MCP servers from a settings file. It reads them from `$HOME/.claude.json` for the local and user scopes and from `.mcp.json` for the project scope. The list is therefore an optional catalog. Nothing in this config needs any of these servers, so the setup script registers none of them by default; `--mcp` names the ones to register at user scope. Credentials come from environment variables and are never written into either file.
+**TL;DR:** `mcpServers` in [`settings.json`](../../settings.json) lists 34 MCP servers, but Claude Code does not load MCP servers from a settings file. It reads them from `$HOME/.claude.json` for the local and user scopes and from `.mcp.json` for the project scope. The list is therefore an optional catalog. Nothing in this config needs any of these servers, so the setup script registers none of them by default; `--mcp` names the ones to register at user scope. Credentials come from environment variables and are never written into either file.
 
 ## Where Claude Code Reads MCP Servers
 
@@ -32,7 +32,7 @@ To add a single server by hand, pass its entry, the object under the server's na
 
 ```bash
 claude mcp add-json --scope user github \
-  '{"command":"npx","args":["-y","@modelcontextprotocol/server-github"],"env":{"GITHUB_PERSONAL_ACCESS_TOKEN":"${GITHUB_TOKEN}"}}'
+  '{"type":"http","url":"https://api.githubcopilot.com/mcp","headers":{"Authorization":"Bearer ${GITHUB_TOKEN}"}}'
 claude mcp list
 ```
 
@@ -42,44 +42,39 @@ In a session, `/mcp` shows the same list with each server's status. `claude mcp 
 
 ### Stdio, no credentials
 
-14 servers start a local process and need no environment variable: AWS, Docker, Filesystem, Kubernetes, Lighthouse, Memory, Ollama, Playwright, PostgreSQL, Puppeteer, Railway, Redis, Semgrep and Sequential Thinking.
+10 servers start a local process and need no environment variable: Docker, Filesystem, Kubernetes, Lighthouse, Memory, Ollama, Playwright, Railway, Semgrep and Sequential Thinking.
 
 - **Filesystem** is limited to `/tmp`.
-- **PostgreSQL** takes its connection string from `POSTGRES_MCP_URL`.
-- **Redis** connects to `redis://localhost:6379`.
+- **Railway** runs `railway mcp` from the Railway CLI, which must be on `PATH`. It bridges to Railway's remote server with the login that `railway login` stored.
 
 ### Stdio with environment variables
 
-16 servers read a token, a path or a connection setting from the environment:
+12 servers read a token, a path or a connection setting from the environment:
 
 | Server | Variables |
 |:-------|:----------|
-| Brave Search | `BRAVE_API_KEY` |
 | Browserbase | `BROWSERBASE_API_KEY` |
 | Cloudflare | `CLOUDFLARE_API_TOKEN` |
 | Discord | `DISCORD_TOKEN` |
 | Exa Web Search | `EXA_API_KEY` |
 | fal.ai | `FAL_KEY` |
 | Firecrawl | `FIRECRAWL_API_KEY` |
-| GitHub | `GITHUB_TOKEN`, passed to the server as `GITHUB_PERSONAL_ACCESS_TOKEN` |
-| Google Maps | `GOOGLE_MAPS_API_KEY` |
 | LangSmith | `LANGSMITH_API_KEY` |
 | Obsidian | `OBSIDIAN_VAULT_PATH` |
 | Perplexity | `PERPLEXITY_API_KEY` |
 | Qdrant | `QDRANT_URL` set to `http://localhost:6333` and `COLLECTION_NAME` set to `code-search`, both written in the file, so nothing to set |
 | Resend | `RESEND_API_KEY` |
-| Slack | `SLACK_BOT_TOKEN`, `SLACK_TEAM_ID` |
 | Todoist | `TODOIST_API_TOKEN` |
 
 [`SETUP.md`](../../SETUP.md) lists the same variables. Set only the ones for the servers you use.
 
 ### Remote HTTP
 
-11 servers run at the vendor and start no local process: Asana, Atlassian, Browser Use, ClickHouse, Figma, Linear, Mermaid Chart, Notion, Sentry, Supabase and Vercel. Each entry sets `"type": "http"`, which `claude mcp add-json` requires next to a `url`. Browser Use sends `BROWSER_USE_API_KEY` in a request header. The others carry no credential in the file; a server that needs an account asks you to authenticate from `/mcp`.
+12 servers run at the vendor and start no local process: Asana, Atlassian, Browser Use, ClickHouse, Figma, GitHub, Linear, Mermaid Chart, Notion, Sentry, Supabase and Vercel. Each entry sets `"type": "http"`, which `claude mcp add-json` requires next to a `url`. Browser Use sends `BROWSER_USE_API_KEY` in a request header, and GitHub sends `GITHUB_TOKEN` as a bearer token. The others carry no credential in the file; a server that needs an account asks you to authenticate from `/mcp`.
 
 ## How the Stdio Servers Start
 
-Most stdio servers run through `npx -y <package>`, and Qdrant and Semgrep through `uvx`. None of the packages is pinned to a version, and Playwright asks for `@latest`, so every start can fetch a newer release. [`docs/maintenance.md`](../maintenance.md) includes a supply-chain review of these packages.
+Most stdio servers run through `npx -y <package>@<version>`, Qdrant and Semgrep through `uvx <package>==<version>`, and Railway through its own CLI. Every package is pinned to an exact version, so a start never fetches a release nobody reviewed; moving a pin is a change to [`settings.json`](../../settings.json). The catalog holds no package that its registry marks deprecated or archived. The catalog is a menu, not a set to register in full: [`standards/mcp-security.md`](../../standards/mcp-security.md) caps the servers active at once at 5 to 6. [`docs/maintenance.md`](../maintenance.md) includes a supply-chain review of these packages.
 
 ## Checks
 

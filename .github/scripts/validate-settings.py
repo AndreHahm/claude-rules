@@ -7,6 +7,9 @@ import sys
 CLAUDE_DIR = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 )
+sys.path.insert(0, os.path.join(CLAUDE_DIR, "hooks"))
+
+from _lib.settings_hygiene_structure import KNOWN_HOOK_EVENTS  # noqa: E402
 
 DENY_PATTERN = re.compile(r"^(Read|Write|Edit)\(.+\)$")
 MCP_TOOL_MATCHER = re.compile(r"^mcp__[A-Za-z0-9-]+__[A-Za-z0-9_]+$")
@@ -25,7 +28,6 @@ KNOWN_MATCHERS = {
     "Read",
     "Write",
     "Edit",
-    "MultiEdit",
     "Glob",
     "Grep",
     "WebFetch",
@@ -54,17 +56,31 @@ def validate_deny_rules(data):
     return errors
 
 
-KNOWN_HOOK_PHASES = {
-    "PreToolUse",
-    "PostToolUse",
-    "Stop",
-    "Notification",
-    "UserPromptSubmit",
-    "SessionStart",
-    "PreCompact",
-    "PostCompact",
-    "PostToolUseFailure",
-}
+TOOL_HOOK_PHASES = frozenset(
+    {
+        "PreToolUse",
+        "PostToolUse",
+        "PostToolUseFailure",
+        "PermissionRequest",
+        "PermissionDenied",
+    }
+)
+
+MATCHERLESS_HOOK_PHASES = frozenset(
+    {
+        "UserPromptSubmit",
+        "PostToolBatch",
+        "Stop",
+        "TeammateIdle",
+        "TaskCreated",
+        "TaskCompleted",
+        "WorktreeCreate",
+        "WorktreeRemove",
+        "MessageDisplay",
+    }
+)
+
+HOOK_SCRIPT = re.compile(r"~/\.claude/hooks/([A-Za-z0-9_.-]+\.py)")
 
 
 REMOTE_MCP_TYPES = frozenset({"http", "sse", "ws"})
@@ -97,12 +113,23 @@ def validate_hooks(data, claude_dir=CLAUDE_DIR):
     errors = []
     hooks = data.get("hooks", {})
 
-    for phase in KNOWN_HOOK_PHASES:
+    for phase in sorted(set(hooks) - KNOWN_HOOK_EVENTS):
+        errors.append(f"  Unknown hook event '{phase}'")
+
+    for phase in sorted(KNOWN_HOOK_EVENTS):
         for hook_group in hooks.get(phase, []):
             matcher = hook_group.get("matcher", "")
-            for token in matcher.split("|") if matcher else [""]:
-                if token not in KNOWN_MATCHERS and not MCP_TOOL_MATCHER.match(token):
-                    errors.append(f"  Unknown hook matcher '{token}' in {phase}")
+            if phase in MATCHERLESS_HOOK_PHASES and matcher:
+                errors.append(
+                    f"  Hook matcher '{matcher}' in {phase} is ignored; "
+                    "this event takes no matcher"
+                )
+            if phase in TOOL_HOOK_PHASES:
+                for token in matcher.split("|") if matcher else [""]:
+                    if token not in KNOWN_MATCHERS and not MCP_TOOL_MATCHER.match(
+                        token
+                    ):
+                        errors.append(f"  Unknown hook matcher '{token}' in {phase}")
 
             for hook in hook_group.get("hooks", []):
                 command = hook.get("command", "")
@@ -123,11 +150,34 @@ def validate_hooks(data, claude_dir=CLAUDE_DIR):
     return errors
 
 
+def validate_hook_wiring(data, claude_dir=CLAUDE_DIR):
+    hooks_dir = os.path.join(claude_dir, "hooks")
+    if not os.path.isdir(hooks_dir):
+        return []
+    wired = {
+        script
+        for groups in data.get("hooks", {}).values()
+        for hook_group in groups
+        for hook in hook_group.get("hooks", [])
+        for script in HOOK_SCRIPT.findall(hook.get("command", ""))
+    }
+    scripts = sorted(
+        name
+        for name in os.listdir(hooks_dir)
+        if name.endswith(".py") and os.path.isfile(os.path.join(hooks_dir, name))
+    )
+    return [
+        f"  Hook script hooks/{name} has no entry in settings.json"
+        for name in scripts
+        if name not in wired
+    ]
+
+
 def _summary_line(data):
     deny_count = len(data.get("permissions", {}).get("deny", []))
     hook_count = sum(
         len(hg.get("hooks", []))
-        for phase in KNOWN_HOOK_PHASES
+        for phase in KNOWN_HOOK_EVENTS
         for hg in data.get("hooks", {}).get(phase, [])
     )
     mcp_count = len(data.get("mcpServers", {}))
@@ -146,6 +196,7 @@ def main(claude_dir=CLAUDE_DIR):
     all_errors = [
         *validate_deny_rules(data),
         *validate_hooks(data, claude_dir),
+        *validate_hook_wiring(data, claude_dir),
         *validate_mcpservers(data),
     ]
     print(_summary_line(data))

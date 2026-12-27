@@ -72,6 +72,90 @@ def test_unknown_matchers_are_reported(matcher, token):
     assert result == [f"  Unknown hook matcher '{token}' in PreToolUse"]
 
 
+def test_multiedit_is_not_a_known_tool_matcher():
+    # Arrange
+    data = _hooks("Write|Edit|MultiEdit")
+
+    # Act
+    result = validate_settings.validate_hooks(data)
+
+    # Assert
+    assert result == ["  Unknown hook matcher 'MultiEdit' in PreToolUse"]
+
+
+@pytest.mark.parametrize("phase", ["WorktreeCreate", "WorktreeRemove"])
+def test_worktree_hook_scripts_are_checked(tmp_path, phase):
+    # Arrange
+    data = {
+        "hooks": {phase: [{"hooks": [{"command": "python3 ~/.claude/hooks/gone.py"}]}]}
+    }
+
+    # Act
+    result = validate_settings.validate_hooks(data, str(tmp_path))
+
+    # Assert
+    assert result == [
+        f"  Hook script not found: ~/.claude/hooks/gone.py "
+        f"(resolved to hooks/gone.py) in {phase}"
+    ]
+
+
+@pytest.mark.parametrize("phase", ["WorktreeCreate", "Stop"])
+def test_a_matcher_on_an_event_without_matchers_is_reported(phase):
+    # Arrange
+    data = {"hooks": {phase: [{"matcher": "Bash", "hooks": []}]}}
+
+    # Act
+    result = validate_settings.validate_hooks(data)
+
+    # Assert
+    assert result == [
+        f"  Hook matcher 'Bash' in {phase} is ignored; this event takes no matcher"
+    ]
+
+
+def test_an_unknown_hook_event_is_reported():
+    # Arrange
+    data = {"hooks": {"PreToolUs": [{"matcher": "Bash", "hooks": []}]}}
+
+    # Act
+    result = validate_settings.validate_hooks(data)
+
+    # Assert
+    assert result == ["  Unknown hook event 'PreToolUs'"]
+
+
+def test_a_hook_script_without_a_settings_entry_is_reported(tmp_path):
+    # Arrange
+    hooks_dir = tmp_path / "hooks"
+    hooks_dir.mkdir()
+    (hooks_dir / "_lib").mkdir()
+    for name in ("wired.py", "orphan.py", "data.json"):
+        (hooks_dir / name).write_text("", encoding="utf-8")
+    data = {
+        "hooks": {
+            "Stop": [{"hooks": [{"command": "python3 ~/.claude/hooks/wired.py arg"}]}]
+        }
+    }
+
+    # Act
+    result = validate_settings.validate_hook_wiring(data, str(tmp_path))
+
+    # Assert
+    assert result == ["  Hook script hooks/orphan.py has no entry in settings.json"]
+
+
+def test_hook_wiring_is_skipped_without_a_hooks_folder(tmp_path):
+    # Arrange
+    data = {"hooks": {}}
+
+    # Act
+    result = validate_settings.validate_hook_wiring(data, str(tmp_path))
+
+    # Assert
+    assert result == []
+
+
 def _settings(root, data):
     import json
 
