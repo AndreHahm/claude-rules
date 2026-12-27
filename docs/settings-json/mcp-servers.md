@@ -45,6 +45,7 @@ In a session, `/mcp` shows the same list with each server's status. `claude mcp 
 10 servers start a local process and need no environment variable: Docker, Filesystem, Kubernetes, Lighthouse, Memory, Ollama, Playwright, Railway, Semgrep and Sequential Thinking.
 
 - **Filesystem** is limited to `/tmp`.
+- **Memory** keeps its knowledge graph in `~/.mcp-memory.jsonl`, set through `MEMORY_FILE_PATH` in the file. The server expands the `~` itself. Without the variable the graph sits inside the pnpm download cache, and a cache cleanup or a version change loses it.
 - **Railway** runs `railway mcp` from the Railway CLI, which must be on `PATH`. It bridges to Railway's remote server with the login that `railway login` stored.
 
 ### Stdio with environment variables
