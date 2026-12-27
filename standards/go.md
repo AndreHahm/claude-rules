@@ -7,7 +7,7 @@ tags: [go]
 core: rules/lang/go.md
 triggers: [go, golang, gofmt, golangci-lint, staticcheck, errgroup, goroutine, channel, go.mod]
 enforced-by: []
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Go
@@ -73,7 +73,7 @@ version: 1.1.0
 
 ## Module Hygiene
 
-- Pin Go version in `go.mod`: `go 1.22`
+- Pin a supported Go release in `go.mod`, such as `go 1.27`. The [download feed](https://go.dev/dl/?mode=json) lists the stable releases that still get fixes; raise the pin before the pinned release drops off that list
 - Run `go mod tidy` before every commit
 - Vendor only when builds must be airgapped
 - `go mod why <pkg>` to find why a transitive dependency is pulled in

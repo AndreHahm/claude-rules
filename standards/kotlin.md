@@ -7,12 +7,12 @@ tags: [kotlin]
 core: rules/lang/kotlin.md
 triggers: [kotlin, jvm, gradle, spring, junit, kotest, coroutine, virtual thread, jmh, mockk]
 enforced-by: []
-version: 1.2.0
+version: 1.3.0
 ---
 
 # Kotlin
 
-Standards for Kotlin code targeting the JVM. Applies to Kotlin 1.9+ on a JDK 17+ runtime.
+Standards for Kotlin code targeting the JVM. Applies to Kotlin 2.0 or later on a JDK 17+ runtime. New projects start on the newest stable release from the [Kotlin releases](https://github.com/JetBrains/kotlin/releases), such as 2.5.0.
 
 ## Build and Tooling
 
