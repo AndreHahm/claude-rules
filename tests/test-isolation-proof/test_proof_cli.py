@@ -80,6 +80,7 @@ def _record(root: Path) -> dict[str, dict[str, str]]:
     )
 
 
+@pytest.mark.slow
 def test_a_clean_test_passes_every_mode_and_is_recorded(tool, repo, capsys):
     # Arrange
     _write(repo, {"tests/test_math.py": CLEAN})
@@ -125,6 +126,7 @@ def test_a_test_that_leaves_rows_behind_fails_twice_on_one_database(tool, repo, 
     assert (code, "FAIL twice on one database" in capsys.readouterr().out) == (1, True)
 
 
+@pytest.mark.slow
 def test_a_neighbour_that_leaks_state_fails_only_when_it_runs_first(tool, repo, capsys):
     # Arrange
     _write(repo, {"tests/test_victim.py": VICTIM, "tests/test_polluter.py": POLLUTER})
@@ -167,6 +169,7 @@ def test_a_runner_without_xdist_fails_the_parallel_mode(tool, repo, capsys):
     ) == (1, True)
 
 
+@pytest.mark.slow
 def test_a_run_past_its_timeout_fails(tool, repo, capsys):
     # Arrange
     _write(repo, {"tests/test_slow.py": SLOW})
@@ -286,6 +289,7 @@ def test_each_runner_has_a_default_command(tool, runner, expected):
     assert command == expected
 
 
+@pytest.mark.slow
 def test_a_runner_override_skips_detection(tool, repo, capsys):
     # Arrange
     _write(repo, {"tests/test_math.py": CLEAN})
@@ -378,6 +382,7 @@ def test_the_script_runs_as_a_command():
     )
 
 
+@pytest.mark.slow
 def test_random_order_options_in_pytest_addopts_do_not_break_the_proof(
     tool, repo, capsys, monkeypatch
 ):
@@ -399,6 +404,7 @@ SLOW_IMPORT = (
 )
 
 
+@pytest.mark.slow
 def test_collection_is_not_bound_by_the_per_run_timeout(tool, repo, capsys):
     # Arrange
     _write(repo, {"tests/test_slow_import.py": SLOW_IMPORT})
@@ -554,6 +560,7 @@ def test_a_budget_that_ends_before_the_first_run_records_nothing(tool, repo, cap
     assert not (repo / ".git" / "test-isolation-proof.json").exists()
 
 
+@pytest.mark.slow
 def test_two_changed_conftests_are_proved_through_the_tests_below_them(
     tool, repo, capsys
 ):
@@ -573,6 +580,7 @@ def test_two_changed_conftests_are_proved_through_the_tests_below_them(
     assert (code, set(_record(repo))) == (0, set(files)), capsys.readouterr()
 
 
+@pytest.mark.slow
 def test_a_sibling_conftest_and_a_coverage_gate_do_not_fail_the_proof(
     tool, repo, capsys
 ):

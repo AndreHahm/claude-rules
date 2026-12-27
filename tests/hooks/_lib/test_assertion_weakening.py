@@ -299,6 +299,7 @@ def test_without_git_the_finding_is_kept(
     assert findings == ["assertions drop from 1 to 0", "test cases drop from 1 to 0"]
 
 
+@pytest.mark.slow
 def test_a_git_show_that_times_out_keeps_the_finding(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

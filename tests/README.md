@@ -20,6 +20,8 @@ pytest, coverage and ruff read their settings from [`pyproject.toml`](../pyproje
 
 CI splits the suite across four runners with pytest-split. The split reads each test's recorded time from [`.test_durations`](../.test_durations); a test missing from it counts at the average and still runs. Every shard gets the same pytest-randomly seed, so all four compute the same split. Run `make test-durations` after adding or removing many tests, or when one shard runs far longer than the others, and commit the file.
 
+Tests that take more than 5 seconds on CI carry the `slow` marker. `make test PYTEST_M="not slow"` skips them for a quick local loop; CI always runs them.
+
 ## Layout
 
 | Path | What it holds |
