@@ -7,12 +7,12 @@ tags: [tooling]
 core: null
 triggers: [shell, zsh, bash, alias, heredoc, command -v, glob, no matches found, gh auth token, rate limit, docker, brew, pnpm, external tool, cli]
 enforced-by: [hooks/package-manager-guard.py]
-version: 1.1.0
+version: 1.2.0
 ---
 
 # External Tools and Shell Safety
 
-Full text of the External Tools section of the global instructions. [`CLAUDE.md`](../CLAUDE.md) carries the always-loaded summary.
+Full text of the External Tools section of the global instructions. [`CLAUDE.md`](../CLAUDE.md) carries the always-loaded summary. This file covers the commands Claude runs in its own session; writing shell scripts that live in a repository is covered in [`shell-scripting.md`](shell-scripting.md).
 
 Before using any external tool or CLI command:
 

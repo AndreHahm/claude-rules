@@ -20,7 +20,7 @@
   <a href="https://github.com/andrehahm/claude-rules/releases">Releases</a>
 </p>
 
-52 always-on rules, 145 on-demand standards, 42 skills, 115 hooks, and 19 agents, plus a 918-item review checklist in 80 categories across 19 scoped documents.
+52 always-on rules, 147 on-demand standards, 42 skills, 115 hooks, and 19 agents, plus a 918-item review checklist in 80 categories across 19 scoped documents.
 
 ---
 
@@ -74,11 +74,11 @@ graph LR
 
 ### Rules, always loaded
 
-52 rules in [`rules/`](rules/) load into every conversation as short cores, plus 8 in [`rules/lang/`](rules/lang/) that load only when Claude touches a file of their language. Each core links to its full text in [`standards/`](standards/). [`docs/rules.md`](docs/rules.md) lists every rule and what it covers.
+52 rules in [`rules/`](rules/) load into every conversation as short cores, plus 10 in [`rules/lang/`](rules/lang/) that load only when Claude touches a file of their language. Each core links to its full text in [`standards/`](standards/). [`docs/rules.md`](docs/rules.md) lists every rule and what it covers.
 
 ### Standards, loaded on demand
 
-145 standards in [`standards/`](standards/) load only when a task matches their trigger keywords in [`rules/index.yml`](rules/index.yml). [`standards/README.md`](standards/README.md) covers the topics and how loading works.
+147 standards in [`standards/`](standards/) load only when a task matches their trigger keywords in [`rules/index.yml`](rules/index.yml). [`standards/README.md`](standards/README.md) covers the topics and how loading works.
 
 ### Skills
 
@@ -138,8 +138,8 @@ $HOME/.claude/
   rules/                 52 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog, generated from standards frontmatter
     tags.yml             Allowed tags for standards frontmatter
-    lang/                8 language-specific cores, loaded per file type: TypeScript, Python, ORM migrations, Go, Rust, Kotlin
-  standards/             145 on-demand standards, including the full text of every rule
+    lang/                10 language-specific cores, loaded per file type: TypeScript, Python, ORM migrations, Go, Rust, Kotlin, C/C++, shell scripts
+  standards/             147 on-demand standards, including the full text of every rule
   agents/                19 specialized subagents
   skills/                42 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
@@ -192,7 +192,7 @@ The testing rule treats unit tests as a fallback for pure functions. A test that
 <summary><strong>How does two-tier rule loading save context?</strong></summary>
 <br>
 
-The 145 standards total 29,746 lines. Loading all of them into every conversation would burn the context window. [`rules/index.yml`](rules/index.yml) maps each standard to trigger keywords. When a task matches, e.g. "add a database migration" pulls `database.md`, only the relevant standards load.
+The 147 standards total 29,907 lines. Loading all of them into every conversation would burn the context window. [`rules/index.yml`](rules/index.yml) maps each standard to trigger keywords. When a task matches, e.g. "add a database migration" pulls `database.md`, only the relevant standards load.
 
 </details>
 

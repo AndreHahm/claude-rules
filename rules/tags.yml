@@ -5,6 +5,7 @@ tags:
   ai: Building or governing AI and LLM systems
   api: HTTP, GraphQL and realtime interface design
   architecture: System and module structure, design principles and patterns
+  c-cpp: C and C++ languages
   compliance: Legal and regulatory obligations
   concurrency: Races, locks, idempotency and safe repeated or parallel execution
   contract: Interfaces and agreements that other parties depend on
@@ -27,6 +28,7 @@ tags:
   review: Code review and review-comment handling
   rust: Rust language
   security: Threats, secrets, authentication and hardening
+  shell: Shell scripts kept in a repository
   testing: Tests, test strategy and test environments
   tooling: Shell, CLIs, accounts and local machine hygiene
   typescript: TypeScript language
