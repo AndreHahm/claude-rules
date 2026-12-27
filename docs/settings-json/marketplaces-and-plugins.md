@@ -1,6 +1,6 @@
 # Marketplaces and Plugins
 
-**TL;DR:** [`settings.json`](../../settings.json) registers one extra plugin marketplace, `aseprite-ai-artist`, and enables two plugins: `aseprite` from that marketplace and the built-in `cc-plugin-you-should-know`. The repository's own marketplace, `andres-claude-rules`, is not registered here. Its nine plugins are for installing parts of this config elsewhere, and a full install through the setup script already has all of their files.
+**TL;DR:** [`settings.json`](../../settings.json) registers one extra plugin marketplace, `aseprite-ai-artist`, and enables two plugins: `aseprite` from that marketplace and the built-in `cc-plugin-you-should-know`. The repository's own marketplace, `andres-claude-rules`, is not registered here. Its nine plugins are planned for installing parts of this config elsewhere and are not installable yet, and a full install through the setup script already has all of their files.
 
 ## Registered Marketplaces
 
@@ -36,7 +36,7 @@ In a session, `/plugin` opens the same view.
 
 The marketplace serves a different purpose than the setup script. The setup script links the whole clone into `$HOME/.claude`, so every rule, standard, skill and hook is already active. The plugins let someone take one area, such as the prose rules, without the rest. For that reason [`settings.json`](../../settings.json) neither registers this marketplace nor enables its plugins.
 
-To try the marketplace on another machine:
+None of the nine plugins is installable yet. The commands below add the marketplace and install a plugin, but the plugin loads nothing:
 
 ```bash
 claude plugin marketplace add AndreHahm/claude-rules

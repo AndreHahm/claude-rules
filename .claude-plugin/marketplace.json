@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "andres-claude-rules",
   "version": "1.0.0-alpha.0",
-  "description": "Curated bundles of rules, hooks, and standards extracted from the AndreHahm/claude-rules config. Install one slice at a time instead of the whole config.",
+  "description": "Not installable yet: loads no files. Curated bundles of rules, hooks, and standards extracted from the AndreHahm/claude-rules config. Meant for taking one slice at a time instead of the whole config, once the packs ship their files.",
   "owner": {
     "name": "AndreHahm",
     "url": "https://github.com/AndreHahm"
@@ -12,7 +12,7 @@
       "name": "compliance-pack",
       "source": "./plugins/compliance-pack",
       "version": "1.0.0-alpha.0",
-      "description": "GDPR-grade privacy, WCAG 2.2 AA+ accessibility, ePrivacy cookies, cybersecurity, anti-spam, AI compliance defaults and the standards they cite. Strictest-applicable-rule-wins policy.",
+      "description": "Not installable yet: loads no files. GDPR-grade privacy, WCAG 2.2 AA+ accessibility, ePrivacy cookies, cybersecurity, anti-spam, AI compliance defaults and the standards they cite. Strictest-applicable-rule-wins policy.",
       "category": "compliance",
       "tags": [
         "privacy",
@@ -31,7 +31,7 @@
       "name": "ts-strictness-pack",
       "source": "./plugins/ts-strictness-pack",
       "version": "1.0.0-alpha.0",
-      "description": "Maximum TypeScript strictness: immutability by default, branded types, ORM migration parity, the mutation-method-blocker hook covering 90+ patterns across 16 categories.",
+      "description": "Not installable yet: loads no files. Maximum TypeScript strictness: immutability by default, branded types, ORM migration parity, the mutation-method-blocker hook covering 90+ patterns across 16 categories.",
       "category": "language",
       "tags": [
         "typescript",
@@ -48,7 +48,7 @@
       "name": "writing-pack",
       "source": "./plugins/writing-pack",
       "version": "1.0.0-alpha.0",
-      "description": "Prose discipline for docs, commits and PRs: anti-slop structure bans, writing precision, normative keywords, tone, banned phrases and characters, no AI attribution or process language.",
+      "description": "Not installable yet: loads no files. Prose discipline for docs, commits and PRs: anti-slop structure bans, writing precision, normative keywords, tone, banned phrases and characters, no AI attribution or process language.",
       "category": "writing",
       "tags": [
         "writing",
@@ -65,7 +65,7 @@
       "name": "git-delivery-pack",
       "source": "./plugins/git-delivery-pack",
       "version": "1.0.0-alpha.0",
-      "description": "Git and pull request delivery: branch model, conventional commits, changelog, author identity, multi-account CLIs, PR comment discipline, bot review convergence, merge and force-push guards.",
+      "description": "Not installable yet: loads no files. Git and pull request delivery: branch model, conventional commits, changelog, author identity, multi-account CLIs, PR comment discipline, bot review convergence, merge and force-push guards.",
       "category": "workflow",
       "tags": [
         "git",
@@ -82,7 +82,7 @@
       "name": "security-pack",
       "source": "./plugins/security-pack",
       "version": "1.0.0-alpha.0",
-      "description": "Application and agent security: secrets management, authentication, MCP and container security, secret scanning, env file and dangerous command guards, prompt injection scanning on reads.",
+      "description": "Not installable yet: loads no files. Application and agent security: secrets management, authentication, MCP and container security, secret scanning, env file and dangerous command guards, prompt injection scanning on reads.",
       "category": "security",
       "tags": [
         "security",
@@ -100,7 +100,7 @@
       "name": "verification-pack",
       "source": "./plugins/verification-pack",
       "version": "1.0.0-alpha.0",
-      "description": "Evidence before done: verification and completion gates, found-fix scope, render gate for visible changes, TDD gate, test isolation, and guards against weakened tests and coverage exclusions.",
+      "description": "Not installable yet: loads no files. Evidence before done: verification and completion gates, found-fix scope, render gate for visible changes, TDD gate, test isolation, and guards against weakened tests and coverage exclusions.",
       "category": "quality",
       "tags": [
         "verification",
@@ -117,7 +117,7 @@
       "name": "infra-pack",
       "source": "./plugins/infra-pack",
       "version": "1.0.0-alpha.0",
-      "description": "Infrastructure and deployment: Docker dependencies, twelve-factor, Terraform testing, zero-downtime deploys, and context guards for Docker, kubectl, Terraform workspaces, AWS profiles and gcloud config.",
+      "description": "Not installable yet: loads no files. Infrastructure and deployment: Docker dependencies, twelve-factor, Terraform testing, zero-downtime deploys, and context guards for Docker, kubectl, Terraform workspaces, AWS profiles and gcloud config.",
       "category": "infrastructure",
       "tags": [
         "docker",
@@ -135,7 +135,7 @@
       "name": "knowledge-vault-pack",
       "source": "./plugins/knowledge-vault-pack",
       "version": "1.0.0-alpha.0",
-      "description": "Second-brain vault as the source of truth for agent memory: knowledge notes, superseding stale memories, project glossaries, capture queue, compile, recall and session capture hooks.",
+      "description": "Not installable yet: loads no files. Second-brain vault as the source of truth for agent memory: knowledge notes, superseding stale memories, project glossaries, capture queue, compile, recall and session capture hooks.",
       "category": "knowledge",
       "tags": [
         "knowledge",
@@ -152,7 +152,7 @@
       "name": "python-pack",
       "source": "./plugins/python-pack",
       "version": "1.0.0-alpha.0",
-      "description": "Python defaults: the Python language rule and standard, and the mutation guard for Python sources.",
+      "description": "Not installable yet: loads no files. Python defaults: the Python language rule and standard, and the mutation guard for Python sources.",
       "category": "language",
       "tags": [
         "python",

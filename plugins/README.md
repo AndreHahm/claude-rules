@@ -1,6 +1,8 @@
 # Plugins
 
-Installable bundles of files from this config, listed in the marketplace manifest [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json). Each plugin has its own README.
+Planned bundles of files from this config, listed in the marketplace manifest [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json). Each plugin has its own README.
+
+**None of them is installable yet.** Installing one from the marketplace loads nothing, because each manifest lists its files under `metadata`, which Claude Code does not read. Use the full setup from [`SETUP.md`](../SETUP.md) instead.
 
 | Plugin | What it bundles |
 |:-------|:----------------|
