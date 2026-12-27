@@ -172,7 +172,7 @@ $HOME/.claude/
     templates/           Templates for a new standard and a new checklist document
   tools/                 Command-line checkers that skills, standards and CI call
   scripts/               Status line and hook bypass helpers
-  plugins/               Installable plugin bundles listed in the marketplace manifest
+  plugins/               Planned plugin bundles, not installable yet
   tests/                 pytest suites, smoke cases, and fixtures
   examples/              Templates for the machine-local config files, copied to the root and never committed
   pyproject.toml         Python dev toolchain, locked in uv.lock
@@ -284,7 +284,7 @@ Each top-level folder documents itself:
 | [`tools/`](tools/) | [Command-line checkers](tools/README.md) |
 | [`scripts/`](scripts/) | [Session and release helpers](scripts/README.md) |
 | [`examples/`](examples/) | [Templates for machine-local config](examples/README.md) |
-| [`plugins/`](plugins/) | [Installable plugin bundles](plugins/README.md) |
+| [`plugins/`](plugins/) | [Planned plugin bundles, not installable yet](plugins/README.md) |
 
 ## Support
 
