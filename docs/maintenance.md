@@ -80,7 +80,6 @@ Quarterly tasks that keep the configuration healthy and up-to-date.
 ### Performance and token audit
 
 - [ ] Measure context size at session start with and without on-demand standards, verify savings claim in README
-- [ ] Run `rtk gain --history` to review token savings trend
 - [ ] Identify any rule or standard that loads frequently and could be merged into CLAUDE.md
 
 ---
@@ -97,4 +96,4 @@ Run these outside the quarterly schedule when specific events occur:
 | Hook causes false positive | Add the directory name to SAFE_CLEANUP (for rm of build output) or update SUSPICIOUS threshold |
 | New team member onboards | Walk through README.md workflows together, identify gaps |
 | CI failure rate spikes | Review recent hook changes, check if a new pattern is too aggressive |
-| Token costs increase unexpectedly | Run `rtk discover` to find commands not going through RTK |
+| Token costs increase unexpectedly | Run `/context` in a fresh session to see which loaded rules, standards and tool output take the most space |

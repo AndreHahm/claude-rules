@@ -7,7 +7,7 @@ set -eu
 SETUP_SCRIPT=$(basename "$0")
 SETUP_REPO=$(cd "$(dirname "$0")/../.." && pwd -P)
 UV_TARGET_SUFFIX="apple-darwin"
-BREW_TIER1="git node python rtk"
+BREW_TIER1="git node python"
 BREW_TIER2="mise poppler shellcheck"
 PLATFORM_OPTIONAL=""
 
@@ -35,15 +35,6 @@ ensure_formula() {
 platform_tier1() {
   ensure_formula git git
   ensure_formula npx node
-  if rtk_ok; then
-    present "rtk $(tool_version rtk --version)"
-  elif pending "$(rtk_label)"; then
-    if have rtk; then
-      run brew upgrade rtk
-    else
-      run brew install rtk
-    fi
-  fi
 }
 
 # The system python3 of macOS is older than the minimum; the Homebrew one is

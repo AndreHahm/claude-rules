@@ -90,7 +90,7 @@ The guide in [`docs/skills.md`](docs/skills.md#workflow-decision-guide) picks th
 
 ### Hooks
 
-115 hooks in [`hooks/`](hooks/), wired through [`settings.json`](settings.json), run before, after, or around a tool call. [`docs/hooks.md`](docs/hooks.md) lists each hook and covers the bypass channels, the block-message schema, and the steps for adding a hook.
+114 hooks in [`hooks/`](hooks/), wired through [`settings.json`](settings.json), run before, after, or around a tool call. [`docs/hooks.md`](docs/hooks.md) lists each hook and covers the bypass channels, the block-message schema, and the steps for adding a hook.
 
 ### Custom Agents
 
@@ -132,7 +132,6 @@ The `env-file-guard.py` hook adds a runtime block on Write and Edit to the same 
 ```
 $HOME/.claude/
   CLAUDE.md              Core engineering rules, always loaded
-  RTK.md                 RTK token-optimized CLI proxy reference
   settings.json          Permissions, hooks, MCP servers
   checklists/            918-item review checklist across 80 categories in 19 scoped documents, with a generated routing index
   rules/                 52 short rule cores, each linking to its full text
@@ -143,7 +142,7 @@ $HOME/.claude/
   agents/                19 specialized subagents
   skills/                42 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 115 runtime hooks
+  hooks/                 114 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite

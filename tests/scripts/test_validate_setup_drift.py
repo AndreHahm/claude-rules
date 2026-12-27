@@ -95,13 +95,13 @@ def test_a_new_row_without_an_entry_fails(drift, tmp_path):
 
 def test_a_removed_row_fails(drift, tmp_path):
     # Arrange
-    root = _tree(tmp_path, _guide(drift, drop="RTK"), _scripts(drift))
+    root = _tree(tmp_path, _guide(drift, drop="Git"), _scripts(drift))
 
     # Act
     found = drift.problems(root)
 
     # Assert
-    assert found == ["ROWS 'Use the config': 'RTK' is no longer a row of SETUP.md"]
+    assert found == ["ROWS 'Use the config': 'Git' is no longer a row of SETUP.md"]
 
 
 def test_a_word_the_scripts_no_longer_use_fails(drift, tmp_path):

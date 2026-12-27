@@ -13,7 +13,7 @@ TICK = chr(0x2713)
     [
         f"grep -n '{DASH}' README.md",
         f"command grep -E '{TICK}|failed' run.log | head -3",
-        f"make test > run.log; rtk proxy rg '{TICK}' run.log",
+        f"make test > run.log; command rg '{TICK}' run.log",
         f"(rg -c '{TICK}' run.log)",
     ],
 )

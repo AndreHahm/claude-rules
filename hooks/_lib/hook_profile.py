@@ -92,7 +92,6 @@ STANDARD_HOOKS = MINIMAL_HOOKS | frozenset(
         "gh-token-guard",
         "retro-pointer",
         "review-state-guard",
-        "rtk-rewrite",
         "subagent-brief-quality",
         "mcp-health-check",
         "workflow-guard",
