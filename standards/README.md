@@ -16,4 +16,4 @@ Every `*.md` file here except this README needs an `on_demand` entry. `validate-
 
 ## Rules and their standards
 
-Each always-loaded core in [`rules/`](../rules/) links to the standard here that carries its full text, examples and rationale. [`docs/rules.md`](../docs/rules.md) lists the cores.
+Each core in [`rules/`](../rules/) and [`rules/lang/`](../rules/lang/) links to the standard here that carries its full text, examples and rationale. [`docs/rules.md`](../docs/rules.md) lists the cores.

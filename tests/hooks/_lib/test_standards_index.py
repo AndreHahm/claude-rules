@@ -63,7 +63,11 @@ def errors_of(root: Path) -> str:
 def test_generates_all_three_sections(tmp_path: Path) -> None:
     # Arrange
     write(tmp_path, "rules/found.md", "# Found\n\n**Rule-ID:** RUL-0001\n")
-    write(tmp_path, "rules/lang/python.md", LANG_HEAD + "# Python\n\n**Rule-ID:** RUL-0002\n")
+    write(
+        tmp_path,
+        "rules/lang/python.md",
+        LANG_HEAD + "# Python\n\n**Rule-ID:** RUL-0002\n",
+    )
     write(tmp_path, "hooks/guard.py", "")
     write(tmp_path, "skills/audit/trust.md", frontmatter(id="STD-0009", name="trust"))
     write(tmp_path, "skills/audit/plain.md", "# Plain\n")
@@ -146,7 +150,11 @@ def test_rejects_an_invalid_field(
 def test_core_description_feeds_only_the_core_entries(tmp_path: Path) -> None:
     # Arrange
     write(tmp_path, "rules/found.md", "# Found\n\n**Rule-ID:** RUL-0001\n")
-    write(tmp_path, "rules/lang/python.md", LANG_HEAD + "# Python\n\n**Rule-ID:** RUL-0002\n")
+    write(
+        tmp_path,
+        "rules/lang/python.md",
+        LANG_HEAD + "# Python\n\n**Rule-ID:** RUL-0002\n",
+    )
     repo(
         tmp_path,
         {
@@ -241,7 +249,10 @@ def test_rejects_a_broken_rule_core(
 @pytest.mark.parametrize(
     ("core_text", "message"),
     [
-        ("# Python\n", "rules/lang/python.md: a language rule needs paths: frontmatter"),
+        (
+            "# Python\n",
+            "rules/lang/python.md: a language rule needs paths: frontmatter",
+        ),
         (
             "---\nname: python\n---\n",
             "rules/lang/python.md: a language rule needs paths: frontmatter",

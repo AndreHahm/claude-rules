@@ -56,7 +56,7 @@ paths:
 # Python
 ```
 
-The file name equals the standard's name: lowercase, kebab-case for multi-word names, such as [`python.md`](../rules/lang/python.md) or `c-cpp.md`. [`standards_index.py`](../hooks/_lib/standards_index.py) rejects a core in `rules/lang/` that lacks the frontmatter, has an empty list, or holds a pattern without the `**/` prefix.
+The file name equals the standard's name: lowercase, kebab-case for multi-word names, such as [`python.md`](../rules/lang/python.md) or [`c-cpp.md`](../rules/lang/c-cpp.md). [`standards_index.py`](../hooks/_lib/standards_index.py) rejects a core in [`rules/lang/`](../rules/lang) that lacks the frontmatter, has an empty list, or holds a pattern without the `**/` prefix.
 
 ## Decision Matrix
 

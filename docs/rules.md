@@ -2,7 +2,7 @@
 
 **TL;DR:** Every file under [`rules/`](../rules/) loads into every conversation as a short core that links to its full text in [`standards/`](../standards/). The table below names each rule and what it covers. Seven conditional rules and the language files are listed after it.
 
-52 rules in [`rules/`](../rules/) plus 10 in [`rules/lang/`](../rules/lang/). Every file directly under [`rules/`](../rules/) loads into every conversation as a short core, including the seven listed after the table. A file in [`rules/lang/`](../rules/lang/) opens with `paths:` frontmatter and loads only when Claude reads, writes or edits a file its patterns match. Each core keeps the obligations that change behavior on an ordinary task and links to its full text in [`standards/`](../standards/), so the always-loaded set stays at 105,076 characters across 54 files, under the 120,000-character budget CI enforces and the harness limit of 150,000.
+52 rules in [`rules/`](../rules/) plus 10 in [`rules/lang/`](../rules/lang/). Every file directly under [`rules/`](../rules/) loads into every conversation as a short core, including the seven listed after the table. A file in [`rules/lang/`](../rules/lang/) opens with `paths:` frontmatter and loads only when Claude reads, writes or edits a file its patterns match. Each core keeps the obligations that change behavior on an ordinary task and links to its full text in [`standards/`](../standards/), so the always-loaded set stays at 105,179 characters across 54 files, under the 120,000-character budget CI enforces and the harness limit of 150,000.
 
 | Rule | What it covers |
 |:-----|:---------------|
