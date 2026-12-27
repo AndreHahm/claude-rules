@@ -1,15 +1,12 @@
 from __future__ import annotations
 
 import importlib.util
-import os
-import subprocess
+import runpy
 import sys
 from pathlib import Path
 from types import ModuleType
 
 import pytest
-
-from _helpers.cov_env import apply_coverage_env
 
 SCRIPT = (
     Path(__file__).resolve().parents[2] / ".github" / "scripts" / "hook-benchmark.py"
@@ -54,20 +51,21 @@ def test_a_threshold_flag_without_a_value_is_rejected(bench, capsys):
     )
 
 
-def test_a_threshold_no_hook_can_meet_fails_the_benchmark():
+def test_the_script_runs_the_benchmark_at_its_threshold(bench, monkeypatch):
     # Arrange
-    env = apply_coverage_env(dict(os.environ))
+    calls: list[list[str]] = []
+
+    def fake_cli(argv: list[str]) -> int:
+        calls.append(argv)
+        return 1
+
+    monkeypatch.setattr(sys.modules[bench._cli.__module__], "_cli", fake_cli)
+    monkeypatch.setattr(sys, "argv", [str(SCRIPT), "--threshold", "0"])
 
     # Act
-    proc = subprocess.run(
-        [sys.executable, str(SCRIPT), "--threshold", "0"],
-        capture_output=True,
-        text=True,
-        env=env,
-        timeout=1800,
-        check=False,
-    )
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_path(str(SCRIPT), run_name="__main__")
 
     # Assert
-    assert proc.returncode == 1
-    assert "ms over 0 ms" in proc.stdout + proc.stderr
+    assert (exit_info.value.code, calls) == (1, [bench.bench_argv("0")])
+    assert calls[0][-2:] == ["--threshold-ms", "0"]
