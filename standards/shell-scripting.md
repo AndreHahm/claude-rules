@@ -7,7 +7,7 @@ tags: [shell]
 core: rules/lang/shell-scripting.md
 triggers: [shell script, bash script, sh script, .sh, shebang, "#!/usr/bin/env bash", set -e, set -euo pipefail, pipefail, errexit, nounset, shellcheck, shellcheckrc, SC2086, shfmt, bats, bats-core, trap, mktemp, posix sh, dash, word splitting, quoting]
 enforced-by: [hooks/stop-format-typecheck.py, hooks/immutability-analyzers.py]
-version: 1.0.0
+version: 1.0.1
 ---
 
 # Shell Scripting
@@ -23,7 +23,7 @@ This file covers writing shell scripts that live in a repository. How Claude run
 
 - Every bash script starts with `set -euo pipefail`. In bash 5.2, `help set` describes the three: `-e` exits "immediately if a command exits with a non-zero status", `-u` treats "unset variables as an error when substituting", and with `pipefail` "the return value of a pipeline is the status of the last command to exit with a non-zero status".
 - `set -e` does not stop the script everywhere. A failing command keeps the script running inside an `if` or `while` condition, in a `&&` or `||` list, and anywhere inside a function called from such a context. Check the exit status of a critical command explicitly.
-- Not every `sh` supports `pipefail`: dash 0.5, the `/bin/sh` of Ubuntu, rejects `set -o pipefail`. In a POSIX script, avoid pipelines whose failure matters, or check each step.
+- Not every `sh` supports `pipefail`: dash 0.5.12, the `/bin/sh` of Ubuntu 24.04, rejects `set -o pipefail`, while dash 0.5.13 accepts it. A POSIX script runs on whichever `sh` the host ships, so it cannot rely on `pipefail`: avoid pipelines whose failure matters, or check each step.
 
 ## Quoting
 
