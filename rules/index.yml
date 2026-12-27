@@ -157,6 +157,10 @@ always_loaded:
     triggers: [write, writing, text, prose, message, comment, description, rule, standard, precision, pr description, code comment, error message]
 
 lang:
+  c-cpp:
+    path: rules/lang/c-cpp.md
+    description: C and C++ on GCC and Clang. C23 and C++23 as the default for new code, CMake with presets and an exported compilation database, warnings as errors, clang-format and clang-tidy from project config, ASan and UBSan in test builds with TSan in a separate build, RAII and smart pointers, undefined behavior, bounds and integer overflow, GoogleTest or Catch2
+    triggers: [c, c++, cpp, cxx, c23, c++23, c17, c++20, gcc, g++, clang, clang++, cmake, cmakelists, "CMakePresets.json", compile_commands.json, clang-format, clang-tidy, sanitizer, asan, ubsan, tsan, address sanitizer, undefined behavior, raii, unique_ptr, shared_ptr, header, googletest, gtest, catch2]
   go:
     path: rules/lang/go.md
     description: Go linting, error handling with errors.Is and errors.As, context propagation, concurrency with errgroup, slices and maps, generics, testing, build tags
@@ -177,6 +181,10 @@ lang:
     path: rules/lang/rust.md
     description: Rust strictness, ownership and lifetimes, error handling with thiserror and anyhow, async with Tokio, performance, unsafe with SAFETY comments, testing
     triggers: [rust, cargo, clippy, tokio, anyhow, thiserror, lifetime, ownership, borrow checker, miri]
+  shell-scripting:
+    path: rules/lang/shell-scripting.md
+    description: Writing bash and POSIX sh scripts. Deliberate shebang, strict mode with set -euo pipefail and where set -e does not stop a script, quoting every expansion, mktemp with a cleanup trap, guarded recursive deletes, ShellCheck clean with narrow directives, shfmt from project config, GNU versus BSD tools, bats-core tests
+    triggers: [shell script, bash script, sh script, ".sh", shebang, "#!/usr/bin/env bash", set -e, set -euo pipefail, pipefail, errexit, nounset, shellcheck, shellcheckrc, "SC2086", shfmt, bats, bats-core, trap, mktemp, posix sh, dash, word splitting, quoting]
   typescript-immutability:
     path: rules/lang/typescript-immutability.md
     description: Immutability rule for TypeScript (no push/pop/sort/splice, readonly ladder), mutation surface covered by mutation-method-blocker hook, DOM/Web API stance, withdrawn Records and Tuples proposal, ES2024+ non-mutating replacements (toSorted, toReversed, with, Set composition, iterator helpers, Object.groupBy), auto-allowed scopes, CI SARIF snippets, Date and Time handling with Temporal
@@ -271,6 +279,10 @@ on_demand:
     path: standards/browser-testing.md
     description: Playwright test architecture, page objects, visual regression, accessibility tree testing, responsive testing, Core Web Vitals measurement, cookie management, CI configuration
     triggers: [browser, playwright, e2e, visual regression, screenshot, viewport, responsive, core web vitals, lighthouse, cwv, lcp, cls, inp, page object, axe, browser test]
+  c-cpp:
+    path: standards/c-cpp.md
+    description: C and C++ on GCC and Clang. C23 and C++23 as the default for new code, CMake with presets and an exported compilation database, warnings as errors, clang-format and clang-tidy from project config, ASan and UBSan in test builds with TSan in a separate build, RAII and smart pointers, undefined behavior, bounds and integer overflow, GoogleTest or Catch2
+    triggers: [c, c++, cpp, cxx, c23, c++23, c17, c++20, gcc, g++, clang, clang++, cmake, cmakelists, "CMakePresets.json", compile_commands.json, clang-format, clang-tidy, sanitizer, asan, ubsan, tsan, address sanitizer, undefined behavior, raii, unique_ptr, shared_ptr, header, googletest, gtest, catch2]
   caching:
     path: standards/caching.md
     description: Cache strategies, invalidation, thundering herd prevention, warming, sizing, eviction policies
@@ -691,6 +703,10 @@ on_demand:
     path: standards/shell-and-tools.md
     description: Full text of the global External Tools section. Tool installation checks, rate limits, local binaries over Docker, clone over fetch, per-command account selection, agent-browser, alias and PATH implementation traps, zsh special parameters and modifiers and globs, single-quoted heredoc payloads, authoring command-like files with the Write tool
     triggers: [shell, zsh, bash, alias, heredoc, command -v, glob, no matches found, gh auth token, rate limit, docker, brew, pnpm, external tool, cli]
+  shell-scripting:
+    path: standards/shell-scripting.md
+    description: Writing bash and POSIX sh scripts. Deliberate shebang, strict mode with set -euo pipefail and where set -e does not stop a script, quoting every expansion, mktemp with a cleanup trap, guarded recursive deletes, ShellCheck clean with narrow directives, shfmt from project config, GNU versus BSD tools, bats-core tests
+    triggers: [shell script, bash script, sh script, ".sh", shebang, "#!/usr/bin/env bash", set -e, set -euo pipefail, pipefail, errexit, nounset, shellcheck, shellcheckrc, "SC2086", shfmt, bats, bats-core, trap, mktemp, posix sh, dash, word splitting, quoting]
   smart-questions:
     path: standards/smart-questions.md
     description: Question and report quality across all dialogue directions, self-investigation gate, XY-aware framing, one blocking question format, mandatory recommendation when presenting a choice, ship the question, symptom-first status reports, Tatham bug-report essentials, subagent briefing requirements, FIXED/RESOLVED/DONE loop closure
