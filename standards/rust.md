@@ -1,13 +1,13 @@
 ---
-id: STD-0082
+id: RUL-0059
 name: rust
 description: Rust strictness, ownership and lifetimes, error handling with thiserror and anyhow, async with Tokio, performance, unsafe with SAFETY comments, testing
-kind: domain
+kind: rule
 tags: [rust]
-core: null
+core: rules/lang/rust.md
 triggers: [rust, cargo, clippy, tokio, anyhow, thiserror, lifetime, ownership, borrow checker, miri]
 enforced-by: []
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Rust

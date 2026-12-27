@@ -157,6 +157,14 @@ always_loaded:
     triggers: [write, writing, text, prose, message, comment, description, rule, standard, precision, pr description, code comment, error message]
 
 lang:
+  go:
+    path: rules/lang/go.md
+    description: Go linting, error handling with errors.Is and errors.As, context propagation, concurrency with errgroup, slices and maps, generics, testing, build tags
+    triggers: [go, golang, gofmt, golangci-lint, staticcheck, errgroup, goroutine, channel, go.mod]
+  kotlin:
+    path: rules/lang/kotlin.md
+    description: Kotlin on the JVM. Gradle with the Kotlin DSL, strictness, null handling with Kotlin types, immutability, coroutines, virtual threads, JUnit 5 and Kotest, Spring constructor injection
+    triggers: [kotlin, jvm, gradle, spring, junit, kotest, coroutine, virtual thread, jmh, mockk]
   orm-migrations:
     path: rules/lang/orm-migrations.md
     description: "Consolidated ORM migrations rule covering Prisma, TypeORM, Drizzle, Sequelize, and MikroORM. Cross-cutting principles (schema-vs-migration parity, schema sync strategy hierarchy with push/sync banned outside dev, idempotent DDL with IF NOT EXISTS, explicit index names, transactional migrations, migration ordering, down-migration semantics, service-layer boundary, no raw SQL from app code, API boundary DTOs, schema completeness with createdAt/updatedAt/deletedAt/companyId/FK indexes, unmanaged objects). Per-ORM sections show exact syntax for parity, index naming, schema completeness, verification (migrate diff, probe migration, drizzle-kit generate, mikro-orm migration:create --dry-run), down migrations, transactions, and raw-query escape hatches. MikroORM-specific: Data Mapper plus Unit of Work, entity discovery via entities and entitiesTs, @mikro-orm/migrations Migrator extension, transactional and allOrNothing wrappers, schema:fresh banned outside dev, EntityManager.fork() per request, soft-delete via @Filter decorator"
@@ -165,6 +173,10 @@ lang:
     path: rules/lang/python.md
     description: Python 2026 tooling stack (uv, ruff, pyright, mypy strict or ty, pytest with auto async mode), src project layout, full type hints with Protocol-based structural subtyping, no Any, frozen dataclasses with slots for immutability parity with TypeScript readonly rules, Pydantic v2 validation at boundaries, asyncio with TaskGroup, structured logging, common pitfalls
     triggers: [python, py, py3, python3, uv, uv.lock, uv add, uv sync, uv run, ruff, ruff check, ruff format, mypy, mypy strict, pyright, ty type checker, pyrefly, pytest, pytest-asyncio, asyncio_mode, pyproject, pyproject.toml, asyncio, "asyncio.TaskGroup", anyio, pydantic, pydantic v2, fastapi, django, flask, sqlalchemy, src layout, dataclass, "frozen=True", "slots=True", "Protocol", "TypeGuard", "TypeIs", "ParamSpec", "Self", "LiteralString", hypothesis, faker, structlog]
+  rust:
+    path: rules/lang/rust.md
+    description: Rust strictness, ownership and lifetimes, error handling with thiserror and anyhow, async with Tokio, performance, unsafe with SAFETY comments, testing
+    triggers: [rust, cargo, clippy, tokio, anyhow, thiserror, lifetime, ownership, borrow checker, miri]
   typescript-immutability:
     path: rules/lang/typescript-immutability.md
     description: Immutability rule for TypeScript (no push/pop/sort/splice, readonly ladder), mutation surface covered by mutation-method-blocker hook, DOM/Web API stance, withdrawn Records and Tuples proposal, ES2024+ non-mutating replacements (toSorted, toReversed, with, Set composition, iterator helpers, Object.groupBy), auto-allowed scopes, CI SARIF snippets, Date and Time handling with Temporal
@@ -479,10 +491,6 @@ on_demand:
     path: standards/infrastructure.md
     description: IaC, networking, container orchestration, CI/CD pipeline design, cloud architecture, DORA metrics, cost allocation
     triggers: [infrastructure, terraform, kubernetes, docker, aws, gcp, cloud, deploy, ci, cd, helm, github actions, workflow, runs-on, runner, harden-runner, concurrency, cancel-in-progress, action pin]
-  jvm:
-    path: standards/jvm.md
-    description: Kotlin on the JVM. Gradle with the Kotlin DSL, strictness, null handling with Kotlin types, immutability, coroutines, virtual threads, JUnit 5 and Kotest, Spring constructor injection
-    triggers: [kotlin, jvm, gradle, spring, junit, kotest, coroutine, virtual thread, jmh, mockk]
   knowledge-notes:
     path: standards/knowledge-notes.md
     description: Specification for notes written to be retrieved by an agent. Fixed "For future agent" preamble, required frontmatter, recency stamps, verbatim sources, typed edges, confidence levels, anti-fabrication. Freshness policy with the timeless/snapshot/pointer trichotomy and FRESH-1 through FRESH-4. Bi-temporal timeline entries that append instead of overwriting. Selective linking. The boundary against duplicating repository truth. Memory compile contract with budget and demotion. Transcript ingest obligations for speaker attribution, confidence, retention, and credentials.
@@ -491,6 +499,10 @@ on_demand:
     path: standards/knowledge-single-source.md
     description: Full text of the global Knowledge Single Source of Truth section. Vault as source of truth when SECOND_BRAIN_VAULT is set, memory directory compiled from it, memory-write guard, automatic retrieval hooks
     triggers: [vault, second brain, memory, memory compile, memory file, "MEMORY.md", "SECOND_BRAIN_VAULT"]
+  kotlin:
+    path: standards/kotlin.md
+    description: Kotlin on the JVM. Gradle with the Kotlin DSL, strictness, null handling with Kotlin types, immutability, coroutines, virtual threads, JUnit 5 and Kotest, Spring constructor injection
+    triggers: [kotlin, jvm, gradle, spring, junit, kotest, coroutine, virtual thread, jmh, mockk]
   language:
     path: standards/language.md
     description: Response language enforcement, all output in English regardless of user input language

@@ -1,16 +1,16 @@
 ---
-id: STD-0084
-name: jvm
+id: RUL-0060
+name: kotlin
 description: Kotlin on the JVM. Gradle with the Kotlin DSL, strictness, null handling with Kotlin types, immutability, coroutines, virtual threads, JUnit 5 and Kotest, Spring constructor injection
-kind: domain
-tags: [jvm]
-core: null
+kind: rule
+tags: [kotlin]
+core: rules/lang/kotlin.md
 triggers: [kotlin, jvm, gradle, spring, junit, kotest, coroutine, virtual thread, jmh, mockk]
 enforced-by: []
-version: 1.1.0
+version: 1.2.0
 ---
 
-# JVM with Kotlin
+# Kotlin
 
 Standards for Kotlin code targeting the JVM. Applies to Kotlin 1.9+ on a JDK 17+ runtime.
 

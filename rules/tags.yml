@@ -15,8 +15,8 @@ tags:
   go: Go language
   i18n: Internationalization and localization
   infrastructure: Containers, deployment, IaC and runtime environments
-  jvm: Kotlin and other JVM languages
   knowledge: Notes, memory, glossaries and the knowledge vault
+  kotlin: Kotlin language
   messaging: Queues, events and distributed delivery
   mobile: Mobile app development
   observability: Logging, metrics, tracing and SRE practice

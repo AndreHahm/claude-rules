@@ -1,13 +1,13 @@
 ---
-id: STD-0083
+id: RUL-0058
 name: go
 description: Go linting, error handling with errors.Is and errors.As, context propagation, concurrency with errgroup, slices and maps, generics, testing, build tags
-kind: domain
+kind: rule
 tags: [go]
-core: null
+core: rules/lang/go.md
 triggers: [go, golang, gofmt, golangci-lint, staticcheck, errgroup, goroutine, channel, go.mod]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Go
