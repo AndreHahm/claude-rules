@@ -1669,10 +1669,11 @@
     },
     "browserbase": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "@browserbasehq/mcp@3.0.0"
       ],
-      "command": "npx",
+      "command": "pnpm",
       "env": {
         "BROWSERBASE_API_KEY": "${BROWSERBASE_API_KEY}"
       },
@@ -1685,37 +1686,41 @@
     },
     "cloudflare": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "@cloudflare/mcp-server-cloudflare@0.2.0"
       ],
-      "command": "npx",
+      "command": "pnpm",
       "env": {
         "CLOUDFLARE_API_TOKEN": "${CLOUDFLARE_API_TOKEN}"
       }
     },
     "discord": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "discord-mcp@2.4.0"
       ],
-      "command": "npx",
+      "command": "pnpm",
       "env": {
         "DISCORD_TOKEN": "${DISCORD_TOKEN}"
       }
     },
     "docker": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "mcp-server-docker@1.0.0"
       ],
-      "command": "npx"
+      "command": "pnpm"
     },
     "exa-web-search": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "exa-mcp-server@3.7.0"
       ],
-      "command": "npx",
+      "command": "pnpm",
       "env": {
         "EXA_API_KEY": "${EXA_API_KEY}"
       },
@@ -1723,10 +1728,11 @@
     },
     "fal-ai": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "fal-ai-mcp-server@2.1.4"
       ],
-      "command": "npx",
+      "command": "pnpm",
       "env": {
         "FAL_KEY": "${FAL_KEY}"
       },
@@ -1738,18 +1744,20 @@
     },
     "filesystem": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "@modelcontextprotocol/server-filesystem@2.6.0",
         "/tmp"
       ],
-      "command": "npx"
+      "command": "pnpm"
     },
     "firecrawl": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "firecrawl-mcp@3.47.0"
       ],
-      "command": "npx",
+      "command": "pnpm",
       "env": {
         "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"
       }
@@ -1763,27 +1771,30 @@
     },
     "kubernetes": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "mcp-server-kubernetes@4.2.5"
       ],
-      "command": "npx"
+      "command": "pnpm"
     },
     "langsmith": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "langsmith-mcp-server@0.1.7"
       ],
-      "command": "npx",
+      "command": "pnpm",
       "env": {
         "LANGSMITH_API_KEY": "${LANGSMITH_API_KEY}"
       }
     },
     "lighthouse": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "lighthouse-mcp@0.1.23"
       ],
-      "command": "npx"
+      "command": "pnpm"
     },
     "linear": {
       "type": "http",
@@ -1791,10 +1802,11 @@
     },
     "memory": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "@modelcontextprotocol/server-memory@2.2.4"
       ],
-      "command": "npx"
+      "command": "pnpm"
     },
     "mermaid-chart": {
       "type": "http",
@@ -1806,37 +1818,41 @@
     },
     "obsidian": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "obsidian-mcp-server@3.11.0"
       ],
-      "command": "npx",
+      "command": "pnpm",
       "env": {
         "OBSIDIAN_VAULT_PATH": "${OBSIDIAN_VAULT_PATH}"
       }
     },
     "ollama": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "ollama-mcp-server@1.1.0"
       ],
-      "command": "npx"
+      "command": "pnpm"
     },
     "perplexity": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "perplexity-mcp@0.2.3"
       ],
-      "command": "npx",
+      "command": "pnpm",
       "env": {
         "PERPLEXITY_API_KEY": "${PERPLEXITY_API_KEY}"
       }
     },
     "playwright": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "@playwright/mcp@0.0.88"
       ],
-      "command": "npx"
+      "command": "pnpm"
     },
     "qdrant": {
       "args": [
@@ -1859,10 +1875,11 @@
     },
     "resend": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "mcp-server-resend@1.0.1"
       ],
-      "command": "npx",
+      "command": "pnpm",
       "env": {
         "RESEND_API_KEY": "${RESEND_API_KEY}"
       }
@@ -1879,10 +1896,11 @@
     },
     "sequential-thinking": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "@modelcontextprotocol/server-sequential-thinking@2.2.2"
       ],
-      "command": "npx"
+      "command": "pnpm"
     },
     "supabase": {
       "type": "http",
@@ -1890,10 +1908,11 @@
     },
     "todoist": {
       "args": [
-        "-y",
+        "--silent",
+        "dlx",
         "todoist-mcp-server@1.0.7"
       ],
-      "command": "npx",
+      "command": "pnpm",
       "env": {
         "TODOIST_API_TOKEN": "${TODOIST_API_TOKEN}"
       }

@@ -125,9 +125,10 @@ class Machine:
         self.stub(name, f'echo "{name} {version}"')
 
     def present_tier1(self) -> None:
-        for name in ("curl", "npx"):
+        for name in ("curl", "npm"):
             self.tool(name, "1.4.0")
         self.tool("uv", UV_PIN)
+        self.tool("pnpm", PNPM_PIN)
 
     def present_tier2(self) -> None:
         self.stub("dpkg", "exit 0")
@@ -135,8 +136,7 @@ class Machine:
             self.tool(name, "1.0.0")
         self.stub(
             "mise",
-            'case "$1" in ls) exit 0 ;; exec) shift 2; '
-            f'if [ "$1" = pnpm ]; then echo {PNPM_PIN}; fi ;; esac',
+            'case "$1" in ls) exit 0 ;; esac',
         )
 
     def run(
@@ -393,8 +393,7 @@ def test_update_moves_a_release_tool_to_the_newest_release(linux, installed, exp
     linux.present_tier2()
     linux.stub(
         "mise",
-        f'case "$1" in --version) echo "{installed} linux-x64" ;; ls) exit 0 ;; '
-        f'exec) shift 2; if [ "$1" = pnpm ]; then echo {PNPM_PIN}; fi ;; esac',
+        f'case "$1" in --version) echo "{installed} linux-x64" ;; ls) exit 0 ;; esac',
     )
     linux.stub("curl", 'echo "https://github.com/jdx/mise/releases/tag/v2026.12.1"')
 
@@ -419,6 +418,68 @@ def test_the_uv_pin_comes_from_pyproject(linux):
     # Assert
     assert f"missing  uv 9.9.9, found {UV_PIN}" in result.stdout
     assert "+ uv self update 9.9.9" in result.stdout
+
+
+def test_install_puts_pnpm_at_the_pin_into_local_bin(linux):
+    # Arrange
+    linux.present_tier1()
+    (linux.bin / "pnpm").unlink()
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert f"missing  pnpm {PNPM_PIN} in {linux.home}/.local/bin, found none" in (
+        result.stdout
+    )
+    assert (
+        f"+ npm install --global --prefix {linux.home}/.local pnpm@{PNPM_PIN}"
+        in result.stdout
+    )
+
+
+def test_a_pnpm_off_the_pin_is_replaced(linux):
+    # Arrange
+    linux.present_tier1()
+    linux.tool("pnpm", "1.0.0")
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert f"missing  pnpm {PNPM_PIN} in {linux.home}/.local/bin, found 1.0.0" in (
+        result.stdout
+    )
+
+
+@pytest.mark.parametrize("version", [PNPM_PIN, "999.0.0"])
+def test_a_pnpm_at_or_above_the_pin_is_left_alone(linux, version):
+    # Arrange
+    linux.present_tier1()
+    linux.tool("pnpm", version)
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert f"present  pnpm {version}" in result.stdout
+    assert "npm install" not in result.stdout
+
+
+def test_the_pnpm_version_is_read_outside_the_clone(linux):
+    # Arrange
+    linux.present_tier1()
+    linux.stub(
+        "pnpm",
+        f"if [ -f package.json ]; then echo {PNPM_PIN}; else echo 1.0.0; fi",
+    )
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert "found 1.0.0" in result.stdout
 
 
 def test_a_moved_pin_stops_the_script(linux):
@@ -454,7 +515,6 @@ def test_dev_adds_the_tier_2_tools(linux):
         "missing  mise, newest release",
         "missing  libatomic1",
         "missing  ssh-keygen, from apt: openssh-client",
-        f"pnpm {PNPM_PIN}",
     ):
         assert (line in plain.stdout, line in dev.stdout) == (False, True)
     assert "+ mise exec -- make install" in dev.stdout
@@ -631,11 +691,11 @@ def test_an_asset_missing_from_the_checksum_file_stops(linux, tmp_path):
 
 CATALOG = {
     "mcpServers": {
-        "github": {"command": "npx", "env": {"TOKEN": "${GITHUB_TOKEN}"}},
+        "github": {"command": "pnpm", "env": {"TOKEN": "${GITHUB_TOKEN}"}},
         "linear": {"type": "http", "url": "https://mcp.linear.app/mcp"},
     }
 }
-ADD_GITHUB = 'claude mcp add-json --scope user github {"command":"npx","env":{"TOKEN":"${GITHUB_TOKEN}"}}'
+ADD_GITHUB = 'claude mcp add-json --scope user github {"command":"pnpm","env":{"TOKEN":"${GITHUB_TOKEN}"}}'
 ADD_LINEAR = 'claude mcp add-json --scope user linear {"type":"http","url":"https://mcp.linear.app/mcp"}'
 
 

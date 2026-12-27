@@ -21,7 +21,8 @@ ROWS: dict[str, dict[str, tuple[str, ...]]] = {
         "Claude Code": (),
         "Git": ("git",),
         "Python as `python3` on `PATH`": ("python3",),
-        "Node with `npx`": ("npx",),
+        "Node with `npm`": ("npm",),
+        "pnpm": ("pnpm",),
         "uv with `uvx`": ("uv",),
     },
     "Develop the repository": {
@@ -29,7 +30,6 @@ ROWS: dict[str, dict[str, tuple[str, ...]]] = {
         "mise, recommended": ("mise",),
         "Python, Node and actionlint": ("mise install",),
         "uv": ("uv",),
-        "pnpm": ("pnpm",),
         "poppler": ("pdftoppm",),
         "Image downscaler": ("ImageMagick",),
         "ShellCheck": ("shellcheck",),

@@ -261,6 +261,15 @@ ensure_uv() {
   cp "$SETUP_TMP/uv-$setup_target/uv" "$SETUP_TMP/uv-$setup_target/uvx" "$HOME/.local/bin/"
 }
 
+ensure_pnpm() {
+  setup_have=$(cd "$HOME" && tool_version pnpm --version)
+  if [ -n "$setup_have" ] && version_ge "$setup_have" "$PIN_PNPM"; then
+    present "pnpm $setup_have"
+  elif pending "pnpm $PIN_PNPM in $HOME/.local/bin, found ${setup_have:-none}"; then
+    run npm install --global --prefix "$HOME/.local" "pnpm@$PIN_PNPM"
+  fi
+}
+
 # The config links: every tracked top-level entry of the clone except the
 # dotfiles, linked into $HOME/.claude, so build output and ignored files stay
 # out. A real file or folder in the way moves to a backup folder.
@@ -367,12 +376,6 @@ ensure_dev_env() {
   elif pending "Python $PIN_PYTHON, Node $PIN_NODE and actionlint from .mise.toml"; then
     run mise install
   fi
-  setup_have=$(mise exec -- pnpm --version 2>/dev/null | first_version || true)
-  if [ "$setup_have" = "$PIN_PNPM" ]; then
-    present "pnpm $PIN_PNPM"
-  elif pending "pnpm $PIN_PNPM, found ${setup_have:-none}"; then
-    run mise exec -- npm install --global "pnpm@$PIN_PNPM"
-  fi
   if [ "$SETUP_PHASE" = apply ]; then
     log "==> sync .venv and node_modules from the lockfiles"
     run mise exec -- make install
@@ -419,6 +422,7 @@ update_clone() {
 run_steps() {
   platform_tier1
   ensure_uv
+  ensure_pnpm
   platform_python
   ensure_links
   ensure_mcp_servers

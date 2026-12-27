@@ -98,7 +98,7 @@ release_tool() {
 platform_tier1() {
   ensure_pkg git git
   ensure_pkg curl curl ca-certificates
-  ensure_pkg npx nodejs npm
+  ensure_pkg npm nodejs npm
 }
 
 # The system python3 of Ubuntu 24.04 is 3.12; uv installs the pinned one as

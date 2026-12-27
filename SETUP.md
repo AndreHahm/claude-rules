@@ -43,12 +43,13 @@ macOS and Linux. The Linux commands name the Debian and Ubuntu package; other di
 | Claude Code | Latest | [Claude Code setup](https://code.claude.com/docs/en/setup) | [Claude Code setup](https://code.claude.com/docs/en/setup) |
 | Git | Any current release | `xcode-select --install` | `sudo apt install git` |
 | Python as `python3` on `PATH` | `requires-python` in [`pyproject.toml`](pyproject.toml) | `brew install python`, since the system `python3` is older | `uv python install <version> --default`, with the version from [`.mise.toml`](.mise.toml), when the system `python3` is older |
-| Node with `npx` | Any current release | `brew install node` | `sudo apt install nodejs npm` |
+| Node with `npm` | Any current release | `brew install node` | `sudo apt install nodejs npm` |
+| pnpm | `packageManager` in [`package.json`](package.json) or newer; in the clone pnpm switches itself to that exact version | `npm install --global --prefix ~/.local pnpm@<version>` | `npm install --global --prefix ~/.local pnpm@<version>`, so the apt `npm` never writes to `/usr/local` |
 | uv with `uvx` | `required-version` in [`pyproject.toml`](pyproject.toml) | The release archive from [astral-sh/uv](https://github.com/astral-sh/uv/releases), unpacked into `~/.local/bin` | The release archive from [astral-sh/uv](https://github.com/astral-sh/uv/releases), unpacked into `~/.local/bin` |
 
 Every hook and the status line run as `python3` from [`settings.json`](settings.json), so the `python3` that comes first on `PATH` is the one that counts. Ubuntu 24.04 ships Python 3.12, which is below the minimum; `uv python install --default` puts a newer `python3` into `~/.local/bin`, which must come before `/usr/bin` on `PATH`.
 
-Node and uv start the stdio MCP servers of the catalog, through `npx` and `uvx`.
+pnpm and uv start the stdio MCP servers of the catalog, through `pnpm --silent dlx` and `uvx`; `--silent` keeps pnpm's progress output off the server's stdout, which carries the MCP messages. pnpm runs on the Node above, so Node stays a requirement. The script installs pnpm into `~/.local/bin`, next to uv, which must come before `/usr/bin` on `PATH`.
 
 ### Link the config
 
@@ -100,14 +101,13 @@ claude mcp list
 | mise, recommended | Latest | `brew install mise` | The release archive from [jdx/mise](https://github.com/jdx/mise/releases) |
 | Python, Node and actionlint | [`.mise.toml`](.mise.toml) | `mise install` in the clone | `sudo apt install libatomic1`, which the Node build needs, then `mise install` in the clone |
 | uv | `required-version` in [`pyproject.toml`](pyproject.toml) | `uv self update <version>` | `uv self update <version>` |
-| pnpm | `packageManager` in [`package.json`](package.json) | `mise exec -- npm install --global pnpm@<version>` | `mise exec -- npm install --global pnpm@<version>`, never the apt `npm`, which writes to `/usr/local` |
 | poppler | Any current release | `brew install poppler` | `sudo apt install poppler-utils` |
 | Image downscaler | Any | Not needed, `sips` is built in | `sudo apt install imagemagick` |
 | ShellCheck | Any current release | `brew install shellcheck` | `sudo apt install shellcheck` |
 | ssh-keygen | Any | Not needed, it is built in | `sudo apt install openssh-client` |
 | Python tools: pytest, ruff, mypy, yamllint, zizmor, prek | The `dev` group of [`pyproject.toml`](pyproject.toml) | `make install` | `make install` |
 
-[`.mise.toml`](.mise.toml) is the only pin for Python, Node and actionlint, and CI reads its versions from there. Activate mise in your shell profile with the `mise activate` line for your shell, so `make` finds the pinned Node and pnpm; without it, prefix each command with `mise exec --`. Without mise, `uv python install <version>` gives the Python, Node comes from any source that matches the major version, and actionlint is the release binary from [rhysd/actionlint](https://github.com/rhysd/actionlint/releases); `make lint-actions` skips with a notice when actionlint is missing.
+[`.mise.toml`](.mise.toml) is the only pin for Python, Node and actionlint, and CI reads its versions from there. Activate mise in your shell profile with the `mise activate` line for your shell, so `make` finds the pinned Node and the pnpm from [Use the config](#use-the-config); without it, prefix each command with `mise exec --`. Without mise, `uv python install <version>` gives the Python, Node comes from any source that matches the major version, and actionlint is the release binary from [rhysd/actionlint](https://github.com/rhysd/actionlint/releases); `make lint-actions` skips with a notice when actionlint is missing.
 
 `make install` runs `uv sync --locked` on the Python that `.mise.toml` names and `pnpm install --frozen-lockfile --ignore-scripts`, so `.venv` and `node_modules` match [`uv.lock`](uv.lock) and [`pnpm-lock.yaml`](pnpm-lock.yaml) exactly. The Node toolchain exists only to run `markdownlint-cli2` for `make lint-md`.
 
@@ -178,7 +178,7 @@ A contributor then runs `make test-all`, the same gate CI runs.
 | Symptom | Cause and fix |
 |:--------|:--------------|
 | `Required uv version ... does not match the running version` | uv is not at the pin. Run `uv self update <version>` with the `required-version` of `pyproject.toml`; a uv from Homebrew updates through `brew upgrade uv` |
-| `pnpm: command not found` on Node 26 | Node 26 no longer bundles corepack. Install the `packageManager` version of pnpm with `mise exec -- npm install --global` |
+| `pnpm: command not found` | Node 26 no longer bundles corepack, and the stdio MCP servers fail to start without pnpm. Rerun the install script, or run `npm install --global --prefix ~/.local pnpm@<version>` with the `packageManager` version, and put `~/.local/bin` on `PATH` |
 | A hook fails with a syntax or import error on macOS | The system `python3` is first on `PATH`. Put the Homebrew `bin` folder before `/usr/bin` |
 | A hook fails the same way on Ubuntu | `/usr/bin/python3` is 3.12. Run `uv python install <version> --default` and put `~/.local/bin` before `/usr/bin` |
 | `make lint-actions` prints a skip notice | actionlint is missing. Run `mise install` in the clone |
