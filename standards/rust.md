@@ -7,7 +7,7 @@ tags: [rust]
 core: rules/lang/rust.md
 triggers: [rust, cargo, clippy, tokio, anyhow, thiserror, lifetime, ownership, borrow checker, miri]
 enforced-by: []
-version: 1.2.0
+version: 1.3.0
 ---
 
 # Rust
@@ -18,6 +18,7 @@ version: 1.2.0
 - `clippy::pedantic` in CI; selectively allow noisy lints in code with rationale
 - `cargo deny` for license, advisory, and duplicate dependency checks
 - `rust-toolchain.toml` pins the toolchain so every contributor builds the same way
+- New crates set `edition = "2024"`, the newest stable edition, available since Rust 1.85. Every crate declares the oldest toolchain it supports in the `rust-version` field of `[package]`, as the [Cargo reference](https://doc.rust-lang.org/cargo/reference/rust-version.html) describes
 
 ## Ownership and Lifetimes
 
