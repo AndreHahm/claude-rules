@@ -21,9 +21,10 @@ Rerun the same script with `update` to pull the repository and bring every manag
 
 | Command | What it does |
 |:--------|:-------------|
-| `install` | Installs every missing tool of [Use the config](#use-the-config) except Claude Code itself, links the repository into `$HOME/.claude` and runs the [Verify](#verify) command |
+| `install` | Installs every missing tool of [Use the config](#use-the-config) except Claude Code itself, links the repository into `$HOME/.claude` and runs the [Verify](#verify) command. It registers no MCP server unless `--mcp` names some |
 | `update` | Refuses a dirty tree and runs `git pull --ff-only` first, because the pull can move a pin; then upgrades the tools the script manages, relinks and verifies again |
 | `--dev` | Adds every tool of [Develop the repository](#develop-the-repository), then `make install` and `prek install` |
+| `--mcp NAMES` | Registers the named servers of the MCP catalog at user scope, comma-separated, such as `--mcp github,playwright`. See [Register the MCP servers](#register-the-mcp-servers) |
 | `--dry-run` | Prints every command it would run and changes nothing |
 | `--yes` | Skips the one confirmation before the first change |
 
@@ -47,7 +48,7 @@ macOS and Linux. The Linux commands name the Debian and Ubuntu package; other di
 
 Every hook and the status line run as `python3` from [`settings.json`](settings.json), so the `python3` that comes first on `PATH` is the one that counts. Ubuntu 24.04 ships Python 3.12, which is below the minimum; `uv python install --default` puts a newer `python3` into `~/.local/bin`, which must come before `/usr/bin` on `PATH`.
 
-Node and uv start the MCP servers in [`settings.json`](settings.json), through `npx` and `uvx`.
+Node and uv start the stdio MCP servers of the catalog, through `npx` and `uvx`.
 
 ### Link the config
 
@@ -66,6 +67,30 @@ done
 ```
 
 The rules and skills load in the next Claude Code session you open.
+
+### Register the MCP servers
+
+Nothing in this config needs an MCP server: the rules, skills, hooks and agents work without one. `mcpServers` in [`settings.json`](settings.json) is an optional catalog of 41 servers, and Claude Code does not load MCP servers from a settings file. It reads servers for all your projects from `$HOME/.claude.json`, where `claude mcp add-json --scope user` puts them.
+
+The scripts register no server by default. Name the ones you want with `--mcp`, on `install` or `update`:
+
+```bash
+scripts/setup/install-linux.sh install --mcp github,playwright
+```
+
+The script adds each named server that is not registered yet and leaves one you already have under the same name as it is. A name outside the catalog stops the script before it changes anything, and so does `--mcp` without the `claude` CLI on `PATH`. `${VAR}` references are stored as written, so no credential reaches the file.
+
+To do the same by hand, run this in the clone:
+
+```bash
+python3 scripts/setup/mcp-catalog.py settings.json "$HOME/.claude.json" github,playwright |
+  while IFS="$(printf '\t')" read -r name entry; do
+    claude mcp add-json --scope user "$name" "$entry"
+  done
+claude mcp list
+```
+
+[`docs/settings-json/mcp-servers.md`](docs/settings-json/mcp-servers.md) lists every server and the variables it reads. Each stdio server starts its own process in every session, so register only the ones you use. `claude mcp remove --scope user <name>` drops one again.
 
 ## Develop the repository
 
@@ -125,7 +150,7 @@ Guards for docker, kubectl, gcloud, aws, terraform, mise and colima act only on 
 | Machine-local lists: comment waivers, machine identifiers, solo repositories | Copy the templates in [`examples/`](examples/README.md) |
 | Git identity | `user.name` and `user.email` from `~/.gitconfig`, per repository through `includeIf`, as [`standards/git-identity.md`](standards/git-identity.md) describes. [`hooks/git-author-guard.py`](hooks/git-author-guard.py) rejects a placeholder or host-derived address, an identity set on the command line, and an unsigned commit where `commit.gpgsign` is true |
 | Knowledge vault, optional | `SECOND_BRAIN_VAULT`, the path of the vault folder |
-| MCP credentials, only for the servers you use | `GITHUB_TOKEN`, `BRAVE_API_KEY`, `BROWSERBASE_API_KEY`, `CLOUDFLARE_API_TOKEN`, `DISCORD_TOKEN`, `EXA_API_KEY`, `FAL_KEY`, `FIRECRAWL_API_KEY`, `GOOGLE_MAPS_API_KEY`, `LANGSMITH_API_KEY`, `OBSIDIAN_VAULT_PATH`, `PERPLEXITY_API_KEY`, `RESEND_API_KEY`, `SLACK_BOT_TOKEN`, `SLACK_TEAM_ID`, `TODOIST_API_TOKEN` |
+| MCP credentials, only for the servers you use | `GITHUB_TOKEN`, `BRAVE_API_KEY`, `BROWSERBASE_API_KEY`, `BROWSER_USE_API_KEY`, `CLOUDFLARE_API_TOKEN`, `DISCORD_TOKEN`, `EXA_API_KEY`, `FAL_KEY`, `FIRECRAWL_API_KEY`, `GOOGLE_MAPS_API_KEY`, `LANGSMITH_API_KEY`, `OBSIDIAN_VAULT_PATH`, `PERPLEXITY_API_KEY`, `POSTGRES_MCP_URL`, `RESEND_API_KEY`, `SLACK_BOT_TOKEN`, `SLACK_TEAM_ID`, `TODOIST_API_TOKEN` |
 | Hook switches and profiles | [`docs/hooks.md`](docs/hooks.md) |
 
 Set credentials in your shell profile or in the `env` block of `settings.local.json`. Never put a value in a tracked file.

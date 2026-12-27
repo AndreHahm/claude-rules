@@ -12,6 +12,7 @@ SETUP_COMMAND=""
 SETUP_DEV=0
 SETUP_DRY_RUN=0
 SETUP_YES=0
+SETUP_MCP=""
 SETUP_PHASE=check
 SETUP_PENDING=0
 SETUP_BACKUP=""
@@ -27,13 +28,15 @@ die() {
 
 usage() {
   cat <<EOF
-Usage: $SETUP_SCRIPT install|update [--dev] [--dry-run] [--yes]
+Usage: $SETUP_SCRIPT install|update [--dev] [--mcp NAMES] [--dry-run] [--yes]
 
-  install    install the missing tools, link the config into \$HOME/.claude, verify
-  update     pull the clone, upgrade the managed tools, relink, verify
-  --dev      also install the toolchain to develop the repository
-  --dry-run  print every command and change nothing
-  --yes      skip the confirmation before the first change
+  install      install the missing tools, link the config into \$HOME/.claude, verify
+  update       pull the clone, upgrade the managed tools, relink, verify
+  --dev        also install the toolchain to develop the repository
+  --mcp NAMES  register these MCP servers of the settings.json catalog at user
+               scope, comma-separated, such as github,playwright; none by default
+  --dry-run    print every command and change nothing
+  --yes        skip the confirmation before the first change
 
 $SETUP_GUIDE describes every step and the manual path.
 EOF
@@ -56,17 +59,35 @@ parse_args() {
       ;;
   esac
   shift
-  for setup_arg in "$@"; do
-    case $setup_arg in
+  while [ $# -gt 0 ]; do
+    case $1 in
       --dev) SETUP_DEV=1 ;;
       --dry-run) SETUP_DRY_RUN=1 ;;
       --yes) SETUP_YES=1 ;;
+      --mcp=*) set_mcp_names "${1#--mcp=}" ;;
+      --mcp)
+        set_mcp_names "${2-}"
+        shift
+        ;;
       *)
         usage >&2
         exit 2
         ;;
     esac
+    shift
   done
+}
+
+# Takes the value of --mcp, which must be a list of names, not empty and not
+# the next flag.
+set_mcp_names() {
+  case $1 in
+    "" | -*)
+      usage >&2
+      exit 2
+      ;;
+  esac
+  SETUP_MCP=$1
 }
 
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -281,6 +302,43 @@ ensure_links() {
   done
 }
 
+# The MCP servers named with --mcp, registered at user scope. Claude Code
+# reads MCP servers from $HOME/.claude.json, never from a settings file, so
+# each named server that is missing there is added with claude mcp add-json.
+# Without --mcp nothing is registered. A server already registered under the
+# same name is kept as it is.
+ensure_mcp_servers() {
+  if [ -z "$SETUP_MCP" ]; then
+    if [ "$SETUP_PHASE" = check ]; then
+      log "  skipped  MCP servers: none requested; --mcp NAMES registers some, see $SETUP_GUIDE"
+    fi
+    return 0
+  fi
+  if ! have claude; then
+    die "--mcp needs the claude CLI on PATH; install Claude Code, then run this script again"
+  fi
+  if ! have python3; then
+    pending "MCP servers $SETUP_MCP at user scope, checked once python3 is installed" || return 0
+    if [ "$SETUP_DRY_RUN" -eq 1 ]; then
+      log "  + claude mcp add-json --scope user, for each of $SETUP_MCP missing from $HOME/.claude.json"
+      return 0
+    fi
+  fi
+  setup_mcp_missing=$(python3 "$SETUP_REPO/scripts/setup/mcp-catalog.py" \
+    "$SETUP_REPO/settings.json" "$HOME/.claude.json" "$SETUP_MCP") ||
+    die "could not register the MCP servers $SETUP_MCP; the message above names the cause"
+  if [ -z "$setup_mcp_missing" ]; then
+    present "MCP servers $SETUP_MCP at user scope"
+    return 0
+  fi
+  setup_mcp_names=$(printf '%s\n' "$setup_mcp_missing" | cut -f 1 | tr '\n' ' ' | sed 's/ $//')
+  pending "MCP servers at user scope: $setup_mcp_names" || return 0
+  setup_tab=$(printf '\t')
+  printf '%s\n' "$setup_mcp_missing" | while IFS="$setup_tab" read -r setup_mcp_name setup_mcp_json; do
+    run claude mcp add-json --scope user "$setup_mcp_name" "$setup_mcp_json"
+  done
+}
+
 # The Verify step of SETUP.md: the force-push fixture must be blocked with exit 2.
 verify_config() {
   log "==> verify the config"
@@ -363,6 +421,7 @@ run_steps() {
   ensure_uv
   platform_python
   ensure_links
+  ensure_mcp_servers
   if [ "$SETUP_DEV" -eq 1 ]; then
     platform_tier2
     ensure_dev_env

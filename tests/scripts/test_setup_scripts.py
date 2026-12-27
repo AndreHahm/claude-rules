@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -626,3 +627,201 @@ def test_an_asset_missing_from_the_checksum_file_stops(linux, tmp_path):
         1,
         True,
     )
+
+
+CATALOG = {
+    "mcpServers": {
+        "github": {"command": "npx", "env": {"TOKEN": "${GITHUB_TOKEN}"}},
+        "linear": {"type": "http", "url": "https://mcp.linear.app/mcp"},
+    }
+}
+ADD_GITHUB = 'claude mcp add-json --scope user github {"command":"npx","env":{"TOKEN":"${GITHUB_TOKEN}"}}'
+ADD_LINEAR = 'claude mcp add-json --scope user linear {"type":"http","url":"https://mcp.linear.app/mcp"}'
+
+
+def _with_catalog(machine: Machine) -> Machine:
+    machine.present_tier1()
+    machine.stub("claude", "exit 0")
+    (machine.repo / "settings.json").write_text(json.dumps(CATALOG))
+    machine.git("commit", "-q", "-am", "catalog")
+    return machine
+
+
+def _add_lines(machine: Machine) -> list[str]:
+    return [line for line in machine.logged().splitlines() if "mcp add-json" in line]
+
+
+def test_install_registers_no_mcp_server_by_default(linux):
+    # Arrange
+    _with_catalog(linux)
+
+    # Act
+    result = linux.run(LINUX, "install", "--yes")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert "skipped  MCP servers: none requested" in result.stdout
+    assert _add_lines(linux) == []
+
+
+def test_mcp_registers_only_the_named_servers(linux):
+    # Arrange
+    _with_catalog(linux)
+
+    # Act
+    result = linux.run(LINUX, "install", "--mcp", "linear", "--yes")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert "missing  MCP servers at user scope: linear" in result.stdout
+    assert _add_lines(linux) == [ADD_LINEAR]
+
+
+def test_mcp_with_an_equals_sign_takes_a_list(linux):
+    # Arrange
+    _with_catalog(linux)
+
+    # Act
+    result = linux.run(LINUX, "install", "--mcp=github,linear", "--yes")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert _add_lines(linux) == [ADD_GITHUB, ADD_LINEAR]
+
+
+def test_a_named_server_already_at_user_scope_is_left_alone(linux):
+    # Arrange
+    _with_catalog(linux)
+    (linux.home / ".claude.json").write_text(
+        json.dumps({"mcpServers": {"github": {"command": "mine"}}})
+    )
+
+    # Act
+    result = linux.run(LINUX, "install", "--mcp", "github,linear", "--yes")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert _add_lines(linux) == [ADD_LINEAR]
+
+
+def test_named_servers_already_registered_need_no_change(linux):
+    # Arrange
+    _with_catalog(linux)
+    (linux.home / ".claude.json").write_text(json.dumps(CATALOG))
+    linux.run(LINUX, "install", "--yes")
+
+    # Act
+    result = linux.run(LINUX, "install", "--mcp", "github,linear")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert "present  MCP servers github,linear at user scope" in result.stdout
+    assert "Nothing to change." in result.stdout
+
+
+def test_dry_run_prints_the_mcp_commands_and_runs_none(linux):
+    # Arrange
+    _with_catalog(linux)
+
+    # Act
+    result = linux.run(LINUX, "install", "--mcp", "github", "--dry-run")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert f"  + {ADD_GITHUB}\n" in result.stdout
+    assert "mcp add-json" not in linux.logged()
+
+
+def test_update_registers_the_named_servers_too(linux):
+    # Arrange
+    _with_catalog(linux)
+
+    # Act
+    result = linux.run(LINUX, "update", "--mcp", "linear", "--dry-run")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert f"  + {ADD_LINEAR}\n" in result.stdout
+    assert ADD_GITHUB not in result.stdout
+
+
+def test_an_unknown_server_name_stops_before_any_change(linux):
+    # Arrange
+    _with_catalog(linux)
+
+    # Act
+    result = linux.run(LINUX, "install", "--mcp", "github,nope", "--yes")
+
+    # Assert
+    assert result.returncode == 1
+    assert "unknown MCP server 'nope'" in result.stderr
+    assert not (linux.home / ".claude").exists()
+    assert _add_lines(linux) == []
+
+
+@pytest.mark.parametrize("args", [("--mcp",), ("--mcp", "--yes"), ("--mcp=",)])
+def test_mcp_without_names_prints_usage_and_exits_2(linux, args):
+    # Arrange
+    expected = "--mcp NAMES"
+
+    # Act
+    result = linux.run(LINUX, "install", *args)
+
+    # Assert
+    assert (result.returncode, expected in result.stderr) == (2, True)
+
+
+def test_mcp_without_the_claude_cli_stops(linux):
+    # Arrange
+    _with_catalog(linux)
+    (linux.bin / "claude").unlink()
+
+    # Act
+    result = linux.run(LINUX, "install", "--mcp", "github", "--yes")
+
+    # Assert
+    assert result.returncode == 1
+    assert "--mcp needs the claude CLI on PATH" in result.stderr
+
+
+def test_a_broken_user_config_stops_before_any_server_is_added(linux):
+    # Arrange
+    _with_catalog(linux)
+    (linux.home / ".claude.json").write_text("{broken")
+
+    # Act
+    result = linux.run(LINUX, "install", "--mcp", "github", "--yes")
+
+    # Assert
+    assert result.returncode == 1
+    assert "is not valid JSON" in result.stderr
+    assert _add_lines(linux) == []
+
+
+def test_macos_registers_named_servers_too(macos):
+    # Arrange
+    _with_catalog(macos)
+
+    # Act
+    result = macos.run(MACOS, "install", "--mcp", "linear", "--dry-run")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert f"  + {ADD_LINEAR}\n" in result.stdout
+
+
+def test_without_python3_the_mcp_step_waits_for_it(linux):
+    # Arrange
+    _with_catalog(linux)
+    (linux.bin / "python3").unlink()
+
+    # Act
+    result = linux.run(LINUX, "install", "--mcp", "github", "--dry-run")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert (
+        "missing  MCP servers github at user scope, checked once python3 is installed"
+        in result.stdout
+    )
+    assert "+ claude mcp add-json --scope user, for each of github" in result.stdout
