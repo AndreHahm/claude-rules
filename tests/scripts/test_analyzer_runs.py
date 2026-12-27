@@ -13,6 +13,7 @@ if str(HOOKS_DIR) not in sys.path:
 
 from _lib.analyzer_commands import Invocation  # noqa: E402
 from _lib.analyzer_parsers import RawFinding  # noqa: E402
+from _lib import llvm_tools  # noqa: E402
 from _lib.analyzer_runs import ANALYZERS, analyzers_for, run  # noqa: E402
 
 
@@ -52,6 +53,8 @@ def test_analyzers_for_maps_suffixes_to_tools():
 def test_missing_tool_is_a_failure(tmp_path, monkeypatch, platform, hint):
     # Arrange
     monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setattr(llvm_tools, "LLVM_PREFIXES", ())
+    monkeypatch.setattr(llvm_tools, "LLVM_VERSIONED", str(tmp_path / "llvm-*" / "bin"))
     monkeypatch.setattr(sys, "platform", platform)
     source = tmp_path / "a.c"
     source.write_text("int x;\n", encoding="utf-8")
