@@ -181,6 +181,7 @@ def test_an_unreadable_file_is_reported(counts, tmp_path):
     assert mismatches[0].startswith(f"  {path}: unreadable: ")
 
 
+@pytest.mark.slow
 def test_the_script_validates_this_repository():
     # Arrange
     env = apply_coverage_env(dict(os.environ))

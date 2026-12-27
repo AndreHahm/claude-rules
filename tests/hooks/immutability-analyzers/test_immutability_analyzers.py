@@ -273,6 +273,7 @@ def test_rules_outside_the_catalog_are_ignored(run_hook, workspace, tmp_path):
     assert (result.code, result.stdout.strip()) == (0, "")
 
 
+@pytest.mark.slow
 def test_files_past_the_per_turn_cap_stay_queued(run_hook, workspace):
     # Arrange
     ruff = Path(workspace["env"]["PATH"].split(os.pathsep)[0]) / "ruff"
