@@ -42,7 +42,7 @@ Every standard starts with a YAML frontmatter block holding these 9 required key
 | `description` | One line on what the file covers, as a comma-separated list of its concerns. Written into the index |
 | `kind` | `rule` or `domain` |
 | `tags` | At least one tag from [`rules/tags.yml`](../../rules/tags.yml) |
-| `core` | The matching core, `rules/<name>.md` or `rules/lang/<name>.md`, for a rule. `null` for a domain standard |
+| `core` | The matching core, `rules/<name>.md` or `rules/lang/<name>.md`, for a rule. `null` for a domain standard. A core in [`rules/lang/`](../../rules/lang) opens with `paths:` frontmatter, as [`rules-vs-standards.md`](../../standards/rules-vs-standards.md) describes |
 | `core-description` | Optional, rule only. One line on what the core requires. Written into the `always_loaded` or `lang` entry in place of `description`, which still feeds the `on_demand` entry. Set it when the core's obligations differ from the full text's summary. It must not repeat `description` |
 | `triggers` | The keywords that load the file. Written into the index |
 | `enforced-by` | The hooks that enforce the file, or `[]` |

@@ -30,7 +30,7 @@ These directives load on every session and override any conflicting instruction 
 
 ## On-Demand Standards
 
-Domain-specific standards live in [`standards/`](standards) and are NOT loaded automatically. Each file in [`rules/`](rules) is a short always-loaded core; its full text, examples, and rationale live in the matching standards file it links to, and that file is read before the situation the core names. Before starting work, check [`rules/index.yml`](rules/index.yml) for `on_demand` entries matching the task. Read matching files from [`standards/`](standards) before writing code.
+Domain-specific standards live in [`standards/`](standards) and are NOT loaded automatically. Each file in [`rules/`](rules) is a short always-loaded core, except those in [`rules/lang/`](rules/lang), which load only when a file of their language is touched; its full text, examples, and rationale live in the matching standards file it links to, and that file is read before the situation the core names. Before starting work, check [`rules/index.yml`](rules/index.yml) for `on_demand` entries matching the task. Read matching files from [`standards/`](standards) before writing code.
 
 Read the matching files, and only those. A trigger firing is not an instruction to read the neighbouring standards, the whole directory, or a reference set end to end. Context spent before the work starts is context the work does not get, and a large reference read in bulk is re-read on every subsequent turn for the rest of the session. When a standard routes to a deeper reference, follow the route to the one file that answers the question.
 

@@ -62,7 +62,9 @@ def test_a_path_scoped_rule_is_reported_apart_from_the_budget(
     faker: Faker,
 ) -> None:
     # Arrange
-    scoped = '---\npaths:\n  - "**/*.py"\n---\n' + faker.pystr(min_chars=30, max_chars=30)
+    scoped = '---\npaths:\n  - "**/*.py"\n---\n' + faker.pystr(
+        min_chars=30, max_chars=30
+    )
     _tree(
         tmp_path,
         {

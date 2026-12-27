@@ -11,7 +11,7 @@ paths:
 
 **Rule-ID:** RUL-0062
 
-Applies to shell scripts kept in a repository. Commands Claude runs itself follow the External Tools section of `CLAUDE.md`.
+Applies to shell scripts kept in a repository. Commands Claude runs itself follow the External Tools section of [`CLAUDE.md`](../../CLAUDE.md).
 
 - Choose `#!/usr/bin/env bash` or a POSIX `#!/bin/sh` on purpose; bash scripts start with `set -euo pipefail`.
 - `set -e` does not stop a script inside `if` or `while` conditions, `&&` or `||` lists, or functions called from them; check critical commands explicitly.
