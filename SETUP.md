@@ -7,7 +7,7 @@ Everything a machine needs to use this Claude Code config, and everything a cont
 To use the config, install Claude Code, then run the install script for your platform from a clone:
 
 ```bash
-git clone https://github.com/andrehahm/claude-rules.git
+git clone https://github.com/AndreHahm/claude-rules.git
 cd claude-rules
 scripts/setup/install-macos.sh install     # macOS
 scripts/setup/install-linux.sh install     # Debian or Ubuntu
@@ -70,7 +70,7 @@ The rules and skills load in the next Claude Code session you open.
 
 ### Register the MCP servers
 
-Nothing in this config needs an MCP server: the rules, skills, hooks and agents work without one. `mcpServers` in [`settings.json`](settings.json) is an optional catalog of 41 servers, and Claude Code does not load MCP servers from a settings file. It reads servers for all your projects from `$HOME/.claude.json`, where `claude mcp add-json --scope user` puts them.
+Nothing in this config needs an MCP server: the rules, skills, hooks and agents work without one. `mcpServers` in [`settings.json`](settings.json) is an optional catalog of 34 servers, and Claude Code does not load MCP servers from a settings file. It reads servers for all your projects from `$HOME/.claude.json`, where `claude mcp add-json --scope user` puts them.
 
 The scripts register no server by default. Name the ones you want with `--mcp`, on `install` or `update`:
 
@@ -150,7 +150,7 @@ Guards for docker, kubectl, gcloud, aws, terraform, mise and colima act only on 
 | Machine-local lists: comment waivers, machine identifiers, solo repositories | Copy the templates in [`examples/`](examples/README.md) |
 | Git identity | `user.name` and `user.email` from `~/.gitconfig`, per repository through `includeIf`, as [`standards/git-identity.md`](standards/git-identity.md) describes. [`hooks/git-author-guard.py`](hooks/git-author-guard.py) rejects a placeholder or host-derived address, an identity set on the command line, and an unsigned commit where `commit.gpgsign` is true |
 | Knowledge vault, optional | `SECOND_BRAIN_VAULT`, the path of the vault folder |
-| MCP credentials, only for the servers you use | `GITHUB_TOKEN`, `BRAVE_API_KEY`, `BROWSERBASE_API_KEY`, `BROWSER_USE_API_KEY`, `CLOUDFLARE_API_TOKEN`, `DISCORD_TOKEN`, `EXA_API_KEY`, `FAL_KEY`, `FIRECRAWL_API_KEY`, `GOOGLE_MAPS_API_KEY`, `LANGSMITH_API_KEY`, `OBSIDIAN_VAULT_PATH`, `PERPLEXITY_API_KEY`, `POSTGRES_MCP_URL`, `RESEND_API_KEY`, `SLACK_BOT_TOKEN`, `SLACK_TEAM_ID`, `TODOIST_API_TOKEN` |
+| MCP credentials, only for the servers you use | `GITHUB_TOKEN`, `BROWSERBASE_API_KEY`, `BROWSER_USE_API_KEY`, `CLOUDFLARE_API_TOKEN`, `DISCORD_TOKEN`, `EXA_API_KEY`, `FAL_KEY`, `FIRECRAWL_API_KEY`, `LANGSMITH_API_KEY`, `OBSIDIAN_VAULT_PATH`, `PERPLEXITY_API_KEY`, `RESEND_API_KEY`, `TODOIST_API_TOKEN` |
 | Hook switches and profiles | [`docs/hooks.md`](docs/hooks.md) |
 
 Set credentials in your shell profile or in the `env` block of `settings.local.json`. Never put a value in a tracked file.

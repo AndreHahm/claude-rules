@@ -127,15 +127,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/smart-formatter.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
@@ -145,7 +136,7 @@
         ]
       },
       {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
@@ -214,7 +205,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
@@ -223,7 +214,7 @@
         ]
       },
       {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
@@ -232,7 +223,7 @@
         ]
       },
       {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
@@ -555,15 +546,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/env-file-guard.py"
-          }
-        ]
-      },
-      {
         "matcher": "Bash",
         "hooks": [
           {
@@ -591,15 +573,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/banned-prose-chars.py"
-          }
-        ]
-      },
-      {
         "matcher": "Bash",
         "hooks": [
           {
@@ -619,15 +592,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/ai-slop-blocker.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -682,24 +646,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/ai-process-leak-blocker.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/ai-attribution-blocker.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -727,15 +673,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/found-fix-rationalization-blocker.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -762,15 +699,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/prisma-raw-sql-blocker.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
@@ -789,16 +717,7 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/console-log-blocker.py"
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
@@ -833,16 +752,7 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/todo-marker-blocker.py"
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
@@ -877,15 +787,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/test-aaa-markers.py"
-          }
-        ]
-      },
-      {
         "matcher": "Bash",
         "hooks": [
           {
@@ -921,15 +822,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/mock-internal-blocker.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
@@ -948,15 +840,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/mutation-method-blocker.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
@@ -967,15 +850,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/as-any-blocker.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1011,15 +885,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/internal-config-leakage.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
@@ -1038,15 +903,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/markdown-link-discipline.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
@@ -1057,15 +913,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/migration-idempotency.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1084,15 +931,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/prisma-schema-sync.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1111,15 +949,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/typeorm-schema-sync.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1138,15 +967,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/typeorm-raw-sql-blocker.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1165,15 +985,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/dockerfile-compose-quality.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1192,15 +1003,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/drizzle-schema-sync.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1236,15 +1038,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/drizzle-raw-sql-blocker.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
@@ -1263,15 +1056,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/sequelize-schema-sync.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
@@ -1282,15 +1066,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/sequelize-raw-sql-blocker.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1318,15 +1093,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/banned-phrases-blocker.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1354,15 +1120,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/normative-keyword-discipline.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1398,16 +1155,7 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/redis-atomicity.py"
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
@@ -1416,7 +1164,7 @@
         ]
       },
       {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
@@ -1425,7 +1173,7 @@
         ]
       },
       {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
@@ -1551,15 +1299,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/check-then-act-blocker.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
@@ -1570,15 +1309,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/transaction-scope-guard.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1605,16 +1335,7 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/dedup-store-guard.py"
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
@@ -1641,15 +1362,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/workflow-guard.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
@@ -1660,15 +1372,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/foreign-session-guard.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1704,15 +1407,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/concurrent-fanout-guard.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
@@ -1723,15 +1417,6 @@
       },
       {
         "matcher": "Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/python-mutation-guard.py"
-          }
-        ]
-      },
-      {
-        "matcher": "MultiEdit",
         "hooks": [
           {
             "type": "command",
@@ -1758,15 +1443,6 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/polyglot-immutability-guard.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
@@ -1785,16 +1461,7 @@
         ]
       },
       {
-        "matcher": "MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/idempotency-guard.py"
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|MultiEdit|Bash",
+        "matcher": "Write|Edit|Bash",
         "hooks": [
           {
             "type": "command",
@@ -1992,23 +1659,6 @@
       "type": "http",
       "url": "https://mcp.atlassian.com/v1/mcp"
     },
-    "aws": {
-      "args": [
-        "-y",
-        "mcp-server-aws"
-      ],
-      "command": "npx"
-    },
-    "brave-search": {
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-brave-search"
-      ],
-      "command": "npx",
-      "env": {
-        "BRAVE_API_KEY": "${BRAVE_API_KEY}"
-      }
-    },
     "browser-use": {
       "type": "http",
       "url": "https://api.browser-use.com/mcp",
@@ -2020,7 +1670,7 @@
     "browserbase": {
       "args": [
         "-y",
-        "@browserbasehq/mcp-server-browserbase"
+        "@browserbasehq/mcp@3.0.0"
       ],
       "command": "npx",
       "env": {
@@ -2036,7 +1686,7 @@
     "cloudflare": {
       "args": [
         "-y",
-        "@cloudflare/mcp-server-cloudflare"
+        "@cloudflare/mcp-server-cloudflare@0.2.0"
       ],
       "command": "npx",
       "env": {
@@ -2046,7 +1696,7 @@
     "discord": {
       "args": [
         "-y",
-        "discord-mcp"
+        "discord-mcp@2.4.0"
       ],
       "command": "npx",
       "env": {
@@ -2056,14 +1706,14 @@
     "docker": {
       "args": [
         "-y",
-        "mcp-server-docker"
+        "mcp-server-docker@1.0.0"
       ],
       "command": "npx"
     },
     "exa-web-search": {
       "args": [
         "-y",
-        "exa-mcp-server"
+        "exa-mcp-server@3.7.0"
       ],
       "command": "npx",
       "env": {
@@ -2074,7 +1724,7 @@
     "fal-ai": {
       "args": [
         "-y",
-        "fal-ai-mcp-server"
+        "fal-ai-mcp-server@2.1.4"
       ],
       "command": "npx",
       "env": {
@@ -2089,7 +1739,7 @@
     "filesystem": {
       "args": [
         "-y",
-        "@modelcontextprotocol/server-filesystem",
+        "@modelcontextprotocol/server-filesystem@2.6.0",
         "/tmp"
       ],
       "command": "npx"
@@ -2097,7 +1747,7 @@
     "firecrawl": {
       "args": [
         "-y",
-        "firecrawl-mcp"
+        "firecrawl-mcp@3.47.0"
       ],
       "command": "npx",
       "env": {
@@ -2105,36 +1755,23 @@
       }
     },
     "github": {
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-github"
-      ],
-      "command": "npx",
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
-      }
-    },
-    "google-maps": {
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-google-maps"
-      ],
-      "command": "npx",
-      "env": {
-        "GOOGLE_MAPS_API_KEY": "${GOOGLE_MAPS_API_KEY}"
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_TOKEN}"
       }
     },
     "kubernetes": {
       "args": [
         "-y",
-        "mcp-server-kubernetes"
+        "mcp-server-kubernetes@4.2.5"
       ],
       "command": "npx"
     },
     "langsmith": {
       "args": [
         "-y",
-        "langsmith-mcp-server"
+        "langsmith-mcp-server@0.1.7"
       ],
       "command": "npx",
       "env": {
@@ -2144,7 +1781,7 @@
     "lighthouse": {
       "args": [
         "-y",
-        "lighthouse-mcp"
+        "lighthouse-mcp@0.1.23"
       ],
       "command": "npx"
     },
@@ -2155,7 +1792,7 @@
     "memory": {
       "args": [
         "-y",
-        "@modelcontextprotocol/server-memory"
+        "@modelcontextprotocol/server-memory@2.2.4"
       ],
       "command": "npx"
     },
@@ -2170,7 +1807,7 @@
     "obsidian": {
       "args": [
         "-y",
-        "obsidian-mcp-server"
+        "obsidian-mcp-server@3.11.0"
       ],
       "command": "npx",
       "env": {
@@ -2180,14 +1817,14 @@
     "ollama": {
       "args": [
         "-y",
-        "ollama-mcp-server"
+        "ollama-mcp-server@1.1.0"
       ],
       "command": "npx"
     },
     "perplexity": {
       "args": [
         "-y",
-        "perplexity-mcp"
+        "perplexity-mcp@0.2.3"
       ],
       "command": "npx",
       "env": {
@@ -2197,28 +1834,13 @@
     "playwright": {
       "args": [
         "-y",
-        "@playwright/mcp@latest"
-      ],
-      "command": "npx"
-    },
-    "postgres": {
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-postgres",
-        "${POSTGRES_MCP_URL}"
-      ],
-      "command": "npx"
-    },
-    "puppeteer": {
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-puppeteer"
+        "@playwright/mcp@0.0.88"
       ],
       "command": "npx"
     },
     "qdrant": {
       "args": [
-        "mcp-server-qdrant"
+        "mcp-server-qdrant==0.9.0"
       ],
       "command": "uvx",
       "env": {
@@ -2230,24 +1852,15 @@
     },
     "railway": {
       "args": [
-        "-y",
-        "@railway/mcp-server"
+        "mcp"
       ],
-      "command": "npx",
+      "command": "railway",
       "description": "Railway deployments"
-    },
-    "redis": {
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-redis",
-        "redis://localhost:6379"
-      ],
-      "command": "npx"
     },
     "resend": {
       "args": [
         "-y",
-        "mcp-server-resend"
+        "mcp-server-resend@1.0.1"
       ],
       "command": "npx",
       "env": {
@@ -2256,7 +1869,7 @@
     },
     "semgrep": {
       "args": [
-        "semgrep-mcp"
+        "semgrep-mcp==0.9.0"
       ],
       "command": "uvx"
     },
@@ -2267,20 +1880,9 @@
     "sequential-thinking": {
       "args": [
         "-y",
-        "@modelcontextprotocol/server-sequential-thinking"
+        "@modelcontextprotocol/server-sequential-thinking@2.2.2"
       ],
       "command": "npx"
-    },
-    "slack": {
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-slack"
-      ],
-      "command": "npx",
-      "env": {
-        "SLACK_BOT_TOKEN": "${SLACK_BOT_TOKEN}",
-        "SLACK_TEAM_ID": "${SLACK_TEAM_ID}"
-      }
     },
     "supabase": {
       "type": "http",
@@ -2289,7 +1891,7 @@
     "todoist": {
       "args": [
         "-y",
-        "todoist-mcp-server"
+        "todoist-mcp-server@1.0.7"
       ],
       "command": "npx",
       "env": {

@@ -8,7 +8,7 @@ Quarterly tasks that keep the configuration healthy and up-to-date.
 
 ### Dependencies and runtimes
 
-- [ ] Update all MCP server packages: `pnpm dlx <package>@latest` for each entry in [`settings.json`](../settings.json)
+- [ ] Move the MCP server pins: for each pinned package in `mcpServers` in [`settings.json`](../settings.json), read the latest version and its deprecation flag with `pnpm view <package> version deprecated`, or from PyPI for the `uvx` entries, then replace a deprecated package or move the pin
 - [ ] Check for new Claude Code releases: `claude --version`
 - [ ] Review [`standards/`](../standards) files for outdated version references such as Node.js LTS, Python, Go, or Rust
 - [ ] Run `python3 .github/scripts/validate-checklist-counts.py` and fix any count mismatches in README.md and CLAUDE.md
