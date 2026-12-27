@@ -2,8 +2,18 @@
 import os
 import re
 import sys
+from pathlib import Path
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(BASE_DIR, "hooks"))
+
+from _lib.checklist_index import (  # noqa: E402
+    CHECKLIST_GLOB,
+    checklist_paths,
+    load_checklists,
+)
+from _lib.standards_index import StandardsIndexError  # noqa: E402
+
 DECLARING_FILES = ("CLAUDE.md", "README.md")
 ITEM_TOLERANCE = 10
 
@@ -15,6 +25,11 @@ def count_checklist_items(path: str) -> tuple[int, int]:
     categories = len(re.findall(r"^###\s+\d+\.\s+", content, re.MULTILINE))
     items = len(re.findall(r"^- \[[ x]\]", content, re.MULTILINE))
     return categories, items
+
+
+def count_all(base_dir: str, paths: list[str]) -> tuple[int, int]:
+    totals = [count_checklist_items(os.path.join(base_dir, path)) for path in paths]
+    return sum(c for c, _ in totals), sum(i for _, i in totals)
 
 
 def check_declared_counts(
@@ -36,13 +51,25 @@ def check_declared_counts(
 
 
 def main(base_dir: str = BASE_DIR) -> int:
-    checklist = os.path.join(base_dir, "checklists", "checklist.md")
-    if not os.path.exists(checklist):
-        print(f"ERROR: checklist not found at {checklist}", file=sys.stderr)
+    paths = checklist_paths(Path(base_dir))
+    if not paths:
+        print(
+            f"ERROR: no checklist document matches {CHECKLIST_GLOB} under {base_dir}",
+            file=sys.stderr,
+        )
+        return 1
+    try:
+        load_checklists(Path(base_dir))
+    except StandardsIndexError as error:
+        print(
+            f"ERROR: checklist documents break the template:\n{error}", file=sys.stderr
+        )
         return 1
 
-    categories, items = count_checklist_items(checklist)
-    print(f"Checklist: {categories} categories, {items} items")
+    categories, items = count_all(base_dir, paths)
+    print(
+        f"Checklist: {categories} categories, {items} items in {len(paths)} documents"
+    )
 
     errors = [
         error

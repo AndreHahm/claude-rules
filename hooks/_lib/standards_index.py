@@ -123,7 +123,12 @@ def frontmatter_block(text: str) -> list[str] | None:
     return None
 
 
-def parse_fields(block: list[str], where: str) -> dict[str, str]:
+def parse_fields(
+    block: list[str],
+    where: str,
+    required: tuple[str, ...] = FIELDS,
+    optional: frozenset[str] = OPTIONAL_FIELDS,
+) -> dict[str, str]:
     fields: dict[str, str] = {}
     for line in block:
         key, separator, value = line.partition(": ")
@@ -132,8 +137,8 @@ def parse_fields(block: list[str], where: str) -> dict[str, str]:
         if key in fields:
             raise StandardsIndexError(f"{where}: duplicate key {key!r}")
         fields[key] = value.strip()
-    unknown = sorted(set(fields) - set(FIELDS) - OPTIONAL_FIELDS)
-    missing = [field for field in FIELDS if field not in fields]
+    unknown = sorted(set(fields) - set(required) - optional)
+    missing = [field for field in required if field not in fields]
     if unknown:
         raise StandardsIndexError(f"{where}: unknown keys {unknown}")
     if missing:
@@ -177,19 +182,24 @@ def parse_standard(path: str, text: str) -> Standard:
     )
 
 
-def parse_tags(text: str) -> frozenset[str]:
-    tags: set[str] = set()
-    in_tags = False
+def parse_mapping(text: str, section: str, where: str) -> dict[str, str]:
+    entries: dict[str, str] = {}
+    in_section = False
     for line in text.splitlines():
-        if line == "tags:":
-            in_tags = True
-        elif in_tags and line.startswith("  ") and ":" in line:
-            tags.add(line.strip().partition(":")[0])
+        if line == f"{section}:":
+            in_section = True
+        elif in_section and line.startswith("  ") and ":" in line:
+            key, _, value = line.strip().partition(":")
+            entries[key] = value.strip()
         elif line.strip() and line != FRONTMATTER_FENCE:
-            in_tags = False
-    if not tags:
-        raise StandardsIndexError(f"{TAGS_PATH}: no tags defined")
-    return frozenset(tags)
+            in_section = False
+    if not entries:
+        raise StandardsIndexError(f"{where}: no {section} defined")
+    return entries
+
+
+def parse_tags(text: str) -> frozenset[str]:
+    return frozenset(parse_mapping(text, "tags", TAGS_PATH))
 
 
 def standard_errors(standard: Standard, root: Path, tags: frozenset[str]) -> list[str]:

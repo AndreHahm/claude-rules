@@ -1,0 +1,4 @@
+---
+# Category numbers that are never reused, each mapped to the category that absorbed it.
+retired:
+  65: 40

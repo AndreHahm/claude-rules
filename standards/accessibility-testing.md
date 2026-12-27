@@ -7,7 +7,7 @@ tags: [accessibility, testing]
 core: null
 triggers: [accessibility, a11y, wcag, axe, axe-core, jest-axe, playwright-axe, cypress-axe, lighthouse, pa11y, screen reader, voiceover, nvda, talkback, aria, focus management, contrast, keyboard navigation]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Accessibility Testing
@@ -170,7 +170,7 @@ Zero errors for a pass. Pa11y returns a non-zero exit code on any violation, so 
 
 ## WCAG 2.2 Additions
 
-WCAG 2.2 adds criteria not present in 2.1. Check these in addition to the 2.1 baseline. Checklist items: [`checklists/checklist.md`](../checklists/checklist.md) category 7, Accessibility subsection.
+WCAG 2.2 adds criteria not present in 2.1. Check these in addition to the 2.1 baseline. Checklist items: [`checklists/checklist-frontend.md`](../checklists/checklist-frontend.md) category 71, Frontend Accessibility, including its Accessibility subsection.
 
 ### Focus Not Obscured (2.4.11, AA)
 

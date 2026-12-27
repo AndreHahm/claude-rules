@@ -7,7 +7,7 @@ tags: [typescript]
 core: null
 triggers: [typescript 5, using, await using, "NoInfer", "verbatimModuleSyntax", symbol.dispose, ts 5, typescript pattern, es2024, es2026, temporal, groupby, iterator helper, query string, query params, search params, url parsing, form data, form submit, request timeout, abortcontroller, abortsignal, cancel request, deep copy, deep clone, structuredclone, parallel promises, allsettled, web api, platform api, fetch api, http headers, uuid, native api]
 enforced-by: [hooks/mutation-method-blocker.py]
-version: 1.1.0
+version: 1.2.0
 ---
 
 # TypeScript 5.x Patterns
@@ -456,4 +456,4 @@ Absent one of those, the platform API wins.
 - [`frontend.md`](frontend.md): Frontend Design
 - [`performance.md`](performance.md): benchmark thresholds for the hot-path carve-out above
 - [`typescript-immutability.md`](typescript-immutability.md) "ES2024+ Fix Suggestions" lists every mutating call and its non-mutating replacement.
-- [`../checklists/checklist.md`](../checklists/checklist.md) category 4 carries the `Promise.all` and `Promise.allSettled` check from the concurrency-safety angle.
+- [`../checklists/checklist-concurrency.md`](../checklists/checklist-concurrency.md) category 4 carries the `Promise.all` and `Promise.allSettled` check from the concurrency-safety angle.

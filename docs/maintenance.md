@@ -54,7 +54,7 @@ Quarterly tasks that keep the configuration healthy and up-to-date.
 
 ### Checklist and skill review
 
-- [ ] Audit [`checklists/checklist.md`](../checklists/checklist.md), add items for new OWASP entries or updated CWE classifications
+- [ ] Audit the checklist documents indexed by [`checklists/README.md`](../checklists/README.md), add items for new OWASP entries or updated CWE classifications
 - [ ] Review each skill in [`skills/`](../skills), check subcommand examples against current Claude Code behavior
 - [ ] Run each skill with `--help` equivalent and verify it matches the documentation in README.md
 - [ ] Check [`skills/security-patterns.md`](../skills/security-patterns.md) for new OWASP entries, CWE updates, or emerging vulnerability classes

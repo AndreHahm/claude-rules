@@ -177,7 +177,7 @@ def _collect_findings(items: list[tuple[str, str, str]]) -> list[str]:
 def _block_message(findings: list[str]) -> str:
     return (
         "Blocked: non-atomic Redis sequence detected. "
-        "Rule: ~/.claude/standards/redis.md + checklist.md cat 4.\n"
+        "Rule: ~/.claude/standards/redis.md + checklist-concurrency.md cat 4.\n"
         + "\n".join(findings)
         + "\n\nFix:\n"
         "  - Replace `INCRBY` + `EXPIRE` with a Lua script (`eval`) or `SET key val EX seconds` "

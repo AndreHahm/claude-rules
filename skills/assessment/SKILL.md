@@ -70,7 +70,7 @@ This skill accepts optional arguments after `/assessment`:
 
    Match signals against trigger keywords in the `on_demand` section of the index. Read each standard whose triggers match the stack in front of you, and open any other only when a finding needs it. The `always_loaded` rules are already in context.
 
-   Record which standards and rules were loaded. These become additional audit criteria in step 8, beyond the 71-category checklist. A project using PostgreSQL loads [`standards/database.md`](../../standards/database.md). A project with GraphQL loads [`standards/graphql-api-design.md`](../../standards/graphql-api-design.md). A project with Terraform loads [`standards/terraform-testing.md`](../../standards/terraform-testing.md).
+   Record which standards and rules were loaded. These become additional audit criteria in step 8, beyond the scoped review checklists. A project using PostgreSQL loads [`standards/database.md`](../../standards/database.md). A project with GraphQL loads [`standards/graphql-api-design.md`](../../standards/graphql-api-design.md). A project with Terraform loads [`standards/terraform-testing.md`](../../standards/terraform-testing.md).
 
    These references serve the fix and convergence phases. Open one when that phase needs it:
    - [`rules/architecture-defaults.md`](../../rules/architecture-defaults.md): universal principles, six-question architecture gate, hard rules, domain layer contract, idempotency and deduplication specifics. Always-loaded baseline that drives the DDD/hexagonal/state-machine decisions in step 7
@@ -123,7 +123,7 @@ This skill accepts optional arguments after `/assessment`:
 
    Record all results for inclusion in the assessment output.
 
-6. **Hunt for planted defects.** Some projects, especially interview take-homes and coding challenges, contain **intentional bugs, anti-patterns, or subtle correctness issues** designed to test whether the candidate can spot and fix them. Read the code with suspicion. For each file, look for: logic bugs, data bugs, validation gaps, concurrency bugs, security flaws, anti-patterns, configuration issues, dependency traps, test gaps, mock abuse, and structural violations. The specific criteria for each category are defined in [`../../checklists/checklist.md`](../../checklists/checklist.md) categories 1-9, 17, 18-49, and 50. Use the checklist as the hunting guide, but read with the assumption that defects may be intentional. Pay special attention to tests that mock internal infrastructure like databases, Redis, or queues instead of using real connections: this is a common defect that makes tests pass while the actual code is broken.
+6. **Hunt for planted defects.** Some projects, especially interview take-homes and coding challenges, contain **intentional bugs, anti-patterns, or subtle correctness issues** designed to test whether the candidate can spot and fix them. Read the code with suspicion. For each file, look for: logic bugs, data bugs, validation gaps, concurrency bugs, security flaws, anti-patterns, configuration issues, dependency traps, test gaps, mock abuse, and structural violations. The specific criteria for each category are defined in the checklist documents indexed by [`../../checklists/README.md`](../../checklists/README.md), categories 1-9, 17, 18-49, and 50. Use the checklist as the hunting guide, but read with the assumption that defects may be intentional. Pay special attention to tests that mock internal infrastructure like databases, Redis, or queues instead of using real connections: this is a common defect that makes tests pass while the actual code is broken.
 
    If any defect is found, classify it with the same severity/effort scale used for missing patterns. Planted bugs that affect correctness or security are always CRITICAL.
 
@@ -176,7 +176,7 @@ This skill accepts optional arguments after `/assessment`:
 
    If `--focus` was provided, only check categories in that area and force-load the corresponding standards.
 
-   - `security`: categories 33, 34. Standards: `security.md`. Also read `~/.claude/skills/security-patterns.md` and check every applicable pattern against the implementation. Injection patterns covering raw query, second-order, ORM operator, and command. Auth patterns covering JWT weakness, session cookies, auth state, and OAuth code atomicity. Authorization patterns covering IDOR and mass assignment. Race conditions covering read-modify-write, find-then-update, transaction isolation, lock fail-open, lock TTL, missing idempotency, and retry without idempotency. Web security covering CORS, unvalidated redirect, GraphQL depth and batching. The financial-platform checklist applies if payments or balances are present
+   - `security`: categories 33, 34, 75. Standards: `security.md`. Also read `~/.claude/skills/security-patterns.md` and check every applicable pattern against the implementation. Injection patterns covering raw query, second-order, ORM operator, and command. Auth patterns covering JWT weakness, session cookies, auth state, and OAuth code atomicity. Authorization patterns covering IDOR and mass assignment. Race conditions covering read-modify-write, find-then-update, transaction isolation, lock fail-open, lock TTL, missing idempotency, and retry without idempotency. Web security covering CORS, unvalidated redirect, GraphQL depth and batching. The financial-platform checklist applies if payments or balances are present
    - `resilience`: categories 20, 23, 24, 25, 35, 36, 38. Standards: `resilience.md`, `caching.md`, `distributed-systems.md`
    - `api`: categories 18, 34. Standards: `api-design.md`, `contract-testing.md` when downstream consumers exist
    - `data`: categories 19, 21, 22, 30, 31, 39, 69. Standards: `database.md`, `identifiers.md`, `postgresql.md` when PostgreSQL is detected, `redis.md` when Redis is detected. ORM-specific schema-migration rules in the consolidated [`rules/lang/orm-migrations.md`](../../rules/lang/orm-migrations.md), which covers Prisma, TypeORM, Drizzle, Sequelize, and MikroORM in one file
@@ -191,13 +191,13 @@ This skill accepts optional arguments after `/assessment`:
    - `i18n`: category 7, plus 59, time zones and 61, locale edge cases when applicable. Standards: `i18n-l10n.md`, `i18n-regional-variants.md`
    - `docs`: category 14. Standard: `documentation-generation.md`, `documentation.md`
    - `slop`: category 14 plus the AI slop item in step 8. Standards: `anti-slop.md`, `writing-precision.md`
-   - `frontend`: categories 7, 52, 54, 62. Standards: `frontend.md`, `accessibility-testing.md`, `browser-testing.md`, `performance-budgets.md`
+   - `frontend`: categories 7, 52, 54, 62, 71, 72. Standards: `frontend.md`, `accessibility-testing.md`, `browser-testing.md`, `performance-budgets.md`
    - `auth`: category 33. Standard: `authentication.md`
    - `deploy`: categories 51, 55. Standards: `zero-downtime-deployments.md`, `infrastructure.md`
    - `supply-chain`: category 56. Standards: `container-security.md`, `secrets-management.md`, `licensing.md` for SBOM and SPDX
    - `observability`: categories 32, 37. Standards: `observability.md`, `opentelemetry.md`, `sre-practices.md`, `dashboard-design.md`
-   - `privacy`: category 33. Standards: `privacy-engineering.md`, `privacy.md`
-   - `llm`: category 53. Standards: `llm-docs.md` for library documentation, `mcp-security.md` when MCP is involved. Use [`rules/ai-guardrails.md`](../../rules/ai-guardrails.md) and the LLM Output Trust Boundary section of [`standards/code-style.md`](../../standards/code-style.md)
+   - `privacy`: categories 33, 73, 74, 77, 79. Standards: `privacy-engineering.md`, `privacy.md`
+   - `llm`: categories 53, 78. Standards: `llm-docs.md` for library documentation, `mcp-security.md` when MCP is involved. Use [`rules/ai-guardrails.md`](../../rules/ai-guardrails.md) and the LLM Output Trust Boundary section of [`standards/code-style.md`](../../standards/code-style.md)
    - `monorepo`: categories 13, 15. Standard: `monorepo.md`
    - `typescript`: category 1. Standards: `typescript-5x.md` plus the per-area files [`rules/lang/typescript-types.md`](../../rules/lang/typescript-types.md), [`rules/lang/typescript-immutability.md`](../../rules/lang/typescript-immutability.md), [`rules/lang/typescript-strict.md`](../../rules/lang/typescript-strict.md)
    - `all` (default): all applicable categories and all matched standards from step 4
@@ -217,7 +217,7 @@ This skill accepts optional arguments after `/assessment`:
 
    This logic is language-agnostic. The principle is: every dependency must have full type support in the target superset. If it doesn't, either find types, find an alternative that has types, or write the types yourself.
 
-8. **Audit against each applicable category and loaded standard.** For every category that applies based on step 7, evaluate the implementation against [`../../checklists/checklist.md`](../../checklists/checklist.md). The checklist groups break down as: categories 1-17 for code-level quality, categories 18-49 for architecture and infrastructure, category 50 for clean room verification, category 51 for deployment verification, category 52 for design quality, category 53 for LLM trust boundary, category 54 for performance budget, category 55 for zero-downtime deployment, category 56 for supply chain security, category 57 for event-driven architecture, category 58 for licensing compliance, category 59 for time zone and calendar correctness, category 60 for numerical precision, category 61 for internationalization edge cases, category 62 for browser and device diversity, category 63 for backups and recovery, category 64 for disaster recovery, category 65 for capacity planning, category 66 for multi-region, category 67 for compliance and audit trail, category 68 for vendor and third-party risk, category 69 for schema-migration sync, category 70 for question and communication quality, and category 71 for frontend compliance defaults. Cross-reference with the requirements gathered in step 1. Include any defects found in step 6 and verification failures from step 5 as findings under the most relevant category.
+8. **Audit against each applicable category and loaded standard.** For every category that applies based on step 7, evaluate the implementation against the checklist document that holds it. The By Category table in [`../../checklists/README.md`](../../checklists/README.md) maps every category number to its document and title, and the Always Loaded documents apply to every assessment. Cross-reference with the requirements gathered in step 1. Include any defects found in step 6 and verification failures from step 5 as findings under the most relevant category.
 
    **Standard-based audit.** For every standard loaded in step 4, check whether the project follows the patterns described in that standard. Each standard contains specific, actionable rules. A project that uses a database but ignores [`standards/database.md`](../../standards/database.md) connection pooling guidance is a finding. A REST API that ignores [`standards/api-design.md`](../../standards/api-design.md) pagination conventions is a finding. Treat standard violations the same as checklist violations: assign a status of PRESENT, PARTIAL, or MISSING, plus severity and effort. Reference the specific standard file in each finding.
 
@@ -228,7 +228,7 @@ This skill accepts optional arguments after `/assessment`:
    - **Contract alignment:** Do types, field names, and data formats align across module boundaries? Does the API match what the consumer sends? Do error types thrown in one layer match what the caller catches?
    - **Behavioral symmetry:** If a resource is acquired, is it released on all code paths? If a feature is enabled, can it be disabled? If data is written, can it be read back consistently?
 
-   In addition to the 71 checklist categories, also assess:
+   In addition to the checklist categories, also assess:
 
    - **README and presentation quality.** The README is the first thing a reviewer reads. Check: does it explain what the project does, how to set it up, how to run it, and how to test it? Are architecture decisions documented? Is there a clear project structure section? For interview submissions, a well-structured README with setup instructions, architecture explanation, and trade-off discussion can be the difference between an interview and a rejection. A missing or minimal README is a HIGH finding.
    - **Badges.** Run `python3 ~/.claude/tools/readme-badges.py <repo> --visibility <v> --release <r> --check`. Each README it names is a MEDIUM finding: the header carries a stale static version, a stack badge, a coverage number the build does not enforce, or a missing CI, release or license badge. Fix it with `--write`.
@@ -242,7 +242,7 @@ This skill accepts optional arguments after `/assessment`:
 
    - **Git history quality.** For interview submissions, commit history signals engineering discipline. Check: are commits logical and atomic, one concern per commit? Do messages follow conventional commit format? Is there a meaningful progression, infrastructure first, then core logic, then tests, then polish? A single "initial commit" with everything is a MEDIUM finding. Messy or meaningless commit messages are LOW.
 
-   - **Dependency health and package selection.** Apply [`../../checklists/checklist.md`](../../checklists/checklist.md) category 13 for the baseline checks, justified, maintained, pinned, licensed, typed, better alternatives. Beyond that, also check assessment-specific concerns:
+   - **Dependency health and package selection.** Apply [`../../checklists/checklist-change-impact.md`](../../checklists/checklist-change-impact.md) category 13 for the baseline checks, justified, maintained, pinned, licensed, typed, better alternatives. Beyond that, also check assessment-specific concerns:
      - Is the runtime version the latest stable LTS, pinned with a version manager config file and `engines`, or equivalent in the package manifest?
      - Are there platform-specific issues such as native modules failing on Apple Silicon, or deprecated packages with no ARM64 support?
      - **Better alternatives signals**: no commits in 12+ months, open security issues, archived repository, missing type support when alternatives have it, large bundle size when a lighter option exists. Flag and include the replacement in the fix step.
@@ -328,7 +328,7 @@ This skill accepts optional arguments after `/assessment`:
 
    Never rewrite pushed commit messages or merged PR descriptions to clean them.
 
-   **For any fix involving transactions**, follow [`../../checklists/checklist.md`](../../checklists/checklist.md) category 19: explicit lock type, explicit isolation level, conditional expressions for NoSQL.
+   **For any fix involving transactions**, follow [`../../checklists/checklist-concurrency.md`](../../checklists/checklist-concurrency.md) category 19: explicit lock type, explicit isolation level, conditional expressions for NoSQL.
 
 **If `--rationale` was passed**, append one entry per significant change to `DECISIONS.md` at the repo root, each naming:
 
@@ -392,7 +392,7 @@ State in the assessment output that the branch carries explanatory comments and 
     1. **Re-verify.** Run all quality gates in parallel: lint, typecheck, build, tests. If any gate fails, fix the failure before continuing. A fix that breaks the build is worse than no fix.
     2. **Re-read.** Read every file that was modified in the previous fix pass, plus any new files created.
     3. **Re-audit.** Evaluate the modified files against all applicable categories from step 6. Also check:
-       - Did any fix violate [`../../checklists/checklist.md`](../../checklists/checklist.md)? Run every category that fits the fix against the modified files. This is the single checklist shared by completion gates, `/review`, and `/assessment`.
+       - Did any fix violate a checklist document that [`../../checklists/README.md`](../../checklists/README.md) routes the fix to? Run every category that fits the fix against the modified files. These are the single checklist set shared by completion gates, `/review`, and `/assessment`.
        - Did any fix violate a rule from `~/.claude/CLAUDE.md` or `~/.claude/rules/`, such as comments in source, code style, naming, or immutability?
        - Did any fix introduce a new dependency, pattern, or code path that itself needs assessment?
        - Did any fix create a cross-file contradiction, where one module now assumes behavior another module does not support?
@@ -435,7 +435,7 @@ State in the assessment output that the branch carries explanatory comments and 
 
 ## Assessment Checklist Categories
 
-The full 71-category checklist lives in [`../../checklists/checklist.md`](../../checklists/checklist.md), shared with completion gates, `/review`, and `/respond`. Read it directly for the complete criteria. The trait table in step 7 maps system traits to category numbers. Clean Room is category 50, Deployment Verification 51, Design Quality 52, LLM Trust Boundary 53, Performance Budget 54, Zero-Downtime Deployment 55, Supply Chain 56, Event-Driven 57, Licensing 58, Time Zone and Calendar 59, Numerical Precision 60, i18n Edge Cases 61, Browser and Device Diversity 62, Backups and Recovery 63, Disaster Recovery 64, Capacity Planning 65, Multi-Region 66, Compliance and Audit Trail 67, Vendor and Third-Party Risk 68, Schema-Migration Sync 69, Question and Communication Quality 70, and Frontend Compliance Defaults 71. Categories 72 to 76 are named in the checklist itself.
+The 80 checklist categories live in scoped documents indexed by [`../../checklists/README.md`](../../checklists/README.md), shared with completion gates, `/review`, and `/respond`. Read the documents directly for the complete criteria. The trait table in step 7 maps system traits to category numbers, and the By Category table in the index maps each number to its document. Category 65 is retired and merged into category 40, Capacity Planning.
 
 ## Output Format
 
@@ -447,9 +447,9 @@ A single markdown table summarizing every finding. One row per finding. Columns 
 
 | Gap | Severity | Label | Category | Suggested fix | Regression test |
 |-----|----------|-------|----------|---------------|-----------------|
-| One-line description | CRITICAL/HIGH/MEDIUM/LOW | issue (blocking) / issue (non-blocking) / suggestion / nitpick | Checklist category number from [`checklists/checklist.md`](../../checklists/checklist.md) | Concrete code or pattern reference | Named test pattern if the fix is a one-line guard, otherwise `none` |
+| One-line description | CRITICAL/HIGH/MEDIUM/LOW | issue (blocking) / issue (non-blocking) / suggestion / nitpick | Checklist category number from [`checklists/README.md`](../../checklists/README.md) | Concrete code or pattern reference | Named test pattern if the fix is a one-line guard, otherwise `none` |
 
-The Label column uses the Conventional Comments taxonomy from the Classification section. Categories below use the numbering from [`checklists/checklist.md`](../../checklists/checklist.md). The Suggested fix column is one or two lines; longer fixes live in the per-finding section.
+The Label column uses the Conventional Comments taxonomy from the Classification section. Categories below use the global numbering in [`checklists/README.md`](../../checklists/README.md). The Suggested fix column is one or two lines; longer fixes live in the per-finding section.
 
 ### Narrative Report
 
@@ -483,7 +483,7 @@ The full report follows the format below.
 | Output verification | PASS / FAIL / N/A | [Expected vs actual results] |
 
 ## Classification
-[System traits detected and which applicable categories from the 71-category checklist apply]
+[System traits detected and which applicable checklist categories apply]
 
 ### Conventional Comments Taxonomy
 
@@ -567,7 +567,7 @@ The lines are observational, not blocking. They surface the timing pressure to t
 |---|----------|--------|----------|--------|
 | 1 | ... | PRESENT / PARTIAL / MISSING | none / CRITICAL / HIGH / MEDIUM / LOW | none / S / M / L / XL |
 
-**Coverage**: X of Y applicable categories fully covered. Y is the count of categories triggered by the trait table in step 7 and the `--focus` filter, drawn from the 71-category checklist.
+**Coverage**: X of Y applicable categories fully covered. Y is the count of categories triggered by the trait table in step 7 and the `--focus` filter, drawn from the checklist documents.
 **Critical gaps**: N findings require immediate attention.
 
 ## Priority Matrix
@@ -603,8 +603,8 @@ The steps above define **what** to do. These rules define **constraints** on how
 - Do not flag deployment readiness for code that is explicitly a prototype, proof-of-concept, or interview take-home unless `--focus ops` was specified. A CI pipeline that runs the checks is not deployment readiness, so a missing one still counts.
 - When `--rationale` or `--comments` is active, every entry must pass this test: would a senior engineer reading this code for the first time learn something the diff alone does not convey? If not, drop the entry. Neither flag affects the assessment output, only the fix step.
 - `--comments` is the one place in this config where writing a source comment is sanctioned, and only for an external take-home. It needs `COMMENT_BLOCKER_DISABLE=1` in the parent shell. Everywhere else, the comment ban holds.
-- The detailed criteria for input/output validation, query performance, transaction locks, and structural quality live in [`../../checklists/checklist.md`](../../checklists/checklist.md). Do not duplicate them here.
-- Every API must validate both sides of the boundary: inputs, request body, query params, path params, headers AND outputs, response body with a schema library. Missing output validation is a finding. See [`../../checklists/checklist.md`](../../checklists/checklist.md) category 33.
+- The detailed criteria for input/output validation, query performance, transaction locks, and structural quality live in the checklist documents indexed by [`../../checklists/README.md`](../../checklists/README.md). Do not duplicate them here.
+- Every API must validate both sides of the boundary: inputs, request body, query params, path params, headers AND outputs, response body with a schema library. Missing output validation is a finding. See [`../../checklists/checklist-security.md`](../../checklists/checklist-security.md) category 33.
 
 ## Common Rationalizations
 

@@ -7,7 +7,7 @@ tags: [documentation]
 core: null
 triggers: [rules, standards, taxonomy, tier, two-tier, on-demand, always-loaded, trigger, mcp triage, config layout, where to put, rule vs standard]
 enforced-by: [hooks/rule-index-sync.py]
-version: 1.2.0
+version: 1.3.0
 ---
 
 # Rules vs Standards Taxonomy
@@ -123,7 +123,7 @@ A separate dimension: skills are workflows the user invokes, not passive guidanc
 | Skill | `skills/*/SKILL.md` | User invokes via `/<name>` | Multi-step workflow |
 | Agent | `agents/*.md` | Orchestrator delegates | Specialized task execution |
 | Hook | `hooks/*.{py,sh}` | Tool invocation | Pre/post tool enforcement |
-| Checklist | [`checklists/checklist.md`](../checklists/checklist.md) | Verification phases | Review categories |
+| Checklist | [`checklists/README.md`](../checklists/README.md) | Verification phases | Review categories in scoped documents |
 
 When designing new guidance, ask: is this content as a rule or standard, workflow, skill, delegated work as an agent, or runtime enforcement as a hook?
 

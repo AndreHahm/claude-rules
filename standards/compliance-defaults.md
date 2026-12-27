@@ -7,7 +7,7 @@ tags: [compliance]
 core: rules/compliance-defaults.md
 triggers: [compliance, frontend, ui, component, form, modal, dialog, page, button, navigation, table, autocomplete, chart, image, video, icon, link, layout, theme]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Compliance Defaults
@@ -89,5 +89,5 @@ The compliance standards are technical defaults aligned with the laws referenced
 
 - [`security.md`](../rules/security.md): cybersecurity baseline (web headers, CSP, encryption, supply chain)
 - [`../standards/accessibility-testing.md`](accessibility-testing.md): accessibility testing infrastructure
-- [`../checklists/checklist.md`](../checklists/checklist.md): per-category verification items
+- [`../checklists/README.md`](../checklists/README.md): the routing index to the per-category verification items in categories 71 to 81
 - Per-domain rule files listed in the table above

@@ -7,7 +7,7 @@ tags: [accessibility, frontend]
 core: rules/accessibility-defaults.md
 triggers: [accessibility, a11y, wcag, aria, axe, axe-core, jest-axe, playwright-axe, cypress-axe, lighthouse, pa11y, screen reader, voiceover, nvda, talkback, focus management, contrast, keyboard navigation, alt text, label, semantic html]
 enforced-by: [hooks/accessibility-mechanical-checks.py]
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Accessibility Defaults
@@ -80,4 +80,4 @@ The rule covers the union of WCAG 2.2 AA + AAA-aspirational obligations from eve
 - [`../standards/accessibility-testing.md`](accessibility-testing.md): full implementation guide
 - [`../standards/frontend.md`](frontend.md): frontend patterns with cross-links
 - [`../agents/accessibility-auditor.md`](../agents/accessibility-auditor.md): per-change auditor agent
-- [`../checklists/checklist.md`](../checklists/checklist.md): verification gates
+- [`../checklists/checklist-frontend.md`](../checklists/checklist-frontend.md): verification gates

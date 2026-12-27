@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review code, run QA analysis, or audit visual design, with subcommands code (default), qa, and design. Three-pass code review with 71-category checklist, 30-rule QA analysis with PICT and coverage delta, and frontend design/accessibility/performance/SEO audit. Use when user says "review this PR", "review my code", "check this diff", "QA analysis", "test coverage gaps", "design audit", "check accessibility", "check performance", "check SEO", or wants feedback on a specific change. For full architecture assessment, use /assessment; for security scanning, use /audit; for shipping code, use /deliver.
+description: Review code, run QA analysis, or audit visual design, with subcommands code (default), qa, and design. Three-pass code review against the scoped review checklists, 30-rule QA analysis with PICT and coverage delta, and frontend design/accessibility/performance/SEO audit. Use when user says "review this PR", "review my code", "check this diff", "QA analysis", "test coverage gaps", "design audit", "check accessibility", "check performance", "check SEO", or wants feedback on a specific change. For full architecture assessment, use /assessment; for security scanning, use /audit; for shipping code, use /deliver.
 argument-hint: "/review [code|qa|design] <target>"
 allowed-tools: "Read, Edit, Write, Grep, Glob, Bash, WebFetch, Agent, AskUserQuestion"
 sensitive: true
@@ -36,7 +36,7 @@ If no subcommand is given, default to `code`.
 Review a pull request, merge request, or local branch changes with rigorous, detail-oriented analysis. Every line of the diff is scrutinized for correctness, security, performance, maintainability, and adherence to best practices.
 
 Use two references:
-1. [`../../checklists/checklist.md`](../../checklists/checklist.md) for all 71 quality categories.
+1. [`../../checklists/README.md`](../../checklists/README.md), the routing index for the 80 checklist categories, split into scoped documents.
 2. [`reviewer-prompt.md`](reviewer-prompt.md) in this directory for comment format and examples.
 
 ### Arguments
@@ -72,7 +72,7 @@ Say in the terminal report which side got the line-by-line pass and which side w
    - **Independent reviewer.** When this session authored the diff, meaning it made the commits under review or edited those files earlier in the conversation, run steps 5 through 10 and the [Spec Axis](#spec-axis) in a fresh subagent. Brief it with the diff command or PR number, the commit list, and the checklist path, never with this session's reasoning about the change. The authoring context holds every assumption that shaped the code, so reviewing from inside it confirms those assumptions instead of testing them.
 4. **Apply scope filter** if `--backend` or `--frontend` passed.
 5. **Read context**: PR description, commit messages, every changed file in full, imported modules, verify PR description matches diff. For existing feedback, sweep every channel in [`../../standards/pr-comment-channels.md`](../../standards/pr-comment-channels.md): inline threads, review bodies, PR-level conversation, and commit comments. Reading only inline threads means re-raising a point another reviewer already made in the conversation box, or contradicting a decision the author already explained there. Start the [Spec Axis](#spec-axis) subagent now, in parallel with the remaining steps.
-6. **Read the checklist, then discover applicable standards and rules.** Open [`../../checklists/checklist.md`](../../checklists/checklist.md) and read it in this session. Not "recall the 71 category names", not "apply the summary in the system prompt": read the file. The category headings are an index; the findings live in the individual bullets under them, and a bullet you have not read is a bullet you will not check. A review that never opened the file is a review that silently downgraded itself to whatever the model happened to remember.
+6. **Read the checklist, then discover applicable standards and rules.** Open [`../../checklists/README.md`](../../checklists/README.md). Read every document in its Always Loaded list in this session, and once step 7 has detected the scopes, every document its By Scope table names for them. Not "recall the category names", not "apply the summary in the system prompt": read the files. The category headings are an index; the findings live in the individual bullets under them, and a bullet you have not read is a bullet you will not check. A review that never opened the files is a review that silently downgraded itself to whatever the model happened to remember.
 
    Then read `~/.claude/rules/index.yml`. Scan the project for technology signals: file extensions, framework markers, `package.json`, `go.mod`, `Cargo.toml`, `Gemfile`, `requirements.txt`, `pyproject.toml`, import statements in changed files, directory names, and config files. Match signals against trigger keywords in the `on_demand` section. Load **every** matched standard file plus all `always_loaded` rules.
 
@@ -93,23 +93,27 @@ Say in the terminal report which side got the line-by-line pass and which side w
 
    Record which standards were loaded for inclusion in the review verdict.
 
-7. **Scope detection.** Categorize the diff into scope signals to determine which specialist checks to prioritize:
+7. **Scope detection.** Categorize the diff into scope signals to determine which specialist checks to prioritize. Each signal is one key in [`../../checklists/scopes.yml`](../../checklists/scopes.yml), which also holds its detection rule, and the By Scope table in [`../../checklists/README.md`](../../checklists/README.md) names the checklist documents each signal loads:
 
    | Signal | Detection | Specialist focus |
    |--------|-----------|-----------------|
-   | SCOPE_FRONTEND | `.tsx`, `.jsx`, `.vue`, `.css` files, `components/`, `pages/` | Performance budget (cat 54), design quality (cat 52), accessibility |
+   | SCOPE_FRONTEND | `.tsx`, `.jsx`, `.vue`, `.css` files, `components/`, `pages/` | Performance budget, design quality, accessibility |
    | SCOPE_BACKEND | `.go`, `.py`, `.rs`, service files, handlers | API design, error handling, concurrency |
    | SCOPE_API | Route definitions, controllers, OpenAPI changes | API versioning, rate limiting, backward compatibility |
    | SCOPE_AUTH | Auth middleware, token handling, login/signup | OAuth 2.1, passkeys, rate limits, NIST 800-63B |
-   | SCOPE_MIGRATIONS | Migration files, schema changes | Schema-migration sync (cat 69), expand-contract (cat 55), backward compatibility |
-   | SCOPE_EVENTS | Event handlers, queue consumers, publishers | Event-driven patterns (cat 57), idempotency, DLQ |
-   | SCOPE_DEPS | package.json, go.mod, requirements.txt changes | Supply chain (cat 56), SBOM, typosquatting |
-   | SCOPE_INFRA | Dockerfile, terraform, k8s manifests, CI config | Container security, zero-downtime (cat 55) |
-   | SCOPE_LLM | LLM client calls, prompt templates, AI output processing | LLM trust boundary (cat 53), output validation |
+   | SCOPE_MIGRATIONS | Migration files, schema changes | Schema-migration sync, expand-contract, backward compatibility |
+   | SCOPE_EVENTS | Event handlers, queue consumers, publishers | Event-driven patterns, idempotency, DLQ |
+   | SCOPE_DEPS | package.json, go.mod, requirements.txt changes | Supply chain, SBOM, typosquatting |
+   | SCOPE_INFRA | Dockerfile, terraform, k8s manifests, CI config | Container security, zero-downtime |
+   | SCOPE_LLM | LLM client calls, prompt templates, AI output processing | LLM trust boundary, output validation |
    | SCOPE_WEBHOOK | Webhook handlers, signature verification, external system callbacks | Idempotency key stability, replay protection, concurrent delivery, input canonicalization, startup secret validation |
    | SCOPE_TESTS | Test files | Mock policy, coverage, three marked AAA blocks with no other comment, faker |
    | SCOPE_DOCS | README, docs/, CHANGELOG | Documentation accuracy, stale references |
    | SCOPE_CONFIG | .env, config files, settings | Secret exposure, env var completeness |
+   | SCOPE_PERSONAL_DATA | Code that collects, stores, logs, exports or deletes data about a person | Lawful basis, consent, retention, erasure |
+   | SCOPE_COMMERCE | Checkout, pricing, subscriptions, payments, invoices, tax | Money precision, consumer protection, price transparency |
+   | SCOPE_I18N | Locale handling, translations, dates, time zones, currency formatting | Time zone correctness, plural and RTL edge cases |
+   | SCOPE_EXTERNAL_SOURCE | An external project, article or third-party code consulted for the change | Clean room independence, licensing |
 
    Use scope signals to prioritize review depth: apply the most thorough analysis to categories matching the detected scope. Categories outside the scope still receive baseline checks.
 
@@ -207,7 +211,7 @@ Say in the terminal report which side got the line-by-line pass and which side w
    **9e. Verify startup and configuration safety.** For every secret, API key, or credential read from environment variables at request time, verify there is a startup check that fails loudly if the value is missing or empty. A missing webhook signing secret that silently rejects all deliveries is a silent outage.
 
 10. **Three explicit passes**, applied to the diff AND to impacted files from step 8, informed by behavioral flow analysis from step 9:
-   - **Pass 1: Per-file analysis.** Every applicable category from `checklist.md`, 1 through 71. This includes the extended categories: 53, LLM Trust Boundary when code processes AI output, 54, Performance Budget for frontend changes, 55, Zero-Downtime Deployment for migration and deploy changes, 56, Supply Chain for dependency changes, 57, Event-Driven for queue and event handler changes, and 58, Licensing for new or modified source files. Additionally, for each standard loaded in step 6, verify that changed code follows the patterns in that standard. When a finding originates from a loaded standard, note the standard internally for your own tracking, but never reference it in externally-posted comments. The posted comment must state the engineering reason directly. Apply to changed files first, then to impacted consumer files where the change alters behavior. Use scope signals from step 7 to prioritize depth. Findings from step 9, behavioral flow analysis feed directly into this pass: race conditions become category 4 findings, idempotency gaps become category 18 findings, missing constraints become category 5 findings.
+   - **Pass 1: Per-file analysis.** Every applicable category of the checklist documents loaded in step 6: the Always Loaded set plus the documents the detected scopes route to. This includes the conditional categories: 53, LLM Trust Boundary when code processes AI output, 54, Performance Budget for frontend changes, 55, Zero-Downtime Deployment for migration and deploy changes, 56, Supply Chain for dependency changes, 57, Event-Driven for queue and event handler changes, and 58, Licensing for new or modified source files. Additionally, for each standard loaded in step 6, verify that changed code follows the patterns in that standard. When a finding originates from a loaded standard, note the standard internally for your own tracking, but never reference it in externally-posted comments. The posted comment must state the engineering reason directly. Apply to changed files first, then to impacted consumer files where the change alters behavior. Use scope signals from step 7 to prioritize depth. Findings from step 9, behavioral flow analysis feed directly into this pass: race conditions become category 4 findings, idempotency gaps become category 18 findings, missing constraints become category 5 findings.
 
      **Security pattern analysis, when SCOPE_AUTH, SCOPE_API, SCOPE_WEBHOOK, or SCOPE_BACKEND is detected.** Read `~/.claude/skills/security-patterns.md` and apply it as an additional security lens. For each changed file that handles user input, perform source-to-sink tracing: map entry points to dangerous sinks, SQL, command, template, file, SSRF, redirect, XSS, deserialization, and verify sanitization at each transition. Check for vulnerability patterns matching the diff: race conditions on financial operations, IDOR, mass assignment, JWT weakness, CORS misconfiguration, missing idempotency. When a security finding is identified, run `git blame -L <start>,<end> <file>` on the vulnerable lines to determine when it was introduced and how long it has been exposed.
    - **Pass 2: Cross-file and project-wide consistency.** Category 15. Contradictions, import chain side effects, config completeness, contract alignment, error path consistency. Verify that every consumer identified in step 8 still compiles, passes type checks, and behaves correctly. Check for: stale type assertions, missing null checks on new optional returns, tests that assert old behavior, documentation that describes old behavior, and mocks that replicate old signatures.
@@ -241,8 +245,8 @@ Say in the terminal report which side got the line-by-line pass and which side w
      | Middle Man | A unit that mostly delegates onward | Remove it and call the real target |
      | Refused Bequest | A subclass or implementer that overrides most of what it inherits | Replace inheritance with composition |
    - **Pass 3: Cascading fix analysis.** Category 16. For every issue: if the author fixes it exactly as suggested, what new problems could that introduce?
-11. **Run local verification**: test, with coverage, lint, build. After tests pass, verify that coverage on changed files and their direct dependents is 100%, with no exclusion directive added. Apply [`../../checklists/checklist.md`](../../checklists/checklist.md) category 8. If coverage is below threshold, flag it as a blocking finding.
-12. **Check external sources.** If the PR description, commit messages, or code comments reference external projects, articles, or third-party codebases as inspiration, apply [`../../checklists/checklist.md`](../../checklists/checklist.md) category 50, Clean Room. If no references are found, ask the author: "Were any external projects or codebases used as reference during implementation?" If yes, run the clean room checks against the diff. If no, skip category 50.
+11. **Run local verification**: test, with coverage, lint, build. After tests pass, verify that coverage on changed files and their direct dependents is 100%, with no exclusion directive added. Apply [`../../checklists/checklist-verification.md`](../../checklists/checklist-verification.md) category 8. If coverage is below threshold, flag it as a blocking finding.
+12. **Check external sources.** If the PR description, commit messages, or code comments reference external projects, articles, or third-party codebases as inspiration, apply [`../../checklists/checklist-licensing-audit.md`](../../checklists/checklist-licensing-audit.md) category 50, Clean Room. If no references are found, ask the author: "Were any external projects or codebases used as reference during implementation?" If yes, run the clean room checks against the diff. If no, skip category 50.
 13. **Check branch freshness, CI, test evidence, PR size**, parallel. PR > 400 lines = warning, > 1000 = blocking.
 
     A branch behind its base is blocking only when the drift touches files the PR changes. Compute the intersection of the two changed-file lists rather than reading the commit count: `comm -12` over `git diff --name-only <head>...<base>` and `git diff --name-only <base>...<head>`, both sorted. An empty intersection is drift, and it belongs in the terminal report as an observation, never in the verdict. A non-empty one is a real rebase requirement, and naming the overlapping files is what makes it actionable.
@@ -253,7 +257,7 @@ Say in the terminal report which side got the line-by-line pass and which side w
     - Conventional Comments label prefixes, `issue, blocking:`, `issue, non-blocking:`, `nitpick:`, `suggestion:`, `question:`, `thought:`, `praise:`, `chore:`, `todo:`. Use no label.
     - Internal severity tiers, `P0`, `P1`, `P2`, and section headings, `Standards Applied`, `Behavioral Flow Analysis`, `Blast Radius`, `Spec`.
     - The skill's own invocation flags, `--backend`, `--frontend`, `--local`, `--post`.
-    - Internal file references such as `~/.claude/`, `rules/<name>.md`, `standards/<name>.md`, `checklist.md`, or [`CLAUDE.md`](../../CLAUDE.md).
+    - Internal file references such as `~/.claude/`, `rules/<name>.md`, `standards/<name>.md`, `checklist-<domain>.md`, or [`CLAUDE.md`](../../CLAUDE.md).
     - "Category N" or "checklist item N" phrasings; reach for the engineering reason directly.
 
     This is a forward filter, not a post-hoc rewrite. If you find yourself rewriting after generation to scrub these, the generation prompt was wrong. Cleanliness from the first draft is the bar. See [`standards/code-review.md`](../../standards/code-review.md) "No Internal Config Leakage" and the `internal-config-leakage.py` hook, which will block the post if you miss something.
@@ -358,7 +362,7 @@ Internal triage, severity, category, source rule, stays internal. It informs whi
 - Conventional Comments label prefixes like `issue, blocking:`, `issue, non-blocking:`, `nitpick:`, `suggestion:`, `question:`, `thought:`, `praise:`, `chore:`, `todo:`. These signal "I am working from a template" to any reader. Write the same content without the label.
 - Internal severity tiers: `P0`, `P1`, `P2`, or any heading like `## P0 Blocking`. The verdict you compute internally maps to GitHub's `APPROVE` / `REQUEST_CHANGES` / `COMMENT` event, full stop.
 - The skill's own invocation flags. If you ran the review with `--backend`, the posted comment is not "Backend-only review (`--backend`)". The first-person voice is "I went through the backend changes" or just plain English.
-- References to internal config: `~/.claude/`, `rules/<name>.md`, `standards/<name>.md`, `checklist.md`, [`CLAUDE.md`](../../CLAUDE.md), "category 17", "checklists item 3".
+- References to internal config: `~/.claude/`, `rules/<name>.md`, `standards/<name>.md`, `checklist-<domain>.md`, [`CLAUDE.md`](../../CLAUDE.md), "category 17", "checklists item 3".
 - Structural section headings carried over from internal taxonomy: "Behavioral Flow Analysis", "Blast Radius Summary", "Standards Applied". Internal-only sections; their content reaches the reader in plain prose, not under those labels.
 
 **Comment shape:**
@@ -549,9 +553,9 @@ Audit frontend code for visual design, UX, accessibility, responsive behavior, a
 7. **Accessibility**: `aria-labelledby` on sections, `aria-label` on nav landmarks, `aria-hidden` on decorative elements, `htmlFor` on labels, focus indicators visible, 3:1 contrast, no positive `tabindex`, `prefers-reduced-motion` respected.
 8. **Animation**: CSS-based, `prefers-reduced-motion` fallback, opacity: 1, transform: none, reasonable durations.
 9. **Dark mode**: all tokens have light/dark values, dark backgrounds L < 0.25, no hardcoded colors bypassing tokens.
-10. **Performance**, if `--focus performance`, `cwv`, or `all`: apply [`checklists/checklist.md`](../../checklists/checklist.md) category 7 performance budgets. Check page weight, JS/CSS size, image optimization, font loading strategy, third-party script loading, code splitting. Reference: [`standards/frontend.md`](../../standards/frontend.md) Web Performance section.
-11. **Core Web Vitals**, if `--focus cwv` or `all`: apply [`checklists/checklist.md`](../../checklists/checklist.md) category 7 CWV items. Verify LCP element is preloaded and prioritized. Check for main thread blocking tasks > 50ms, INP. Check for unsized images, font FOUT, and above-viewport content injection, CLS. Reference: [`standards/frontend.md`](../../standards/frontend.md) Core Web Vitals Debugging section.
-12. **SEO**, if `--focus seo` or `all`, only for public-facing web apps: apply [`checklists/checklist.md`](../../checklists/checklist.md) category 7 SEO items. Verify title tags, meta descriptions, heading hierarchy, canonical URLs, structured data, robots.txt, and sitemap. Reference: [`standards/frontend.md`](../../standards/frontend.md) SEO section.
+10. **Performance**, if `--focus performance`, `cwv`, or `all`: apply [`checklists/checklist-performance.md`](../../checklists/checklist-performance.md) category 7 performance budgets. Check page weight, JS/CSS size, image optimization, font loading strategy, third-party script loading, code splitting. Reference: [`standards/frontend.md`](../../standards/frontend.md) Web Performance section.
+11. **Core Web Vitals**, if `--focus cwv` or `all`: apply [`checklists/checklist-performance.md`](../../checklists/checklist-performance.md) category 7 CWV items. Verify LCP element is preloaded and prioritized. Check for main thread blocking tasks > 50ms, INP. Check for unsized images, font FOUT, and above-viewport content injection, CLS. Reference: [`standards/frontend.md`](../../standards/frontend.md) Core Web Vitals Debugging section.
+12. **SEO**, if `--focus seo` or `all`, only for public-facing web apps: apply [`checklists/checklist-performance.md`](../../checklists/checklist-performance.md) category 7 SEO items. Verify title tags, meta descriptions, heading hierarchy, canonical URLs, structured data, robots.txt, and sitemap. Reference: [`standards/frontend.md`](../../standards/frontend.md) SEO section.
 13. **Dimension scoring.** Rate each dimension 0-10 based on the findings:
 
     | Dimension | Score | Key factors |
@@ -628,7 +632,7 @@ Critical findings always default to ASK. Informational findings default to AUTO-
 - Nothing is posted on a pull request the running account authored. A finding in your own code is a commit.
 - Never approve a PR with failing tests, a stale branch, or missing test evidence. Stale means the base drift overlaps files the PR changes, per step 13; a commit count alone does not make a branch stale.
 - Prefix every `gh` call with `GH_TOKEN=$(gh auth token --user <account>)` for the account matched from the remote, per [`standards/multi-account-cli.md`](../../standards/multi-account-cli.md). Never switch the global active account.
-- Apply all 71 checklist categories, not just 1-52. Categories 53-58 among them cover LLM trust boundary, performance budget, zero-downtime deployment, supply chain security, event-driven architecture, and licensing compliance.
+- Apply every category of the checklist documents the scopes route to, not only the Always Loaded set. Categories 53 to 58 among them cover LLM trust boundary, performance budget, zero-downtime deployment, supply chain security, event-driven architecture, and licensing compliance.
 - When the diff touches authentication, load [`standards/authentication.md`](../../standards/authentication.md) and verify OAuth 2.1, passkey, and NIST 800-63B compliance.
 - When the diff adds or modifies dependencies, apply category 56, Supply Chain: check for typosquatting, verify lockfile integrity, check for known vulnerabilities.
 - When the diff includes database migrations, apply category 55, Zero-Downtime Deployment: verify expand-contract pattern, backward compatibility with previous app version.
@@ -637,7 +641,7 @@ Critical findings always default to ASK. Informational findings default to AUTO-
 ## Common Rationalizations
 
 - "The diff is small, so skip the behavioral flow analysis": step 9 is where races and broken idempotency show up, and small diffs carry them too. Run it on every `/review code`.
-- "I remember the checklist categories": the findings live in the bullets under each heading. Open [`checklist.md`](../../checklists/checklist.md) and read it in this session.
+- "I remember the checklist categories": the findings live in the bullets under each heading. Open the documents [`README.md`](../../checklists/README.md) routes the change to and read them in this session.
 - "I wrote this code, so I know what to check": the authoring context confirms its own assumptions. Run the review in a fresh subagent per step 3.
 - "The finding looks right, so post it at confidence 6": a finding computable from the diff gets executed first. Run it with real inputs, then post the output or drop the finding.
 - "The other half of the contract was filtered out of scope": the filter bounds the line-by-line pass, never which divergence a finding may name. Read the counterpart.

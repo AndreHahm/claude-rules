@@ -7,7 +7,7 @@ tags: [database]
 core: rules/lang/orm-migrations.md
 triggers: [orm, orm migrations, migration, migrations, drift, schema drift, "createdAt", "updatedAt", "deletedAt", "companyId", schema sync, schema completeness, service layer, service-layer boundary, prisma, schema.prisma, "@@index", "@@unique", prisma migrate, migrate diff, migrate dev, migrate deploy, typeorm, type-orm, "@Entity", "@Column", "@Index", "@Unique", "@Check", "@CreateDateColumn", "@UpdateDateColumn", "@DeleteDateColumn", "@ManyToOne", "@OneToMany", data-source, "DataSource", "EntityManager", "QueryRunner", "migration:generate", "migration:run", "migration:revert", "migration:show", synchronize, naming strategy, "NamingStrategy", "createQueryBuilder", "Repository", "InjectRepository", drizzle, drizzle-orm, drizzle-kit, drizzle-kit push, drizzle-kit generate, drizzle-kit migrate, drizzle-kit pull, drizzle-kit drop, "pgTable", "mysqlTable", "sqliteTable", "defineRelations", "uniqueIndex", "$onUpdateFn", "$onUpdate", "defaultNow", drizzle.config, __drizzle_migrations, _meta/_journal, sequelize, sequelize-cli, sequelize-typescript, umzug, "Model.init", sequelize.define, "queryInterface", "addColumn", "removeColumn", "addIndex", "removeIndex", "createTable", "dropTable", "belongsTo", "hasMany", "hasOne", "belongsToMany", paranoid, "SequelizeStorage", "sync({ force", "sync({ alter", "DataTypes", mikro-orm, "@mikro-orm/core", "@mikro-orm/migrations", "@mikro-orm/postgresql", "@mikro-orm/mysql", "@mikro-orm/sqlite", "@mikro-orm/mongodb", "MikroORM.init", entities, "entitiesTs", "schema:fresh", "schema:update", "schema:create", "migration:create", "migration:up", "migration:down", "Migrator", "Data Mapper", "Unit of Work", "@Filter", "@Property", "@PrimaryKey", "@Entity", "RequestContext", em.fork, "em.persistAndFlush"]
 enforced-by: [hooks/drizzle-raw-sql-blocker.py, hooks/drizzle-schema-sync.py, hooks/migration-idempotency.py, hooks/prisma-raw-sql-blocker.py, hooks/prisma-schema-sync.py, hooks/sequelize-raw-sql-blocker.py, hooks/sequelize-schema-sync.py, hooks/typeorm-raw-sql-blocker.py, hooks/typeorm-schema-sync.py]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # ORM Migrations
@@ -764,7 +764,7 @@ These patterns produce schema drift in any ORM project. Detect them in review.
 
 - [`standards/git-workflow.md`](git-workflow.md) "Migration Ordering" and "Migration Idempotency" cover timestamp ordering and `IF NOT EXISTS` requirements
 - [`standards/completion-gates.md`](completion-gates.md) "Database changes add" lists the verification gates
-- [`checklists/checklist.md`](../checklists/checklist.md) category "Schema-Migration Sync" is the per-PR checklist
+- [`checklists/checklist-schema-change.md`](../checklists/checklist-schema-change.md) category 69, Schema-Migration Sync, is the per-PR checklist
 - [`standards/code-style.md`](code-style.md) "Fundamentals", under "No raw SQL" and "Service layer for data access", covers the cross-ORM boundary
 - [`standards/postgresql.md`](postgresql.md) covers PostgreSQL-specific concerns including PG 18 features and native `uuidv7()`
 - [`standards/identifiers.md`](identifiers.md) covers identifier choice for primary keys

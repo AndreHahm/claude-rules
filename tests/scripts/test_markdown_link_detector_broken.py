@@ -78,13 +78,13 @@ def test_file_relative_path_same_directory():
 def test_file_relative_path_parent_directory():
     # Arrange
     doc_dir = REPO_ROOT / "rules"
-    target = REPO_ROOT / "checklists" / "checklist.md"
+    target = REPO_ROOT / "checklists" / "README.md"
 
     # Act
     result = file_relative_path(target, doc_dir)
 
     # Assert
-    assert result == "../checklists/checklist.md"
+    assert result == "../checklists/README.md"
 
 
 def test_file_relative_path_uses_posix_separators():

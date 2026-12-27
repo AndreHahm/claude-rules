@@ -4,10 +4,14 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 
 CLAUDE_DIR = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 )
+sys.path.insert(0, os.path.join(CLAUDE_DIR, "hooks"))
+
+from _lib.checklist_index import CHECKLIST_GLOB, checklist_paths  # noqa: E402
 
 
 def count_files(pattern, base_dir=CLAUDE_DIR):
@@ -71,8 +75,14 @@ def count_files_except_readme(pattern, base_dir=CLAUDE_DIR):
     return len([p for p in paths if os.path.basename(p) != "README.md"])
 
 
+def count_checklist_lines(pattern, base_dir=CLAUDE_DIR):
+    return sum(
+        count_lines_matching(path, pattern, base_dir)
+        for path in checklist_paths(Path(base_dir))
+    )
+
+
 def derive_counts(base_dir=CLAUDE_DIR):
-    checklist = "checklists/checklist.md"
     return {
         "rules": count_files("rules/*.md", base_dir),
         "lang_rules": count_files_except_readme("rules/lang/*.md", base_dir),
@@ -82,8 +92,8 @@ def derive_counts(base_dir=CLAUDE_DIR):
         "skills": count_files("skills/*/SKILL.md", base_dir),
         "hooks": count_files("hooks/*.sh", base_dir)
         + count_files("hooks/*.py", base_dir),
-        "checklist_items": count_lines_matching(checklist, r"^- \[", base_dir),
-        "checklist_categories": count_lines_matching(checklist, r"^### \d+", base_dir),
+        "checklist_items": count_checklist_lines(r"^- \[[ x]\]", base_dir),
+        "checklist_categories": count_checklist_lines(r"^### \d+\.", base_dir),
         "mcp_servers": count_mcp_servers(base_dir),
         "test_cases": count_run_tests(base_dir),
         "on_demand_standards": count_index_entries("on_demand", base_dir),
@@ -265,6 +275,10 @@ def _print_failures(all_mismatches, dead):
 
 
 def main(base_dir=CLAUDE_DIR):
+    if not checklist_paths(Path(base_dir)):
+        print(f"FAILED: no checklist document matches {CHECKLIST_GLOB}.")
+        print("Counts derived from a missing checklist would pass every claim.")
+        return 1
     counts = derive_counts(base_dir)
     _print_counts(counts)
     all_mismatches = []

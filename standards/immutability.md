@@ -164,7 +164,7 @@ Immutability costs allocations. The cost matters in a narrow set of places and i
 | [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, ty, oxlint, ShellCheck, clippy, sqlfluff, detekt and swiftlint on every edited file; see Analyzer Catalog |
 | Type checkers | `tsc` with the strict flag set, `mypy --strict`, `pyright` or `ty`, the Rust, Swift and Kotlin compilers |
 | Linters | `prefer-readonly-parameter-types` from typescript-eslint or oxlint, `ruff` B006 and RUF012, `golangci-lint`, `clang-tidy`, detekt, the Dart analyzer |
-| Review | [`../checklists/checklist.md`](../checklists/checklist.md) categories 1 and 5 |
+| Review | [`../checklists/checklist-code-fundamentals.md`](../checklists/checklist-code-fundamentals.md) category 1 and [`../checklists/checklist-data.md`](../checklists/checklist-data.md) category 5 |
 
 Checks that need type information stay with the real tool: aliasing returns in Go, needless `&mut` in Rust, const correctness in C and C++, and IDE0044 in C#. A text hook cannot see the types those rules depend on. For needless `&mut`, that tool is clippy, which the analyzer hook runs at the end of the turn.
 

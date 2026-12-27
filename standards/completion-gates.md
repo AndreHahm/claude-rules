@@ -18,7 +18,7 @@ Before declaring ANY task complete, pass every applicable gate. A gate that was 
 
 **Every code change:**
 
-1. **Self-review loop (REQUIRED).** Read the full diff, then read every modified function from signature to closing brace. Apply every applicable category from [`checklists/checklist.md`](../checklists/checklist.md) and state findings inline. Key categories to always check:
+1. **Self-review loop (REQUIRED).** Read the full diff, then read every modified function from signature to closing brace. Load the checklist documents [`checklists/README.md`](../checklists/README.md) routes the change to: the Always Loaded set plus the documents for each detected scope. Apply every applicable category from them and state findings inline. Key categories to always check:
 
    - **Correctness:** null/undefined handled? Edge cases traced?
    - **Security:** inputs validated? No secrets? Auth enforced?
@@ -29,7 +29,7 @@ Before declaring ANY task complete, pass every applicable gate. A gate that was 
    - **Writing style for prose, docs, and rules:** em dashes removed? No parentheses in prose? Check every documentation, rule, or comment block you write or modify.
    - **Slop:** does any sentence survive the substitution test, meaning it would read the same in a document about a different subject? Any negative parallelism, unearned significance clause, participial evaluation tail, unnamed authority, or trailing recap? See [`rules/anti-slop.md`](../rules/anti-slop.md).
 
-   These are reminders for the most critical categories. Apply every one of the 71 categories in [`checklists/checklist.md`](../checklists/checklist.md) that fits the change, and skip those clearly outside it.
+   These are reminders for the most critical categories. Apply every category of the routed checklist documents that fits the change, and skip those clearly outside it.
 
    State findings for each file before proceeding. "No issues" is an acceptable finding. Fix what is found, then run a second round over the fixes only. After two rounds, stop and report what is still open instead of starting a third.
 

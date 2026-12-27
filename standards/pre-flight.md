@@ -7,7 +7,7 @@ tags: [agent-behavior]
 core: rules/pre-flight.md
 triggers: [planning, pre-flight, scope, interface, duplicate, architecture fit]
 enforced-by: [hooks/scope-guard.py]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Pre-Flight
@@ -211,7 +211,7 @@ If any answer is no, investigate further. Do not write a speculative fix.
 
 ### 5. Warning and Test Baseline
 
-Apply the "Warning baseline" section of [`checklists/checklist.md`](../checklists/checklist.md) category 17. Run linter, type checker, and test suite on the files you plan to change. Record the current warning count. After implementation, the count must be equal to or lower.
+Apply the "Warning baseline" section of [`checklists/checklist-verification.md`](../checklists/checklist-verification.md) category 17. Run linter, type checker, and test suite on the files you plan to change. Record the current warning count. After implementation, the count must be equal to or lower.
 
 Run the test suite once before the first edit and record which tests already fail. Without that record, a failure at the end cannot be told apart from one that was already there, and the session spends its effort fixing a failure it did not cause or dismissing one it did. A pre-existing failure is still in scope per [`found-fix.md`](../rules/found-fix.md); the baseline decides how it is reported, never whether it is fixed.
 

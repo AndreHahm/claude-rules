@@ -152,6 +152,27 @@ def test_blocks_md_multiedit_with_internal_reference(tool_use, run_hook):
 
 
 @pytest.mark.parametrize(
+    "name",
+    ["checklist-security.md", "checklist-capacity-continuity.md"],
+)
+def test_blocks_md_write_naming_a_scoped_checklist(tool_use, run_hook, name):
+    # Arrange
+    payload = tool_use(
+        "Write",
+        {
+            "file_path": "/repo/docs/x.md",
+            "content": f"Reviewed against {name} first.\n",
+        },
+    )
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_blocked(result, "internal Claude config")
+
+
+@pytest.mark.parametrize(
     "verb",
     ["commit -F -", "tag -a v1.2.0 -F -", "notes add -F -"],
 )
