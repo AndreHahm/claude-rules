@@ -1806,7 +1806,10 @@
         "dlx",
         "@modelcontextprotocol/server-memory@2.2.4"
       ],
-      "command": "pnpm"
+      "command": "pnpm",
+      "env": {
+        "MEMORY_FILE_PATH": "~/.mcp-memory.jsonl"
+      }
     },
     "mermaid-chart": {
       "type": "http",
