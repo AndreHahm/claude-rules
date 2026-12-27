@@ -368,10 +368,14 @@ jobs:
       - name: Every release-please version field matches the current version
         run: python3 .github/scripts/validate-release-config.py
 
+  # Code scanning and dependency review need GitHub Advanced Security on a
+  # private repository, which a personal account cannot enable. Both jobs run
+  # once the repository is public and are skipped, visibly, until then.
   codeql:
     name: CodeQL (Python)
     runs-on: ubuntu-26.04
     timeout-minutes: 15
+    if: github.event.repository.visibility == 'public'
     permissions:
       contents: read
       security-events: write
@@ -401,7 +405,9 @@ jobs:
     name: Dependency review
     runs-on: ubuntu-26.04
     timeout-minutes: 5
-    if: github.event_name == 'pull_request'
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.repository.visibility == 'public'
     permissions:
       contents: read
       pull-requests: write

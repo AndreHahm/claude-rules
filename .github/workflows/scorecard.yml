@@ -19,11 +19,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Publishing results and uploading SARIF both need a public repository.
+  # The schedule event carries no repository payload, so the visibility is
+  # read from the API instead of the event.
+  visibility:
+    name: Repository visibility
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    if: github.repository == 'AndreHahm/claude-rules'
+    permissions:
+      contents: read
+    outputs:
+      public: ${{ steps.read.outputs.public }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Read the repository visibility
+        id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          visibility="$(gh api "repos/${REPO}" --jq .visibility)"
+          echo "visibility: ${visibility}"
+          if [ "${visibility}" = "public" ]; then
+            echo "public=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "public=false" >> "$GITHUB_OUTPUT"
+          fi
+
   analysis:
     name: Scorecard analysis
+    needs: visibility
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    if: github.repository == 'AndreHahm/claude-rules'
+    if: needs.visibility.outputs.public == 'true'
     permissions:
       security-events: write
       id-token: write
