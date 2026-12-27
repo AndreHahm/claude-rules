@@ -361,6 +361,15 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+      - name: Upload the shard's recorded durations
+        uses: actions/upload-artifact@v7
+        with:
+          name: durations-shard-${{ matrix.group }}
+          path: .durations/shard-${{ matrix.group }}.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
   # Branch protection requires this name. It goes green only when every shard
   # passed and the combined data reaches 100% branch coverage.
   pytest:
@@ -424,6 +433,27 @@ jobs:
 
       - name: make cov-combine
         run: make cov-combine
+
+      - name: Download the shards' recorded durations
+        uses: actions/download-artifact@v8
+        with:
+          pattern: durations-shard-*
+          path: .durations
+          merge-multiple: true
+
+      # Fails when two shards ran the same test, which means their splits
+      # diverged. The merged file is what `.test_durations` should hold.
+      - name: make durations-combine
+        run: make durations-combine
+
+      - name: Upload the CI test durations
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-durations
+          path: .test_durations
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload coverage
         if: always()

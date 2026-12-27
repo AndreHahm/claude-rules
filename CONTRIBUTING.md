@@ -50,7 +50,8 @@ targets are listed by `make help`.
 
 CI runs the suite in four shards balanced by
 [`.test_durations`](.test_durations). After adding or removing many tests,
-run `make test-durations` and commit the file.
+refresh it from the `test-durations` artifact of a green CI run on `main`, as
+[`tests/README.md`](tests/README.md) describes, and commit the file.
 
 [`.pre-commit-config.yaml`](.pre-commit-config.yaml) mirrors the same tools
 at the versions pinned in [`pyproject.toml`](pyproject.toml); a

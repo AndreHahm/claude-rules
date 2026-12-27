@@ -26,6 +26,7 @@ TYPECHECK_PATHS := hooks/mutation-method-blocker.py \
                    .github/scripts/validate-standard-versions.py \
                    .github/scripts/validate-release-config.py \
                    .github/scripts/validate-setup-drift.py \
+                   .github/scripts/combine-durations.py \
                    hooks/markdown-link-discipline.py \
                    hooks/frontend-render-gate.py \
                    hooks/coverage-exclusion-guard.py \
@@ -122,10 +123,12 @@ PYTEST_SPLITS  ?= 4
 PYTEST_GROUP   ?=
 PYTEST_SEED    ?=
 DURATIONS_FILE := .test_durations
+# Each shard records the tests it ran here; durations-combine merges them.
+DURATIONS_DIR  := .durations
 
 PYTEST_OPTS = $(if $(PYTEST_K),-k '$(PYTEST_K)',) $(if $(PYTEST_M),-m '$(PYTEST_M)',)
 
-.PHONY: help install test test-fast test-cov test-shard cov-combine test-durations test-analyzers test-smoke benchmark mutation-scan test-all \
+.PHONY: help install test test-fast test-cov test-shard cov-combine durations-combine test-durations test-analyzers test-smoke benchmark mutation-scan test-all \
         lint lint-py lint-yaml lint-actions lint-workflows lint-md lint-skills lint-sh \
         format format-check typecheck validate validate-structure index index-check standard-versions \
         clean clean-pyc clean-cov
@@ -138,6 +141,7 @@ help:
 	@echo "  test-cov     Run pytest with branch coverage, enforce 100%"
 	@echo "  test-shard   Run one CI shard, PYTEST_GROUP of PYTEST_SPLITS, keeping its coverage data"
 	@echo "  cov-combine  Combine shard coverage data and enforce 100%"
+	@echo "  durations-combine  Merge the shards' recorded durations into DURATIONS_FILE"
 	@echo "  test-durations  Re-record DURATIONS_FILE, which balances the CI shards"
 	@echo "  test-analyzers  Prove every analyzer catalog rule against the real tools, local only"
 	@echo "  test-smoke   Run every hook against its smoke fixtures, as CI does"
@@ -185,11 +189,14 @@ test-cov:
 test-shard:
 	$(if $(PYTEST_GROUP),,$(error PYTEST_GROUP is required, a number from 1 to $(PYTEST_SPLITS)))
 	$(if $(PYTEST_SEED),,$(error PYTEST_SEED is required and must match on every shard))
-	mkdir -p $(COVERAGE_DIR)
+	mkdir -p $(COVERAGE_DIR) $(DURATIONS_DIR)
 	find $(COVERAGE_DIR) -mindepth 1 -delete
+	cp $(DURATIONS_FILE) $(DURATIONS_DIR)/shard-$(PYTEST_GROUP).json
 	$(PYTEST) -n $(PYTEST_N) --randomly-seed=$(PYTEST_SEED) \
 		--splits $(PYTEST_SPLITS) --group $(PYTEST_GROUP) \
-		--splitting-algorithm least_duration --durations-path $(DURATIONS_FILE) \
+		--splitting-algorithm least_duration \
+		--durations-path $(DURATIONS_DIR)/shard-$(PYTEST_GROUP).json \
+		--store-durations --clean-durations \
 		--cov-fail-under=0 --cov-report= --durations=15 $(PYTEST_OPTS)
 	if find $(COVERAGE_DIR) -maxdepth 1 -name 'coverage.*' -print -quit | grep -q .; then $(COVERAGE) combine; fi
 	mv $(COVERAGE_DIR)/coverage $(COVERAGE_DIR)/coverage.shard-$(PYTEST_GROUP)
@@ -199,6 +206,9 @@ cov-combine:
 	$(COVERAGE) report
 	$(COVERAGE) xml
 	$(COVERAGE) html
+
+durations-combine:
+	$(PYTHON) .github/scripts/combine-durations.py $(DURATIONS_FILE) $(sort $(wildcard $(DURATIONS_DIR)/shard-*.json))
 
 test-durations:
 	mkdir -p $(COVERAGE_DIR)
