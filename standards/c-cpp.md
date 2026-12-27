@@ -7,7 +7,7 @@ tags: [c-cpp]
 core: rules/lang/c-cpp.md
 triggers: [c, c++, cpp, cxx, c23, c++23, c17, c++20, gcc, g++, clang, clang++, cmake, cmakelists, CMakePresets.json, compile_commands.json, clang-format, clang-tidy, sanitizer, asan, ubsan, tsan, address sanitizer, undefined behavior, raii, unique_ptr, shared_ptr, header, googletest, gtest, catch2]
 enforced-by: [hooks/stop-format-typecheck.py, hooks/immutability-analyzers.py]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # C and C++
@@ -16,11 +16,11 @@ Cross-language baselines live in [`rules/code-style.md`](../rules/code-style.md)
 
 ## Language Standard
 
-- New code targets C23 and C++23. Set the standard in the build, never rely on the compiler default: `set(CMAKE_C_STANDARD 23)` and `set(CMAKE_CXX_STANDARD 23)` with `CMAKE_C_STANDARD_REQUIRED` and `CMAKE_CXX_STANDARD_REQUIRED` set to `ON`.
-- Minimum compilers for these flags: GCC 15 makes `-std=gnu23` its default C dialect, GCC lists C++23 features from GCC 11 behind `-std=c++23`, and Clang 18 accepts `-std=c23`. Both compilers mark their C++23 support as partial or experimental, so check the status page before using a newer library feature.
+- New code targets C23 and C++23. Set the standard in the build, never rely on the compiler default: `set(CMAKE_C_STANDARD 23)` and `set(CMAKE_CXX_STANDARD 23)` with `CMAKE_C_STANDARD_REQUIRED` and `CMAKE_CXX_STANDARD_REQUIRED` set to `ON`. CMake accepts `23` for `CXX_STANDARD` from 3.20 and for `C_STANDARD` from 3.21, so such a project declares `cmake_minimum_required(VERSION 3.21)` or later.
+- Minimum compilers for these flags: GCC 14 adds `-std=c23` and `-std=gnu23`, replacing the deprecated `-std=c2x`, and GCC 15 makes `-std=gnu23` its default C dialect. GCC lists C++23 features from GCC 11 behind `-std=c++23`. Clang 18 accepts `-std=c23`. Both compilers mark their C++23 support as partial or experimental, so check the status page before using a newer library feature.
 - An existing project keeps its declared standard. Raise it in a change of its own, never as a side effect.
 
-Sources: <https://gcc.gnu.org/gcc-15/changes.html>, <https://gcc.gnu.org/projects/cxx-status.html>, <https://clang.llvm.org/c_status.html>, <https://clang.llvm.org/cxx_status.html>.
+Sources: <https://gcc.gnu.org/gcc-14/changes.html>, <https://gcc.gnu.org/gcc-15/changes.html>, <https://gcc.gnu.org/projects/cxx-status.html>, <https://clang.llvm.org/c_status.html>, <https://clang.llvm.org/cxx_status.html>.
 
 ## Build
 
@@ -60,7 +60,7 @@ Sources: <https://clang.llvm.org/docs/AddressSanitizer.html>, <https://clang.llv
 ## Undefined Behavior
 
 - Undefined behavior is a bug, never a design tool: no signed overflow, no out-of-bounds access, no use after free, no data race, no strict-aliasing violation.
-- Check integer arithmetic that can overflow before performing it, or use the C23 checked operations `ckd_add`, `ckd_sub` and `ckd_mul` from `<stdckdint.h>` where the toolchain ships that header. GCC 13 does not.
+- Check integer arithmetic that can overflow before performing it, or use the C23 checked operations `ckd_add`, `ckd_sub` and `ckd_mul` from `<stdckdint.h>`, which GCC ships from GCC 14. GCC 13 has no such header.
 - Validate every size and index that crosses a trust boundary.
 
 ## Testing
