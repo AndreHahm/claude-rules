@@ -21,7 +21,6 @@ ROWS: dict[str, dict[str, tuple[str, ...]]] = {
         "Claude Code": (),
         "Git": ("git",),
         "Python as `python3` on `PATH`": ("python3",),
-        "RTK": ("rtk",),
         "Node with `npx`": ("npx",),
         "uv with `uvx`": ("uv",),
     },

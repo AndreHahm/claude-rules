@@ -35,7 +35,7 @@ from _lib.hook_input import read_hook_payload  # noqa: E402
 from _lib.shell_segments import command_head, operator_segments  # noqa: E402
 
 SEARCHERS = frozenset({"ack", "ag", "egrep", "fgrep", "grep", "rg"})
-RUNNERS = frozenset({"command", "proxy", "rtk"})
+RUNNERS = frozenset({"command"})
 
 
 def _snippet(text: str, idx: int) -> str:

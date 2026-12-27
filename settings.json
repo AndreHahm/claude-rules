@@ -568,15 +568,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.claude/hooks/rtk-rewrite.py"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
             "command": "python3 ~/.claude/hooks/banned-prose-chars.py"
           }
         ]

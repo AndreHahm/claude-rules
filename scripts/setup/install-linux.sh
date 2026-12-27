@@ -99,13 +99,6 @@ platform_tier1() {
   ensure_pkg git git
   ensure_pkg curl curl ca-certificates
   ensure_pkg npx nodejs npm
-  if [ "$(cpu_arch)" = x86_64 ]; then
-    setup_rtk_asset="rtk-x86_64-unknown-linux-musl.tar.gz"
-  else
-    setup_rtk_asset="rtk-aarch64-unknown-linux-gnu.tar.gz"
-  fi
-  if rtk_ok; then setup_ok=1; else setup_ok=0; fi
-  release_tool "$setup_ok" "$(rtk_label)" rtk rtk-ai/rtk "$setup_rtk_asset" checksums.txt rtk
 }
 
 # The system python3 of Ubuntu 24.04 is 3.12; uv installs the pinned one as

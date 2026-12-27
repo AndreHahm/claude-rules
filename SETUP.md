@@ -27,7 +27,7 @@ Rerun the same script with `update` to pull the repository and bring every manag
 | `--dry-run` | Prints every command it would run and changes nothing |
 | `--yes` | Skips the one confirmation before the first change |
 
-Neither script installs an [optional tool](#optional-tools); both list the missing ones at the end. Neither installs Homebrew, and the Linux script never calls it. A real file or folder already in `$HOME/.claude` is moved to a timestamped backup folder before a link takes its place, and the script prints that folder. RTK, uv and mise come from their versioned GitHub release and are checked against the checksum file of that release.
+Neither script installs an [optional tool](#optional-tools); both list the missing ones at the end. Neither installs Homebrew, and the Linux script never calls it. A real file or folder already in `$HOME/.claude` is moved to a timestamped backup folder before a link takes its place, and the script prints that folder. uv and mise come from their versioned GitHub release and are checked against the checksum file of that release.
 
 The tables below are the manual path, and the reference for what the scripts do.
 
@@ -42,7 +42,6 @@ macOS and Linux. The Linux commands name the Debian and Ubuntu package; other di
 | Claude Code | Latest | [Claude Code setup](https://code.claude.com/docs/en/setup) | [Claude Code setup](https://code.claude.com/docs/en/setup) |
 | Git | Any current release | `xcode-select --install` | `sudo apt install git` |
 | Python as `python3` on `PATH` | `requires-python` in [`pyproject.toml`](pyproject.toml) | `brew install python`, since the system `python3` is older | `uv python install <version> --default`, with the version from [`.mise.toml`](.mise.toml), when the system `python3` is older |
-| RTK | At least the `MIN_MAJOR` and `MIN_MINOR` of [`hooks/rtk-rewrite.py`](hooks/rtk-rewrite.py) | `brew install rtk` | The release archive from [rtk-ai/rtk](https://github.com/rtk-ai/rtk/releases), unpacked into `~/.local/bin` |
 | Node with `npx` | Any current release | `brew install node` | `sudo apt install nodejs npm` |
 | uv with `uvx` | `required-version` in [`pyproject.toml`](pyproject.toml) | The release archive from [astral-sh/uv](https://github.com/astral-sh/uv/releases), unpacked into `~/.local/bin` | The release archive from [astral-sh/uv](https://github.com/astral-sh/uv/releases), unpacked into `~/.local/bin` |
 
@@ -153,7 +152,6 @@ A contributor then runs `make test-all`, the same gate CI runs.
 
 | Symptom | Cause and fix |
 |:--------|:--------------|
-| `rtk gain` prints no savings dashboard | `cargo install rtk` installs an unrelated crate of the same name. Remove it and install RTK as above |
 | `Required uv version ... does not match the running version` | uv is not at the pin. Run `uv self update <version>` with the `required-version` of `pyproject.toml`; a uv from Homebrew updates through `brew upgrade uv` |
 | `pnpm: command not found` on Node 26 | Node 26 no longer bundles corepack. Install the `packageManager` version of pnpm with `mise exec -- npm install --global` |
 | A hook fails with a syntax or import error on macOS | The system `python3` is first on `PATH`. Put the Homebrew `bin` folder before `/usr/bin` |

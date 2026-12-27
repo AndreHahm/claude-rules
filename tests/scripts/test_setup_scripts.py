@@ -12,7 +12,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SETUP_DIR = REPO_ROOT / "scripts" / "setup"
 LINUX = "install-linux.sh"
 MACOS = "install-macos.sh"
-PIN_FILES = (".mise.toml", "pyproject.toml", "package.json", "hooks/rtk-rewrite.py")
+PIN_FILES = (".mise.toml", "pyproject.toml", "package.json")
 REAL_TOOLS = (
     "awk",
     "basename",
@@ -94,6 +94,7 @@ class Machine:
             target = self.repo / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REPO_ROOT / name, target)
+        (self.repo / "hooks").mkdir()
         (self.repo / "hooks" / "dangerous-command-blocker.py").write_text(BLOCKING_HOOK)
         fixture = self.repo / "tests" / "fixtures" / "bash-force-push.json"
         fixture.parent.mkdir(parents=True)
@@ -123,7 +124,7 @@ class Machine:
         self.stub(name, f'echo "{name} {version}"')
 
     def present_tier1(self) -> None:
-        for name in ("curl", "npx", "rtk"):
+        for name in ("curl", "npx"):
             self.tool(name, "1.4.0")
         self.tool("uv", UV_PIN)
 
@@ -258,10 +259,6 @@ def test_dry_run_lists_missing_tools_and_changes_nothing(linux):
     assert (
         "+ sudo apt-get install -y --no-install-recommends nodejs npm" in result.stdout
     )
-    assert (
-        "+ download the newest rtk-x86_64-unknown-linux-musl.tar.gz from rtk-ai/rtk"
-        in result.stdout
-    )
     assert linux.logged().count("apt-get") == 0
     assert not (linux.home / ".claude").exists()
 
@@ -365,7 +362,6 @@ def test_update_refuses_a_dirty_clone(linux):
 def test_update_pulls_and_upgrades_the_managed_packages(linux):
     # Arrange
     linux.present_tier1()
-    linux.stub("curl", 'echo "https://github.com/rtk-ai/rtk/releases/tag/v1.4.0"')
 
     # Act
     result = linux.run(LINUX, "update", "--dry-run")
@@ -377,20 +373,36 @@ def test_update_pulls_and_upgrades_the_managed_packages(linux):
         "+ sudo apt-get install -y --no-install-recommends --only-upgrade git curl"
         in result.stdout
     )
-    assert "present  rtk 1.4.0" in result.stdout
 
 
-def test_update_replaces_an_rtk_older_than_the_newest_release(linux):
+@pytest.mark.parametrize(
+    ("installed", "expected"),
+    [
+        ("2026.12.1", "present  mise 2026.12.1"),
+        ("2026.11.0", "missing  mise 2026.12.1, found 2026.11.0"),
+        (
+            "2026.11.0",
+            "+ download the newest mise-{tag}-linux-x64.tar.gz from jdx/mise",
+        ),
+    ],
+)
+def test_update_moves_a_release_tool_to_the_newest_release(linux, installed, expected):
     # Arrange
     linux.present_tier1()
-    linux.tool("rtk", "1.3.0")
-    linux.stub("curl", 'echo "https://github.com/rtk-ai/rtk/releases/tag/v1.4.0"')
+    linux.present_tier2()
+    linux.stub(
+        "mise",
+        f'case "$1" in --version) echo "{installed} linux-x64" ;; ls) exit 0 ;; '
+        f'exec) shift 2; if [ "$1" = pnpm ]; then echo {PNPM_PIN}; fi ;; esac',
+    )
+    linux.stub("curl", 'echo "https://github.com/jdx/mise/releases/tag/v2026.12.1"')
 
     # Act
-    result = linux.run(LINUX, "update", "--dry-run")
+    result = linux.run(LINUX, "update", "--dev", "--dry-run")
 
     # Assert
-    assert "missing  rtk 1.4.0, found 1.3.0" in result.stdout
+    assert result.returncode == 0, result.stderr
+    assert expected in result.stdout
 
 
 def test_the_uv_pin_comes_from_pyproject(linux):
@@ -523,23 +535,10 @@ def test_macos_installs_missing_tools_with_homebrew(macos):
     assert result.returncode == 0, result.stderr
     for line in (
         "+ brew install node",
-        "+ brew install rtk",
         "+ brew install mise",
         "+ brew install poppler",
     ):
         assert line in result.stdout
-
-
-def test_macos_upgrades_an_rtk_below_the_hook_minimum(macos):
-    # Arrange
-    macos.present_tier1()
-    macos.tool("rtk", "0.20.0")
-
-    # Act
-    result = macos.run(MACOS, "install", "--dry-run")
-
-    # Assert
-    assert "+ brew upgrade rtk" in result.stdout
 
 
 def test_macos_update_upgrades_only_outdated_formulae(macos):

@@ -34,8 +34,8 @@ def test_counts_claude_md_imports_and_nested_rules(
     _tree(
         tmp_path,
         {
-            "CLAUDE.md": "abc\n@RTK.md\n",
-            "RTK.md": faker.pystr(min_chars=5, max_chars=5),
+            "CLAUDE.md": "abc\n@AUX.md\n",
+            "AUX.md": faker.pystr(min_chars=5, max_chars=5),
             "rules/a.md": faker.pystr(min_chars=2, max_chars=2),
             "rules/lang/b.md": faker.pystr(min_chars=1, max_chars=1),
             "standards/full.md": faker.sentence(),
@@ -47,8 +47,8 @@ def test_counts_claude_md_imports_and_nested_rules(
 
     # Assert
     assert sorted(p.relative_to(tmp_path).as_posix() for p in files) == [
+        "AUX.md",
         "CLAUDE.md",
-        "RTK.md",
         "rules/a.md",
         "rules/lang/b.md",
     ]

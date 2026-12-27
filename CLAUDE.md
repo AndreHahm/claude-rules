@@ -181,5 +181,3 @@ Applies only when `SECOND_BRAIN_VAULT` resolves to a directory; otherwise inert.
 ## Claude Configuration Documentation
 
 [`README.md`](README.md) at the repository root documents the full setup. When modifying any file in this repository, update it in the same task.
-
-@RTK.md

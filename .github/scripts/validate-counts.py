@@ -19,11 +19,8 @@ def count_files(pattern, base_dir=CLAUDE_DIR):
 
 
 def count_lines_matching(filepath, pattern, base_dir=CLAUDE_DIR):
-    try:
-        with open(os.path.join(base_dir, filepath), encoding="utf-8") as f:
-            return sum(1 for line in f if re.search(pattern, line))
-    except FileNotFoundError:
-        return 0
+    with open(os.path.join(base_dir, filepath), encoding="utf-8") as f:
+        return sum(1 for line in f if re.search(pattern, line))
 
 
 def count_index_entries(section, base_dir=CLAUDE_DIR):

@@ -140,9 +140,6 @@ read_pins() {
   PIN_UV=$(read_pin pyproject.toml 's/^required-version = "==\([^"]*\)"$/\1/p' "uv required-version")
   PIN_PNPM=$(read_pin package.json 's/.*"packageManager": "pnpm@\([^"]*\)".*/\1/p' "pnpm packageManager")
   MIN_PYTHON=$(read_pin pyproject.toml 's/^requires-python = ">=\([^"]*\)"$/\1/p' "requires-python")
-  setup_major=$(read_pin hooks/rtk-rewrite.py 's/^MIN_MAJOR = \([0-9][0-9]*\)$/\1/p' "RTK MIN_MAJOR")
-  setup_minor=$(read_pin hooks/rtk-rewrite.py 's/^MIN_MINOR = \([0-9][0-9]*\)$/\1/p' "RTK MIN_MINOR")
-  MIN_RTK="$setup_major.$setup_minor"
 }
 
 python_version() {
@@ -151,24 +148,17 @@ python_version() {
   fi
 }
 
-# Succeeds when version $1 is set and at least the minimum $2; the two callers
-# below pass the pins the hooks need.
+# Succeeds when version $1 is set and at least the minimum $2; the caller
+# below passes the pin the hooks need.
 at_least() {
   [ -n "$1" ] && version_ge "$1" "$2"
 }
 
 python_ok() { at_least "$(python_version)" "$MIN_PYTHON"; }
 
-rtk_ok() { at_least "$(tool_version rtk --version)" "$MIN_RTK"; }
-
 python_label() {
   setup_found=$(python_version)
   printf 'python3 %s or newer, found %s\n' "$MIN_PYTHON" "${setup_found:-none}"
-}
-
-rtk_label() {
-  setup_found=$(tool_version rtk --version)
-  printf 'rtk %s or newer, found %s\n' "$MIN_RTK" "${setup_found:-none}"
 }
 
 workdir() {
