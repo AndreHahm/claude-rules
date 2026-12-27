@@ -1,13 +1,13 @@
 <div align="center">
 
-<strong>An opinionated engineering config for Claude Code. Rules, runtime hooks, and slash-command skills that turn the CLI into a strict pair-programmer.</strong>
+<strong>An experimental engineering setup for Claude Code: short rules that are always loaded, detailed standards loaded on demand, review checklists, and hooks that block unsafe tool calls.</strong>
 
-[![ci](https://img.shields.io/github/actions/workflow/status/andrehahm/claude-rules/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/andrehahm/claude-rules/actions/workflows/ci.yml)
-[![mutation method scan](https://img.shields.io/github/actions/workflow/status/andrehahm/claude-rules/mutation-method-scan.yml?branch=main&style=flat-square&label=mutation%20method%20scan)](https://github.com/andrehahm/claude-rules/actions/workflows/mutation-method-scan.yml)
-[![release](https://img.shields.io/github/v/release/andrehahm/claude-rules?style=flat-square&label=release)](https://github.com/andrehahm/claude-rules/releases/latest)
-[![coverage](https://img.shields.io/badge/coverage-100%25-brightgreen?style=flat-square)](https://github.com/andrehahm/claude-rules/actions/workflows/ci.yml)
-[![openssf scorecard](https://img.shields.io/ossf-scorecard/github.com/andrehahm/claude-rules?style=flat-square&label=openssf%20scorecard)](https://scorecard.dev/viewer/?uri=github.com/andrehahm/claude-rules)
-[![license](https://img.shields.io/github/license/andrehahm/claude-rules?style=flat-square&label=license)](LICENSE)
+[![ci](https://img.shields.io/github/actions/workflow/status/AndreHahm/claude-rules/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/AndreHahm/claude-rules/actions/workflows/ci.yml)
+[![mutation method scan](https://img.shields.io/github/actions/workflow/status/AndreHahm/claude-rules/mutation-method-scan.yml?branch=main&style=flat-square&label=mutation%20method%20scan)](https://github.com/AndreHahm/claude-rules/actions/workflows/mutation-method-scan.yml)
+[![release](https://img.shields.io/github/v/release/AndreHahm/claude-rules?style=flat-square&label=release)](https://github.com/AndreHahm/claude-rules/releases/latest)
+[![coverage](https://img.shields.io/badge/coverage-100%25-brightgreen?style=flat-square)](https://github.com/AndreHahm/claude-rules/actions/workflows/ci.yml)
+[![openssf scorecard](https://img.shields.io/ossf-scorecard/github.com/AndreHahm/claude-rules?style=flat-square&label=openssf%20scorecard)](https://scorecard.dev/viewer/?uri=github.com/AndreHahm/claude-rules)
+[![license](https://img.shields.io/github/license/AndreHahm/claude-rules?style=flat-square&label=license)](LICENSE)
 
 </div>
 
@@ -16,13 +16,32 @@
   <a href="SETUP.md">Setup</a> |
   <a href="CONTRIBUTING.md">Contributing</a> |
   <a href="SECURITY.md">Security</a> |
-  <a href="https://github.com/andrehahm/claude-rules/issues">Issues</a> |
-  <a href="https://github.com/andrehahm/claude-rules/releases">Releases</a>
+  <a href="https://github.com/AndreHahm/claude-rules/issues">Issues</a> |
+  <a href="https://github.com/AndreHahm/claude-rules/releases">Releases</a>
 </p>
 
-52 always-on rules, 147 on-demand standards, 42 skills, 115 hooks, and 19 agents, plus a 918-item review checklist in 80 categories across 19 scoped documents.
+> [!WARNING]
+> **Experimental. Development in progress.**
+> Rules, hooks, skills and the file layout change often, and a release can break the one before it without a migration note.
+> Every release is an alpha version. Read what you install, and pin a commit if you need the setup to hold still.
+
+52 always-on rules, 147 on-demand standards, 42 skills, 114 hooks, and 19 agents, plus a 918-item review checklist in 80 categories across 19 scoped documents.
 
 ---
+
+## Why This Exists
+
+Claude Code reads its instruction files at the start of every conversation, and they stay in the context window for the whole session. A long instruction file is paid for on every turn, and a rule buried in a wall of text is easy to skip. A rule written as text is also only a request: nothing stops the model from breaking it.
+
+This repository splits the guidance by how often it is needed and how firmly it must hold.
+
+- **Small rules, always loaded.** Each file in [`rules/`](rules/) is a short core that says what to do, not why. The 52 cores and [`CLAUDE.md`](CLAUDE.md) come to about 1,300 lines, so the context every conversation pays for stays small.
+- **Detailed standards, loaded on demand.** The full text of each rule, with examples and rationale, lives in [`standards/`](standards/), together with domain standards such as databases, APIs or accessibility. That is about 30,000 lines in total, and none of it loads by default. A standard loads only when the task matches its trigger in [`rules/index.yml`](rules/index.yml).
+- **Checklists as guidelines.** [`checklists/`](checklists/) holds what a review walks through before a change counts as done. They guide judgment, they do not block anything, and a review reads only the documents that the change's scopes route to.
+- **Hooks as guards.** What must never happen is not left to the model's judgment. [`hooks/`](hooks/) runs before and after tool calls and refuses destructive commands, writes to secret files, banned patterns and AI attribution. A refused call never runs.
+- **Skills for repeatable workflows.** Planning, review, delivery and investigation are written down once as skills in [`skills/`](skills/), so every run follows the same steps instead of an improvised version.
+
+The split follows one question per piece of guidance. If breaking it is never acceptable, it becomes a hook. If it shapes every task, it becomes a short rule. If only some tasks need it, it becomes a standard. If it is something to check during review, it goes into a checklist.
 
 ## Usage
 
@@ -36,7 +55,7 @@ $ echo $?
 2
 ```
 
-Workflows are skills, typed as slash commands inside a session:
+Skills are the workflows. Claude starts a skill on its own when a request matches it, and some skills only run when you start them yourself. To start one, type a slash and the skill name inside a session:
 
 ```text
 /plan add rate limiting to the login endpoint
@@ -52,6 +71,11 @@ Each layer catches what the layer above it missed.
 ```mermaid
 graph LR
     A[Session starts] --> B[CLAUDE.md and rules/ load]
+    A --> S[settings.json loads permissions, hooks and plugins]
+    S -.->|deny and allow rules| D
+    S -.->|registers| E
+    S -.->|registers| H
+    S -.->|registers| I
     B --> C[Claude loads the standards that rules/index.yml matches]
     C --> D[Tool call]
     D --> E{PreToolUse hooks}
@@ -65,8 +89,9 @@ graph LR
 |:------|:-----------------|:-------------|
 | [`CLAUDE.md`](CLAUDE.md) + [`rules/`](rules) | Always-on engineering rules, tone, anti-hallucination, verification gates | Every conversation |
 | [`standards/`](standards) + [`rules/index.yml`](rules/index.yml) | Domain expertise that loads on trigger keywords | When the task needs it |
-| [`hooks/`](hooks) | Guardrails: runtime blocks for destructive commands, secrets, banned patterns | Before every tool call |
-| [`skills/`](skills) | Documented multi-step workflows: deliver, review, plan, audit | When the user invokes `/<name>` |
+| [`settings.json`](settings.json) | Permission deny and allow rules, hook registration, plugins, session settings | Loads at session start; its permission rules apply to every tool call |
+| [`hooks/`](hooks) | Guardrails: runtime blocks for destructive commands, secrets, banned patterns | Before and after tool calls, and when Claude stops |
+| [`skills/`](skills) | Multi-step workflows: deliver, review, plan, audit | When a request matches the skill, or when the user types `/<name>` |
 | [`agents/`](agents) | Specialized subagents for focused review tasks | When delegated explicitly |
 | [`checklists/`](checklists) | 918-item review checklist for code, infra, and process, split into scoped documents | Always-loaded documents plus those the change's scopes route to, during review |
 
@@ -82,7 +107,7 @@ graph LR
 
 ### Skills
 
-42 skills in [`skills/`](skills/), typed as slash commands. [`docs/skills.md`](docs/skills.md) lists each one and what it does.
+42 skills in [`skills/`](skills/). Most of them Claude starts on its own when a request matches; the rest are started by hand with `/<name>`. [`docs/skills.md`](docs/skills.md) lists each one, what it does and how it starts.
 
 ### Workflow Decision Guide
 
@@ -101,7 +126,7 @@ The guide in [`docs/skills.md`](docs/skills.md#workflow-decision-guide) picks th
 [`SETUP.md`](SETUP.md) lists every tool, command and setting for macOS and Linux. The short path:
 
 ```bash
-git clone https://github.com/andrehahm/claude-rules.git
+git clone https://github.com/AndreHahm/claude-rules.git
 cd claude-rules
 scripts/setup/install-macos.sh install     # macOS
 scripts/setup/install-linux.sh install     # Debian or Ubuntu
@@ -109,22 +134,19 @@ scripts/setup/install-linux.sh install     # Debian or Ubuntu
 
 The script installs the missing tools, links the clone into `$HOME/.claude` and runs the verify step from [`SETUP.md`](SETUP.md#verify). The rules and skills load in the next Claude Code session you open.
 
-## Configuration
+## settings.json
 
-### MCP Servers
+[`settings.json`](settings.json) is the user settings file that the setup script links into `$HOME/.claude`. It decides what Claude may do without asking, which hooks run on which events, which plugins are on, and how the session itself behaves. Each part has its own page in [`docs/settings-json/`](docs/settings-json/):
 
-41 MCP servers wired in [`settings.json`](settings.json) across three transports:
+| Page | What it describes |
+|:-----|:------------------|
+| [`permissions.md`](docs/settings-json/permissions.md) | 21 allow rules that skip the prompt, among them whole tools such as `Bash` and `Write`, 51 deny rules that keep Claude out of secret files, 4 denied tools, and the extra entries for the auto mode classifier. The allow list is broad on purpose: the deny rules and the hooks do the blocking |
+| [`hooks.md`](docs/settings-json/hooks.md) | How the 114 hook scripts are registered on nine lifecycle events, with matchers, `if` filters and timeouts, and how `CLAUDE_HOOK_PROFILE` switches groups of hooks on and off. [`docs/hooks.md`](docs/hooks.md) describes each script |
+| [`mcp-servers.md`](docs/settings-json/mcp-servers.md) | A catalog of 41 MCP servers in three transports and the environment variables they read. Nothing in this config needs one, and Claude Code does not load MCP servers from a settings file, so the setup script registers only the servers named with `--mcp` |
+| [`marketplaces-and-plugins.md`](docs/settings-json/marketplaces-and-plugins.md) | The extra plugin marketplace, the two enabled plugins, and why this repository's own marketplace is not registered |
+| [`settings.md`](docs/settings-json/settings.md) | Everything else: model and effort per model, environment variables, attribution turned off, workflows, background agents and Remote Control turned off, retention, worktrees, update channel, status line and output style |
 
-- **Stdio, no env:** AWS, Docker, Filesystem, Kubernetes, Lighthouse, Memory, Ollama, Playwright, PostgreSQL, Puppeteer, Railway, Redis, Semgrep, Sequential Thinking
-- **Stdio with env:** Brave Search, Browserbase, Cloudflare, Discord, Exa Web Search, fal.ai, Firecrawl, GitHub, Google Maps, LangSmith, Obsidian, Perplexity, Qdrant, Resend, Slack, Todoist
-- **Remote HTTP, zero startup:** Asana, Atlassian, Browser Use, ClickHouse, Figma, Linear, Mermaid Chart, Notion, Sentry, Supabase, Vercel
-
-### Permissions
-
-- **51 deny rules** block Read and Edit on sensitive files: `.env` variants, `secrets/`, SSH keys, AWS creds, GnuPG, kube and Docker config, `.npmrc`, `.pypirc`, `.netrc`, `*.pem`, `*.key`, `*.tfstate`, `*.tfvars`, plus Read on `node_modules`
-- **21 allow rules** skip the permission prompt. They include the unscoped `Read`, `Write`, `Edit`, `Bash`, `WebFetch`, `WebSearch`, `Skill`, `NotebookEdit`, and `Monitor` tools, so the allow list is broad rather than read-only, plus scoped entries such as `git diff`, `git log`, `git status`, `pnpm run`, and `pnpm exec`. Deny rules still win over these allows, and the hooks are the layer that blocks destructive commands
-
-The `env-file-guard.py` hook adds a runtime block on Write and Edit to the same file classes at any path, plus `credentials/` directories, `.pgpass`, and `service-account*.json`. It does not cover Read or Bash, so a secret file outside the deny globs is still readable.
+## Project Structure
 
 <details>
 <summary><strong>Project structure</strong></summary>
@@ -132,7 +154,7 @@ The `env-file-guard.py` hook adds a runtime block on Write and Edit to the same 
 ```
 $HOME/.claude/
   CLAUDE.md              Core engineering rules, always loaded
-  settings.json          Permissions, hooks, MCP servers
+  settings.json          Permissions, hooks, plugins, MCP server catalog, session settings
   checklists/            918-item review checklist across 80 categories in 19 scoped documents, with a generated routing index
   rules/                 52 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog, generated from standards frontmatter
@@ -140,7 +162,7 @@ $HOME/.claude/
     lang/                10 language-specific cores, loaded per file type: TypeScript, Python, ORM migrations, Go, Rust, Kotlin, C/C++, shell scripts
   standards/             147 on-demand standards, including the full text of every rule
   agents/                19 specialized subagents
-  skills/                42 slash-command skills
+  skills/                42 workflow skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
   hooks/                 114 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
@@ -191,7 +213,7 @@ The testing rule treats unit tests as a fallback for pure functions. A test that
 <summary><strong>How does two-tier rule loading save context?</strong></summary>
 <br>
 
-The 147 standards total 29,907 lines. Loading all of them into every conversation would burn the context window. [`rules/index.yml`](rules/index.yml) maps each standard to trigger keywords. When a task matches, e.g. "add a database migration" pulls `database.md`, only the relevant standards load.
+The 147 standards total about 30,000 lines. Loading all of them into every conversation would burn the context window. [`rules/index.yml`](rules/index.yml) maps each standard to trigger keywords. When a task matches, e.g. "add a database migration" pulls `database.md`, only the relevant standards load.
 
 </details>
 
@@ -268,8 +290,8 @@ Each top-level folder documents itself:
 
 | Need | Where |
 |:-----|:------|
-| Bug report or feature request | [GitHub Issues](https://github.com/andrehahm/claude-rules/issues) |
-| Security report | [Private security advisory](https://github.com/andrehahm/claude-rules/security/advisories/new) |
+| Bug report or feature request | [GitHub Issues](https://github.com/AndreHahm/claude-rules/issues) |
+| Security report | [Private security advisory](https://github.com/AndreHahm/claude-rules/security/advisories/new) |
 | Setup | [Setup guide](SETUP.md) |
 | Contributing | [Contribution guide](CONTRIBUTING.md) |
 | Conduct | [Code of conduct](CODE_OF_CONDUCT.md) |
@@ -277,7 +299,7 @@ Each top-level folder documents itself:
 ## Security
 
 Report vulnerabilities privately through
-[a security advisory](https://github.com/andrehahm/claude-rules/security/advisories/new),
+[a security advisory](https://github.com/AndreHahm/claude-rules/security/advisories/new),
 never a public issue. [`SECURITY.md`](SECURITY.md) carries the threat model,
 the supported versions, and the supply-chain controls.
 

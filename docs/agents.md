@@ -1,6 +1,6 @@
 # Custom Agents
 
-**TL;DR:** 23 subagents in [`agents/`](../agents/) take focused review tasks off the main session. Each agent file picks its own model tier, and every subagent without one runs on sonnet. The table below names each agent and its purpose.
+**TL;DR:** 19 subagents in [`agents/`](../agents/) take focused review tasks off the main session. Each agent file picks its own model tier, and every subagent without one runs on sonnet. The table below names each agent and its purpose.
 
 19 specialized subagents in [`agents/`](../agents/). Each follows the agent template at [`TEMPLATE.md`](../agents/TEMPLATE.md) and inherits shared discipline from [`_shared-principles.md`](../agents/_shared-principles.md).
 
