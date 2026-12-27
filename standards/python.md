@@ -7,7 +7,7 @@ tags: [python]
 core: rules/lang/python.md
 triggers: [python, py, py3, python3, uv, uv.lock, uv add, uv sync, uv run, ruff, ruff check, ruff format, mypy, mypy strict, pyright, ty type checker, pyrefly, pytest, pytest-asyncio, asyncio_mode, pyproject, pyproject.toml, asyncio, "asyncio.TaskGroup", anyio, pydantic, pydantic v2, fastapi, django, flask, sqlalchemy, src layout, dataclass, "frozen=True", "slots=True", "Protocol", "TypeGuard", "TypeIs", "ParamSpec", "Self", "LiteralString", hypothesis, faker, structlog]
 enforced-by: []
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Python
@@ -162,7 +162,7 @@ Use `structlog` or a structured-logging wrapper around `logging`. Never use `pri
 
 ## Versions
 
-- Target Python 3.12 or newer for new projects. 3.14 is the current stable release (as of 2026-10-13)
+- Target Python 3.12 or newer for new projects, and start a new project on the current stable release, such as 3.15. The [Python downloads page](https://www.python.org/downloads/) lists the current release and the supported versions
 - Pin the Python version in `pyproject.toml` under `[project] requires-python` and in `.python-version` for `uv`
 - Avoid features behind `from __future__ import annotations` unless the project explicitly chooses delayed evaluation. PEP 695 generic syntax in 3.12+ removes most need for it
 

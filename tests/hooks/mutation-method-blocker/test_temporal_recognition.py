@@ -4,7 +4,7 @@ from conftest import make_write_payload
 
 TEMPORAL_POLYFILL_HEADER = "import { Temporal } from '@js-temporal/polyfill';\n"
 TEMPORAL_NATIVE_HEADER = (
-    "// Temporal is Stage 4 / ES2026; native in Chrome 144+, Firefox 139+.\n"
+    "// Temporal is Stage 4 / ES2027; native in Chrome 144+, Firefox 139+.\n"
 )
 
 

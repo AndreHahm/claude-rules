@@ -95,12 +95,12 @@ _DATE_TEMPORAL_FIXES = (
 _DATE_FNS_FIXES = (
     "Date setters mutate the receiver. Use date-fns immutable helpers: `subMonths(d, 1)`, "
     "`addDays(d, 7)`, `setHours` from date-fns returns a new Date. The Temporal API "
-    "(Stage 4 / ES2026) is the long-term replacement; consider adopting "
+    "(Stage 4 / ES2027) is the long-term replacement; consider adopting "
     "`@js-temporal/polyfill` for new code. Rule: "
     "~/.claude/rules/code-style.md Date and Time Handling.",
     "`new Date(d.setMonth(...))` mutates `d` AND uses the mutated value as a constructor "
     "argument; the resulting Date and the original now share state. Use `addMonths(d, n)` "
-    "or `setMonth(d, m)` from date-fns instead. Temporal API is Stage 4 / ES2026.",
+    "or `setMonth(d, m)` from date-fns instead. Temporal API is Stage 4 / ES2027.",
 )
 _PROXY_TRAP_FIX = (
     "Mutating Proxy traps (`set`, `deleteProperty`, `defineProperty`, `setPrototypeOf`) "
