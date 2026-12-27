@@ -21,7 +21,7 @@ Immutable by default, mutable by exception, in every language the project uses. 
 | Cross-language expression of immutability, boundary copies, persistence-level immutability | This file |
 | The TypeScript mutation surface, ES2024 replacements, framework allowlists, the hook | [`../rules/lang/typescript-immutability.md`](../rules/lang/typescript-immutability.md) |
 | Python typing and dataclass specifics | [`../rules/lang/python.md`](../rules/lang/python.md) |
-| Rust ownership, JVM records, Go idiom | [`rust.md`](rust.md), [`jvm.md`](jvm.md), [`go.md`](go.md) |
+| Rust ownership, JVM records, Go idiom | [`rust.md`](rust.md), [`kotlin.md`](kotlin.md), [`go.md`](go.md) |
 | Write-time enforcement for every language above | The hooks in the Enforcement section |
 | Races that immutability does not remove | [`concurrency.md`](concurrency.md) |
 

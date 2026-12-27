@@ -74,7 +74,7 @@ graph LR
 
 ### Rules, always loaded
 
-52 rules in [`rules/`](rules/) plus 5 in [`rules/lang/`](rules/lang/) load into every conversation as short cores. Each core links to its full text in [`standards/`](standards/). [`docs/rules.md`](docs/rules.md) lists every rule and what it covers.
+52 rules in [`rules/`](rules/) load into every conversation as short cores, plus 8 in [`rules/lang/`](rules/lang/) that load only when Claude touches a file of their language. Each core links to its full text in [`standards/`](standards/). [`docs/rules.md`](docs/rules.md) lists every rule and what it covers.
 
 ### Standards, loaded on demand
 
@@ -138,7 +138,7 @@ $HOME/.claude/
   rules/                 52 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog, generated from standards frontmatter
     tags.yml             Allowed tags for standards frontmatter
-    lang/                5 language-specific cores: TypeScript, Python, ORM migrations
+    lang/                8 language-specific cores, loaded per file type: TypeScript, Python, ORM migrations, Go, Rust, Kotlin
   standards/             145 on-demand standards, including the full text of every rule
   agents/                19 specialized subagents
   skills/                42 slash-command skills
