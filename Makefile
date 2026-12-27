@@ -19,8 +19,10 @@ LINT_PATHS := hooks scripts tools skills .github/scripts tests analyzers
 # `make typecheck` rather than repeating the list, so the two cannot drift.
 TYPECHECK_PATHS := hooks/mutation-method-blocker.py \
                    hooks/_lib/standards_index.py \
+                   hooks/_lib/checklist_index.py \
                    hooks/rule-index-sync.py \
                    .github/scripts/generate-index.py \
+                   .github/scripts/generate-checklist-index.py \
                    .github/scripts/validate-standard-versions.py \
                    .github/scripts/validate-release-config.py \
                    .github/scripts/validate-setup-drift.py \
@@ -143,8 +145,8 @@ help:
 	@echo "  format       ruff format plus ruff check --fix (writes)"
 	@echo "  format-check ruff format --check plus ruff check (read-only)"
 	@echo "  typecheck    mypy --strict over TYPECHECK_PATHS"
-	@echo "  index        regenerate rules/index.yml from standards frontmatter"
-	@echo "  index-check  fail when rules/index.yml is stale"
+	@echo "  index        regenerate rules/index.yml and the checklists/README.md routing tables from frontmatter"
+	@echo "  index-check  fail when rules/index.yml or the checklist routing tables are stale"
 	@echo "  standard-versions  fail a changed standard whose version did not rise"
 	@echo "  validate     validate-structure plus every .github/scripts/validate-* check"
 	@echo "  validate-structure  Parse tracked JSON and rules/index.yml, check index paths and code fences"
@@ -198,9 +200,11 @@ lint-skills:
 
 index:
 	$(PYTHON) .github/scripts/generate-index.py
+	$(PYTHON) .github/scripts/generate-checklist-index.py
 
 index-check:
 	$(PYTHON) .github/scripts/generate-index.py --check
+	$(PYTHON) .github/scripts/generate-checklist-index.py --check
 
 standard-versions:
 	$(PYTHON) .github/scripts/validate-standard-versions.py

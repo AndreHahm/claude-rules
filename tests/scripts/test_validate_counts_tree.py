@@ -59,7 +59,11 @@ def _tree(root: Path, readme: str) -> Path:
             "hooks/b.sh": "",
             "agents/x.md": "x\n",
             "agents/TEMPLATE.md": "t\n",
-            "checklists/checklist.md": "### 1. One\n- [ ] a\n- [ ] b\n",
+            "checklists/checklist-one.md": "### 1. One\n- [ ] a\n",
+            "checklists/checklist-two.md": (
+                "- [ ] b\n- [`standards/x.md`](x.md): a link bullet\n#### 7. Sub\n"
+            ),
+            "checklists/README.md": "### 9. Not counted\n- [ ] not counted\n",
             "settings.json": json.dumps({"mcpServers": {"m": {}}}),
             "tests/fixtures/hook-smoke-cases.json": json.dumps(
                 [{"hook": "a"}, {"hook": "b"}]
@@ -115,6 +119,22 @@ def test_derive_counts_tolerates_missing_and_broken_sources(counts, tmp_path):
         result["mcp_servers"],
         result["test_cases"],
     ) == (0, 0, 0, 0)
+
+
+def test_main_fails_closed_without_a_checklist_document(counts, tmp_path, capsys):
+    # Arrange
+    root = _tree(tmp_path, GOOD_README)
+    for name in ("checklist-one.md", "checklist-two.md"):
+        (root / "checklists" / name).unlink()
+
+    # Act
+    code = counts.main(str(root))
+
+    # Assert
+    assert code == 1
+    assert capsys.readouterr().out.startswith(
+        "FAILED: no checklist document matches checklists/checklist-*.md."
+    )
 
 
 def test_main_passes_a_consistent_tree(counts, tmp_path, capsys):

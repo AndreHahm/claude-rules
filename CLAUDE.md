@@ -65,7 +65,7 @@ Skills marked `disable-model-invocation: true` are hand-fired. They are missing 
 
 ## Core Principles
 
-Full checklist: [`checklists/checklist.md`](checklists/checklist.md), 71 categories. Full text of this section and the next four: [`standards/confidence-and-evidence.md`](standards/confidence-and-evidence.md).
+Full checklist: [`checklists/README.md`](checklists/README.md), 80 categories in 19 scoped documents. Full text of this section and the next four: [`standards/confidence-and-evidence.md`](standards/confidence-and-evidence.md).
 
 - **Verify.** Read actual code. Never assume paths, signatures, or APIs.
 - **No secrets.** Never log, commit, expose, or read a secret into the conversation. Env vars, documented in `.env.example`.

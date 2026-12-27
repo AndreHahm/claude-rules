@@ -38,7 +38,7 @@ PATH_LEAK_PATTERNS = [
         re.compile(r"\b(?:rules|standards|checklists)/[a-z0-9_\-]+\.md\b"),
         "internal markdown reference",
     ),
-    (re.compile(r"\bchecklist\.md\b"), "checklist.md reference"),
+    (re.compile(r"\bchecklist(?:-[a-z0-9]+)*\.md\b"), "checklist document reference"),
     (re.compile(r"\brules/index\.yml\b"), "rules/index.yml reference"),
     (re.compile(r"\bCLAUDE\.md\b"), "CLAUDE.md reference"),
 ]

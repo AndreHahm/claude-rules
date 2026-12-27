@@ -20,7 +20,7 @@
   <a href="https://github.com/andrehahm/claude-rules/releases">Releases</a>
 </p>
 
-52 always-on rules, 145 on-demand standards, 42 skills, 115 hooks, and 19 agents, plus a 924-item review checklist in 71 categories.
+52 always-on rules, 145 on-demand standards, 42 skills, 115 hooks, and 19 agents, plus a 918-item review checklist in 80 categories across 19 scoped documents.
 
 ---
 
@@ -68,7 +68,7 @@ graph LR
 | [`hooks/`](hooks) | Guardrails: runtime blocks for destructive commands, secrets, banned patterns | Before every tool call |
 | [`skills/`](skills) | Documented multi-step workflows: deliver, review, plan, audit | When the user invokes `/<name>` |
 | [`agents/`](agents) | Specialized subagents for focused review tasks | When delegated explicitly |
-| [`checklists/`](checklists) | 924-item review checklist for code, infra, and process | On demand during review |
+| [`checklists/`](checklists) | 918-item review checklist for code, infra, and process, split into scoped documents | Always-loaded documents plus those the change's scopes route to, during review |
 
 ## What's Included
 
@@ -134,7 +134,7 @@ $HOME/.claude/
   CLAUDE.md              Core engineering rules, always loaded
   RTK.md                 RTK token-optimized CLI proxy reference
   settings.json          Permissions, hooks, MCP servers
-  checklists/            Unified 924-item review checklist across 71 categories
+  checklists/            918-item review checklist across 80 categories in 19 scoped documents, with a generated routing index
   rules/                 52 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog, generated from standards frontmatter
     tags.yml             Allowed tags for standards frontmatter
@@ -148,7 +148,7 @@ $HOME/.claude/
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite
   docs/                  Reference pages for rules, skills, hooks and agents, and the maintenance checklist
-    templates/           Template for a new standard
+    templates/           Templates for a new standard and a new checklist document
   tools/                 Command-line checkers that skills, standards and CI call
   scripts/               Status line and hook bypass helpers
   plugins/               Installable plugin bundles listed in the marketplace manifest

@@ -9,6 +9,7 @@ from types import ModuleType
 
 import pytest
 
+from _helpers.checklist_tree_support import tree, write
 from _helpers.cov_env import apply_coverage_env
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -26,21 +27,50 @@ def counts() -> ModuleType:
 
 
 def _tree(root: Path, files: dict[str, str]) -> Path:
+    tree(root)
     for name, text in files.items():
-        (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_text(text, encoding="utf-8")
+        write(root, name, text)
     return root
 
 
 def test_counts_categories_and_items(counts, tmp_path):
     # Arrange
-    root = _tree(tmp_path, {"checklists/checklist.md": CHECKLIST})
+    write(tmp_path, "checklists/sample.md", CHECKLIST)
 
     # Act
-    result = counts.count_checklist_items(str(root / "checklists/checklist.md"))
+    result = counts.count_checklist_items(str(tmp_path / "checklists/sample.md"))
 
     # Assert
     assert result == (2, 3)
+
+
+def test_counts_add_up_across_documents(counts, tmp_path, capsys):
+    # Arrange
+    root = _tree(tmp_path, {})
+
+    # Act
+    code = counts.main(str(root))
+
+    # Assert
+    assert code == 0
+    assert capsys.readouterr().out.splitlines()[0] == (
+        "Checklist: 3 categories, 4 items in 2 documents"
+    )
+
+
+def test_a_document_that_breaks_the_template_fails(counts, tmp_path, capsys):
+    # Arrange
+    root = _tree(tmp_path, {"checklists/checklist-gamma.md": CHECKLIST})
+
+    # Act
+    code = counts.main(str(root))
+
+    # Assert
+    assert code == 1
+    assert capsys.readouterr().err.startswith(
+        "ERROR: checklist documents break the template:\n"
+        "checklists/checklist-gamma.md: missing frontmatter"
+    )
 
 
 def test_mismatched_declarations_are_reported(counts, tmp_path, capsys):
@@ -48,9 +78,8 @@ def test_mismatched_declarations_are_reported(counts, tmp_path, capsys):
     root = _tree(
         tmp_path,
         {
-            "checklists/checklist.md": CHECKLIST,
-            "CLAUDE.md": "A 5 categories list with 3 items.\n",
-            "README.md": "2 categories and 40 items.\n",
+            "CLAUDE.md": "A 5 categories list with 4 items.\n",
+            "README.md": "3 categories and 40 items.\n",
         },
     )
 
@@ -60,15 +89,15 @@ def test_mismatched_declarations_are_reported(counts, tmp_path, capsys):
     # Assert
     assert code == 1
     assert capsys.readouterr().out == (
-        "Checklist: 2 categories, 3 items\n\nCount mismatches found:\n"
-        "  CLAUDE.md: declares 5 categories, checklist has 2\n"
-        "  README.md: declares 40 items, checklist has 3 (diff > 10)\n"
+        "Checklist: 3 categories, 4 items in 2 documents\n\nCount mismatches found:\n"
+        "  CLAUDE.md: declares 5 categories, checklist has 3\n"
+        "  README.md: declares 40 items, checklist has 4 (diff > 10)\n"
     )
 
 
 def test_matching_declarations_pass(counts, tmp_path, capsys):
     # Arrange
-    root = _tree(tmp_path, {"checklists/checklist.md": CHECKLIST})
+    root = _tree(tmp_path, {})
 
     # Act
     code = counts.main(str(root))
@@ -80,16 +109,21 @@ def test_matching_declarations_pass(counts, tmp_path, capsys):
     )
 
 
-def test_a_missing_checklist_fails(counts, tmp_path, capsys):
+@pytest.mark.parametrize("leftover", [{}, {"checklists/checklist.md": CHECKLIST}])
+def test_no_checklist_document_fails_closed(counts, tmp_path, capsys, leftover):
     # Arrange
     root = tmp_path
+    for name, text in leftover.items():
+        write(root, name, text)
 
     # Act
     code = counts.main(str(root))
 
     # Assert
     assert code == 1
-    assert capsys.readouterr().err.startswith("ERROR: checklist not found at ")
+    assert capsys.readouterr().err.startswith(
+        "ERROR: no checklist document matches checklists/checklist-*.md under "
+    )
 
 
 def test_the_script_validates_this_repository():

@@ -7,7 +7,7 @@ tags: [security]
 core: rules/security.md
 triggers: [security, auth, encryption, secret, password, token, csrf, xss, injection, owasp, certificate, ssl, tls, pentest, penetration, exploit, vulnerability, ssrf, idor, xxe, ssti, rce]
 enforced-by: [hooks/dangerous-command-blocker.py, hooks/env-file-guard.py, hooks/secret-scanner.py, hooks/package-manager-guard.py]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Security
@@ -89,7 +89,7 @@ The general shape: a permission pattern matches on the text of a command, and te
 
 ## Auth Checklist
 
-Apply [`checklists/checklist.md`](../checklists/checklist.md) category 33 for Security and Access Control. The full auth verification items live there.
+Apply [`checklists/checklist-security.md`](../checklists/checklist-security.md) category 33 for Security and Access Control. The full auth verification items live there.
 
 ## OAuth 2.1 and Token Management
 

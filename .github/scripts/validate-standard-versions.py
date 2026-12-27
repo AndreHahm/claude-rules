@@ -11,6 +11,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "hooks"))
 
+from _lib.checklist_index import FIELDS as CHECKLIST_FIELDS  # noqa: E402
+from _lib.checklist_index import checklist_paths  # noqa: E402
 from _lib.standards_index import (  # noqa: E402
     VERSION_PATTERN,
     StandardsIndexError,
@@ -60,11 +62,18 @@ def resolve_base(root: Path, requested: str | None) -> str:
     raise GitError(f"no base to compare against; tried {', '.join(candidates)}")
 
 
-def version_of(text: str, where: str) -> tuple[int, ...] | None:
+def version_of(
+    text: str, where: str, checklist: bool = False
+) -> tuple[int, ...] | None:
     block = frontmatter_block(text)
     if block is None:
         return None
-    version = parse_fields(block, where)["version"]
+    fields = (
+        parse_fields(block, where, CHECKLIST_FIELDS, frozenset())
+        if checklist
+        else parse_fields(block, where)
+    )
+    version = fields["version"]
     if not VERSION_PATTERN.fullmatch(version):
         raise StandardsIndexError(f"{where}: version must be semver, got {version!r}")
     return tuple(int(part) for part in version.split("."))
@@ -73,15 +82,19 @@ def version_of(text: str, where: str) -> tuple[int, ...] | None:
 def findings(root: Path, base: str) -> list[str]:
     changed = set(git(root, "diff", "--name-only", base, "--").split())
     problems: list[str] = []
-    for relative in source_paths(root):
+    checklists = set(checklist_paths(root))
+    for relative in [*source_paths(root), *sorted(checklists)]:
         if relative not in changed:
             continue
+        is_checklist = relative in checklists
         try:
             before_text = git(root, "show", f"{base}:{relative}")
         except GitError:
             continue
-        before = version_of(before_text, f"{base}:{relative}")
-        after = version_of((root / relative).read_text(encoding="utf-8"), relative)
+        before = version_of(before_text, f"{base}:{relative}", is_checklist)
+        after = version_of(
+            (root / relative).read_text(encoding="utf-8"), relative, is_checklist
+        )
         if before is not None and after is not None and after <= before:
             old = ".".join(map(str, before))
             new = ".".join(map(str, after))
@@ -99,7 +112,7 @@ def run(root: Path, requested: str | None) -> int:
         print(f"FAILED: the version check could not run: {error}")
         return 1
     if problems:
-        print("FAILED: a changed standard must raise its version.")
+        print("FAILED: a changed standard or checklist must raise its version.")
         for problem in problems:
             print(f"  - {problem}")
         print(

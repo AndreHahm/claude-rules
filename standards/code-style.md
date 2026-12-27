@@ -160,7 +160,7 @@ See [`standards/concurrency.md`](concurrency.md) for the race taxonomy and the c
 
 ## Error Classification
 
-Checklist items: [`checklists/checklist.md`](../checklists/checklist.md) category 3. Retry parameters and HTTP status mapping: [`checklists/checklist.md`](../checklists/checklist.md) category 20.
+Checklist items: [`checklists/checklist-code-fundamentals.md`](../checklists/checklist-code-fundamentals.md) category 3. Retry parameters and HTTP status mapping: [`checklists/checklist-resilience.md`](../checklists/checklist-resilience.md) category 20.
 
 Every `catch` must classify the error: transient, retry with backoff; permanent, fail immediately; or ambiguous, retry with a limit then mark permanent. A bare catch that logs and rethrows is a bug.
 
@@ -320,7 +320,7 @@ Stricter checks catch bugs at compile time instead of production. The cost of fi
 
 ## Zero Warnings
 
-Apply [`checklists/checklist.md`](../checklists/checklist.md) category 17. Zero tolerance for compiler, linter, type checker, build, test runner, and runtime warnings. No suppression without documented justification.
+Apply [`checklists/checklist-verification.md`](../checklists/checklist-verification.md) category 17. Zero tolerance for compiler, linter, type checker, build, test runner, and runtime warnings. No suppression without documented justification.
 
 ## Removal Safety
 

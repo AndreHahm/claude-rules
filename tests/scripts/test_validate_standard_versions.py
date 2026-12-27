@@ -92,6 +92,36 @@ def test_fails_when_a_changed_standard_kept_or_lowered_its_version(
     )
 
 
+def checklist(version: str, body: str = "Body") -> str:
+    return (
+        "---\nid: CHK-0001\nname: checklist-alpha\ndescription: Alpha\n"
+        "categories: [1]\nscopes: [tests]\nalways-load: false\ntriggers: [alpha]\n"
+        f"tags: [testing]\nenforced-by: []\nversion: {version}\n---\n\n# Alpha\n\n{body}\n"
+    )
+
+
+@pytest.mark.parametrize(("version", "code"), [("1.0.0", 1), ("1.1.0", 0)])
+def test_a_changed_checklist_must_raise_its_version(
+    module, repo, capsys, version, code
+):
+    # Arrange
+    write(repo, "checklists/checklist-alpha.md", checklist("1.0.0"))
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "chore: add checklist")
+    write(repo, "checklists/checklist-alpha.md", checklist(version, "Changed"))
+
+    # Act
+    result = module.run(repo, "HEAD")
+
+    # Assert
+    out = capsys.readouterr().out
+    assert result == code
+    assert (
+        "checklists/checklist-alpha.md: changed, but version 1.0.0 is not above 1.0.0"
+        in out
+    ) == (code == 1)
+
+
 def test_ignores_new_and_unmigrated_standards(module, repo):
     # Arrange
     write(repo, "standards/beta.md", standard("1.0.0").replace("alpha", "beta"))

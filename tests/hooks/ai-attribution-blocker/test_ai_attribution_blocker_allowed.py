@@ -59,7 +59,7 @@ def test_allows_human_coauthored_by(tool_use, run_hook, faker):
         "/Users/dev/.claude/CLAUDE.md",
         "/Users/dev/.claude/rules/example.md",
         "/Users/dev/.claude/standards/example.md",
-        "/Users/dev/.claude/checklists/checklist.md",
+        "/Users/dev/.claude/checklists/checklist-security.md",
         "/Users/dev/.claude/hooks/some-hook.py",
         "/Users/dev/.claude/skills/example.md",
     ],

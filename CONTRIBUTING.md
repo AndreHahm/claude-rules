@@ -125,6 +125,10 @@ Prose in this repository follows the same discipline the rules describe.
   triggers, or it never loads. Run `make index` to regenerate
   [`rules/index.yml`](rules/index.yml); never edit the index by hand. A
   changed standard raises its `version`.
+- A new checklist document carries the frontmatter and sections from
+  [`docs/templates/CHECKLIST.md`](docs/templates/CHECKLIST.md) and holds at
+  most five categories. Run `make index` to regenerate the routing tables in
+  [`checklists/README.md`](checklists/README.md).
 
 ## Writing Hooks
 

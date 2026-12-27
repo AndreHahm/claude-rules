@@ -1,0 +1,21 @@
+---
+# The single list of review scope keys. Checklist frontmatter, the checklist
+# validator and the review skill's scope detection all read these keys.
+scopes:
+  frontend: .tsx, .jsx, .vue, .css or .html files, components/ or pages/ directories
+  backend: .go, .py, .rs or .ts service files, request handlers and workers
+  api: Route definitions, controllers, OpenAPI or GraphQL schema changes
+  auth: Auth middleware, token or session handling, login, signup or MFA flows
+  migrations: Migration files, schema.prisma or other schema definition changes
+  events: Event handlers, queue consumers and publishers, message schemas
+  deps: package.json, pnpm-lock.yaml, go.mod, Cargo.toml, pyproject.toml or uv.lock changes
+  infra: Dockerfile, Terraform, Kubernetes manifests, CI workflow or cloud config
+  llm: LLM client calls, prompt templates, model output processing
+  webhook: Webhook handlers, signature verification, external system callbacks
+  tests: Test files, fixtures, mocks and test configuration
+  docs: README files, docs/ directories, CHANGELOG, comments and published prose
+  config: .env.example, config files, settings and feature flags
+  personal-data: Code that collects, stores, logs, exports or deletes data about a person
+  commerce: Checkout, pricing, subscriptions, payments, invoices or tax handling
+  i18n: Locale handling, translations, dates, time zones, currency or number formatting
+  external-source: Any external project, article or third-party code consulted for the change

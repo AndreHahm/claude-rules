@@ -7,7 +7,7 @@ tags: [verification]
 core: rules/verification.md
 triggers: [verify, evidence, complete, done, claim, proof, gate]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Verification
@@ -46,7 +46,7 @@ Before declaring any task complete:
 
 ## Zero Warnings as Verification Requirement
 
-Apply [`checklists/checklist.md`](../checklists/checklist.md) category 17 during every verification. "Zero errors" is not "clean". A tool run that produces warnings is a failing verification. Scan the full output for: `warn`, `warning`, `deprecated`, `deprecation`, `notice`. If any appear, fix and re-run.
+Apply [`checklists/checklist-verification.md`](../checklists/checklist-verification.md) category 17 during every verification. "Zero errors" is not "clean". A tool run that produces warnings is a failing verification. Scan the full output for: `warn`, `warning`, `deprecated`, `deprecation`, `notice`. If any appear, fix and re-run.
 
 ## Common Failures to Catch
 
