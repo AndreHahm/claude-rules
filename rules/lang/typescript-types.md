@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/*.{ts,tsx,mts,cts}"
+---
+
 # TypeScript Type Constructs
 
 **Rule-ID:** RUL-0054

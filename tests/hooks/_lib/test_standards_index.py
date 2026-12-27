@@ -14,10 +14,12 @@ from _lib.standards_index import (  # noqa: E402
     parse_tags,
     render_item,
     render_scalar,
+    rule_paths,
     split_flow_list,
 )
 
 TAGS = "---\ntags:\n  security: Threats\n  testing: Tests\n"
+LANG_HEAD = '---\npaths:\n  - "**/*.py"\n---\n\n'
 
 
 def frontmatter(**overrides: str) -> str:
@@ -61,7 +63,7 @@ def errors_of(root: Path) -> str:
 def test_generates_all_three_sections(tmp_path: Path) -> None:
     # Arrange
     write(tmp_path, "rules/found.md", "# Found\n\n**Rule-ID:** RUL-0001\n")
-    write(tmp_path, "rules/lang/python.md", "# Python\n\n**Rule-ID:** RUL-0002\n")
+    write(tmp_path, "rules/lang/python.md", LANG_HEAD + "# Python\n\n**Rule-ID:** RUL-0002\n")
     write(tmp_path, "hooks/guard.py", "")
     write(tmp_path, "skills/audit/trust.md", frontmatter(id="STD-0009", name="trust"))
     write(tmp_path, "skills/audit/plain.md", "# Plain\n")
@@ -144,7 +146,7 @@ def test_rejects_an_invalid_field(
 def test_core_description_feeds_only_the_core_entries(tmp_path: Path) -> None:
     # Arrange
     write(tmp_path, "rules/found.md", "# Found\n\n**Rule-ID:** RUL-0001\n")
-    write(tmp_path, "rules/lang/python.md", "# Python\n\n**Rule-ID:** RUL-0002\n")
+    write(tmp_path, "rules/lang/python.md", LANG_HEAD + "# Python\n\n**Rule-ID:** RUL-0002\n")
     repo(
         tmp_path,
         {
@@ -234,6 +236,65 @@ def test_rejects_a_broken_rule_core(
 
     # Assert
     assert message in errors
+
+
+@pytest.mark.parametrize(
+    ("core_text", "message"),
+    [
+        ("# Python\n", "rules/lang/python.md: a language rule needs paths: frontmatter"),
+        (
+            "---\nname: python\n---\n",
+            "rules/lang/python.md: a language rule needs paths: frontmatter",
+        ),
+        ("---\npaths:\n---\n", "rules/lang/python.md: paths is empty"),
+        (
+            "---\npaths:\n  - *.py\n---\n",
+            "rules/lang/python.md: malformed paths entry '  - *.py'",
+        ),
+        (
+            '---\npaths:\n  - "src/*.py"\n---\n',
+            "rules/lang/python.md: pattern 'src/*.py' must start with **/",
+        ),
+    ],
+)
+def test_rejects_a_language_rule_without_valid_paths(
+    tmp_path: Path, core_text: str, message: str
+) -> None:
+    # Arrange
+    write(tmp_path, "rules/lang/python.md", core_text + "\n**Rule-ID:** RUL-0001\n")
+    repo(
+        tmp_path,
+        {
+            "python": frontmatter(
+                id="RUL-0001", name="python", kind="rule", core="rules/lang/python.md"
+            )
+        },
+    )
+
+    # Act
+    errors = errors_of(tmp_path)
+
+    # Assert
+    assert message in errors
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (
+            '---\npaths:\n  - "**/*.py"\n  - "**/uv.lock"\n---\n# P\n',
+            ("**/*.py", "**/uv.lock"),
+        ),
+        ("# No frontmatter\n", ()),
+        ("---\nname: x\n---\n", ()),
+    ],
+)
+def test_reads_rule_paths(text: str, expected: tuple[str, ...]) -> None:
+    # Act
+    paths = rule_paths(text)
+
+    # Assert
+    assert paths == expected
 
 
 @pytest.mark.parametrize(

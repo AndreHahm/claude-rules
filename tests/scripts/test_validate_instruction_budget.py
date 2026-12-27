@@ -55,6 +55,36 @@ def test_counts_claude_md_imports_and_nested_rules(
     assert budget_module.total_chars(files) == 20
 
 
+def test_a_path_scoped_rule_is_reported_apart_from_the_budget(
+    budget_module: ModuleType,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    faker: Faker,
+) -> None:
+    # Arrange
+    scoped = '---\npaths:\n  - "**/*.py"\n---\n' + faker.pystr(min_chars=30, max_chars=30)
+    _tree(
+        tmp_path,
+        {
+            "CLAUDE.md": faker.pystr(min_chars=5, max_chars=5),
+            "rules/lang/python.md": scoped,
+        },
+    )
+
+    # Act
+    exit_code = budget_module.check(tmp_path, budget=10)
+
+    # Assert
+    assert exit_code == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "Always-loaded instructions: 5 chars across 1 files "
+        "(budget 10, harness limit 150,000)",
+        f"Path-scoped rules: {len(scoped)} chars across 1 files, "
+        "loaded when Claude touches a matching file",
+        "PASSED",
+    ]
+
+
 def test_ignores_an_import_that_does_not_resolve(
     budget_module: ModuleType, tmp_path: Path
 ) -> None:
@@ -101,7 +131,7 @@ def test_fails_over_the_budget_and_names_the_largest_file(
 
     # Assert
     assert exit_code == 1
-    assert capsys.readouterr().out.splitlines()[1:4] == [
+    assert capsys.readouterr().out.splitlines()[2:5] == [
         "FAILED: 15 chars over budget. Largest files:",
         "       20  rules/big.md",
         "        5  CLAUDE.md",

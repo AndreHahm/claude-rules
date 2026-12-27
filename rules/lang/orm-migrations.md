@@ -1,3 +1,13 @@
+---
+paths:
+  - "**/*.prisma"
+  - "**/drizzle.config.*"
+  - "**/migrations/**"
+  - "**/*.entity.{ts,js}"
+  - "**/mikro-orm.config.*"
+  - "**/.sequelizerc"
+---
+
 # ORM Migrations
 
 **Rule-ID:** RUL-0053

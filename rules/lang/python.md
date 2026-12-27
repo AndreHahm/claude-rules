@@ -1,3 +1,11 @@
+---
+paths:
+  - "**/*.py"
+  - "**/*.pyi"
+  - "**/pyproject.toml"
+  - "**/uv.lock"
+---
+
 # Python
 
 **Rule-ID:** RUL-0057

@@ -40,6 +40,9 @@ SOURCE_GLOBS: Final[tuple[str, ...]] = ("standards/*.md", "skills/*/*.md")
 SKIPPED_NAMES: Final[frozenset[str]] = frozenset({"README.md", "SKILL.md"})
 OPTIONAL_SOURCE_PREFIX: Final[str] = "skills/"
 LANG_PREFIX: Final[str] = "rules/lang/"
+PATHS_KEY: Final[str] = "paths:"
+PATH_ITEM: Final[re.Pattern[str]] = re.compile(r'  - "([^"]+)"')
+PATTERN_PREFIX: Final[str] = "**/"
 
 
 class StandardsIndexError(Exception):
@@ -121,6 +124,31 @@ def frontmatter_block(text: str) -> list[str] | None:
         if line == FRONTMATTER_FENCE:
             return lines[1:number]
     return None
+
+
+def rule_paths(text: str) -> tuple[str, ...]:
+    block = frontmatter_block(text)
+    if not block or block[0] != PATHS_KEY:
+        return ()
+    matches = (PATH_ITEM.fullmatch(line) for line in block[1:])
+    return tuple(match.group(1) for match in matches if match)
+
+
+def lang_paths_errors(core: str, text: str) -> list[str]:
+    block = frontmatter_block(text)
+    if not block or block[0] != PATHS_KEY:
+        return [f"{core}: a language rule needs paths: frontmatter"]
+    entries = block[1:]
+    if not entries:
+        return [f"{core}: paths is empty"]
+    malformed = [line for line in entries if not PATH_ITEM.fullmatch(line)]
+    if malformed:
+        return [f"{core}: malformed paths entry {line!r}" for line in malformed]
+    return [
+        f"{core}: pattern {pattern!r} must start with {PATTERN_PREFIX}"
+        for pattern in rule_paths(text)
+        if not pattern.startswith(PATTERN_PREFIX)
+    ]
 
 
 def parse_fields(
@@ -271,13 +299,13 @@ def core_errors(standard: Standard, root: Path) -> list[str]:
         return [
             f"{where}: core must be rules/{standard.name}.md or rules/lang/{standard.name}.md"
         ]
-    if (
-        RULE_ID_LINE.format(id=standard.id)
-        not in core.read_text(encoding="utf-8").splitlines()
-    ):
+    text = core.read_text(encoding="utf-8")
+    if RULE_ID_LINE.format(id=standard.id) not in text.splitlines():
         return [
             f"{standard.core}: missing the line {RULE_ID_LINE.format(id=standard.id)}"
         ]
+    if standard.core.startswith(LANG_PREFIX):
+        return lang_paths_errors(standard.core, text)
     return []
 
 
