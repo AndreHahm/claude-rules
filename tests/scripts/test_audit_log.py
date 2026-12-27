@@ -222,6 +222,22 @@ def test_defect_pattern_tags_constant_includes_canonical_set() -> None:
         ("postgres" + "://user:secret@host:5432/db", f"{REDACTED}host:5432/db"),
         ("pass" + "word='supersecret'", REDACTED),
     ],
+    ids=[
+        "aws-access-key",
+        "anthropic-key",
+        "google-api-key",
+        "github-classic-token",
+        "github-fine-grained-token",
+        "gitlab-token",
+        "slack-bot-token",
+        "huggingface-token",
+        "npm-token",
+        "pypi-token",
+        "jwt",
+        "pem-private-key-header",
+        "database-url-credentials",
+        "password-assignment",
+    ],
 )
 def test_redact_replaces_known_patterns(raw: str, expected: str) -> None:
     # Arrange
@@ -241,6 +257,12 @@ def test_redact_replaces_known_patterns(raw: str, expected: str) -> None:
         "sk-svcacct-" + "Z9y8X7w6" * 5,
         "sk_live_" + "4eC39HqLyjWDarjtT1zdp7dc",
         "rk_test_" + "51H9xQ2LkzOjVb7nMp4Tq8Rs",
+    ],
+    ids=[
+        "openai-project-key",
+        "openai-service-account-key",
+        "stripe-live-secret-key",
+        "stripe-test-restricted-key",
     ],
 )
 def test_redact_removes_current_key_shapes(secret: str) -> None:

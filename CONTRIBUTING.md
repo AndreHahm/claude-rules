@@ -48,6 +48,10 @@ That expands to:
 Run `make format` before `make lint` if the formatter complains. Individual
 targets are listed by `make help`.
 
+CI runs the suite in four shards balanced by
+[`.test_durations`](.test_durations). After adding or removing many tests,
+run `make test-durations` and commit the file.
+
 [`.pre-commit-config.yaml`](.pre-commit-config.yaml) mirrors the same tools
 at the versions pinned in [`pyproject.toml`](pyproject.toml); a
 different ruff locally gives a green commit and a red pipeline. [prek](https://github.com/j178/prek) runs it: register it

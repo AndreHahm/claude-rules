@@ -270,9 +270,10 @@ make test-all
 
 `make test-all` runs the suite, the linters, the type checker, and `make
 validate`, the drift gate that fails when a registry and the files on disk
-disagree. Every pull request runs eight CI jobs, the Python suite among them
-at 100% branch coverage. [`tests/README.md`](tests/README.md) covers the test
-layout, the drift gate and the CI jobs.
+disagree. Every pull request runs nine CI jobs, the Python suite among them
+in four shards combined at 100% branch coverage.
+[`tests/README.md`](tests/README.md) covers the test layout, the drift gate
+and the CI jobs.
 
 Each top-level folder documents itself:
 
