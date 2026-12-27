@@ -7,7 +7,7 @@ tags: [typescript]
 core: null
 triggers: [typescript 5, using, await using, "NoInfer", "verbatimModuleSyntax", symbol.dispose, ts 5, typescript pattern, es2024, es2025, es2026, es2027, temporal, groupby, iterator helper, query string, query params, search params, url parsing, form data, form submit, request timeout, abortcontroller, abortsignal, cancel request, deep copy, deep clone, structuredclone, parallel promises, allsettled, web api, platform api, fetch api, http headers, uuid, native api]
 enforced-by: [hooks/mutation-method-blocker.py]
-version: 1.3.0
+version: 1.3.1
 ---
 
 # TypeScript 5.x Patterns
@@ -360,7 +360,7 @@ const halfPrecision = new Float16Array(1024);
 
 ### Temporal API (ES2027, Stage 4)
 
-Temporal reached Stage 4 on 2026-03-11, and TC39's [finished proposals](https://github.com/tc39/proposals/blob/HEAD/finished-proposals.md) list ES2027 as its expected publication year. It ships natively in Chrome 144+, Firefox 139+, and Edge 144+. Use a polyfill like `@js-temporal/polyfill` or `temporal-polyfill` on older runtimes.
+Temporal reached Stage 4 on 2026-03-11, and TC39's [finished proposals](https://github.com/tc39/proposals/blob/HEAD/finished-proposals.md) list ES2027 as its expected publication year. It ships natively in Chrome 144+, Firefox 139+, Edge 144+, Safari 27.3+, Node.js 26, Deno 2.7 and Bun 1.4, per the [MDN browser compatibility data](https://github.com/mdn/browser-compat-data/tree/main/javascript/builtins/Temporal). Use a polyfill like `@js-temporal/polyfill` or `temporal-polyfill` on older runtimes.
 
 ```typescript
 import { Temporal } from '@js-temporal/polyfill';
