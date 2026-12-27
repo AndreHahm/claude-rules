@@ -9,11 +9,16 @@
 | `make test` | pytest in parallel, no coverage gate |
 | `make test-fast` | pytest serial, no coverage, stops at the first failure |
 | `make test-cov` | pytest with branch coverage, fails under 100% |
+| `make test-shard PYTEST_GROUP=N PYTEST_SEED=S` | one of the four CI shards, keeping its coverage data in `.coverage/` |
+| `make cov-combine` | combines the shards' coverage data, fails under 100% |
+| `make test-durations` | re-records `.test_durations`, which balances the shards |
 | `make test-smoke` | every hook against its smoke fixtures, as CI does |
 | `make test-analyzers` | every analyzer catalog rule against the real tools, local only |
 | `make test-all` | `test-cov`, `test-smoke`, `benchmark`, `mutation-scan`, `lint`, `typecheck` and `validate` |
 
 pytest, coverage and ruff read their settings from [`pyproject.toml`](../pyproject.toml). Coverage data is written to `.coverage/`, which is gitignored. A test that starts a hook or script as a subprocess must pass `COVERAGE_PROCESS_START` and `PYTHONPATH` on to it, or its lines are never measured. [`_helpers/cov_env.py`](_helpers/cov_env.py) builds that environment, and [`_subprocess_cov/sitecustomize.py`](_subprocess_cov/sitecustomize.py) starts coverage inside the child.
+
+CI splits the suite across four runners with pytest-split. The split reads each test's recorded time from [`.test_durations`](../.test_durations); a test missing from it counts at the average and still runs. Every shard gets the same pytest-randomly seed, so all four compute the same split. Run `make test-durations` after adding or removing many tests, or when one shard runs far longer than the others, and commit the file.
 
 ## Layout
 
@@ -39,4 +44,4 @@ A test whose code lists tracked files with `git ls-files` takes `@requires_git_c
 
 ## CI
 
-Every pull request runs eight CI jobs on `ubuntu-26.04`: lint, workflow lint, typecheck, hook tests, the Python suite at 100% branch coverage with nothing excluded, a release-config check that every release-please version field matches the current version, CodeQL, and dependency review. Each job records its network egress with harden-runner. GitHub's own actions are pinned to a release tag and third-party actions to a commit SHA. Dependabot keeps the actions and the Node packages current; [`renovate.json`](../renovate.json) covers the Python pins, the uv version, the pre-commit hooks, the actionlint version, and the runner image label.
+Every pull request runs nine CI jobs on `ubuntu-26.04`: lint, workflow lint, typecheck, hook tests, the Python suite in four shards, a combine job named `Python unit + integration` that merges their coverage and enforces 100% branch coverage with nothing excluded, a release-config check that every release-please version field matches the current version, CodeQL, and dependency review. Each job records its network egress with harden-runner. GitHub's own actions are pinned to a release tag and third-party actions to a commit SHA. Dependabot keeps the actions and the Node packages current; [`renovate.json`](../renovate.json) covers the Python pins, the uv version, the pre-commit hooks, the actionlint version, and the runner image label.

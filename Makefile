@@ -116,9 +116,16 @@ PYTEST_K   ?=
 PYTEST_M   ?=
 PYTEST_N   ?= auto
 
+# CI shards. Every shard must get the same PYTEST_SEED: pytest-split breaks
+# duration ties by collection order, which pytest-randomly shuffles per seed.
+PYTEST_SPLITS  ?= 4
+PYTEST_GROUP   ?=
+PYTEST_SEED    ?=
+DURATIONS_FILE := .test_durations
+
 PYTEST_OPTS = $(if $(PYTEST_K),-k '$(PYTEST_K)',) $(if $(PYTEST_M),-m '$(PYTEST_M)',)
 
-.PHONY: help install test test-fast test-cov test-analyzers test-smoke benchmark mutation-scan test-all \
+.PHONY: help install test test-fast test-cov test-shard cov-combine test-durations test-analyzers test-smoke benchmark mutation-scan test-all \
         lint lint-py lint-yaml lint-actions lint-workflows lint-md lint-skills lint-sh \
         format format-check typecheck validate validate-structure index index-check standard-versions \
         clean clean-pyc clean-cov
@@ -129,6 +136,9 @@ help:
 	@echo "  test         Run pytest (parallel, no coverage gate)"
 	@echo "  test-fast    Run pytest serial, no coverage, fail fast"
 	@echo "  test-cov     Run pytest with branch coverage, enforce 100%"
+	@echo "  test-shard   Run one CI shard, PYTEST_GROUP of PYTEST_SPLITS, keeping its coverage data"
+	@echo "  cov-combine  Combine shard coverage data and enforce 100%"
+	@echo "  test-durations  Re-record DURATIONS_FILE, which balances the CI shards"
 	@echo "  test-analyzers  Prove every analyzer catalog rule against the real tools, local only"
 	@echo "  test-smoke   Run every hook against its smoke fixtures, as CI does"
 	@echo "  benchmark    Hold every hook under 500 ms, as CI does"
@@ -171,6 +181,30 @@ test-cov:
 	$(PYTEST) -n $(PYTEST_N) $(PYTEST_OPTS)
 	if find $(COVERAGE_DIR) -maxdepth 1 -name 'coverage.*' -print -quit | grep -q .; then $(COVERAGE) combine; fi
 	$(COVERAGE) report
+
+test-shard:
+	$(if $(PYTEST_GROUP),,$(error PYTEST_GROUP is required, a number from 1 to $(PYTEST_SPLITS)))
+	$(if $(PYTEST_SEED),,$(error PYTEST_SEED is required and must match on every shard))
+	mkdir -p $(COVERAGE_DIR)
+	find $(COVERAGE_DIR) -mindepth 1 -delete
+	$(PYTEST) -n $(PYTEST_N) --randomly-seed=$(PYTEST_SEED) \
+		--splits $(PYTEST_SPLITS) --group $(PYTEST_GROUP) \
+		--splitting-algorithm least_duration --durations-path $(DURATIONS_FILE) \
+		--cov-fail-under=0 --cov-report= --durations=15 $(PYTEST_OPTS)
+	if find $(COVERAGE_DIR) -maxdepth 1 -name 'coverage.*' -print -quit | grep -q .; then $(COVERAGE) combine; fi
+	mv $(COVERAGE_DIR)/coverage $(COVERAGE_DIR)/coverage.shard-$(PYTEST_GROUP)
+
+cov-combine:
+	$(COVERAGE) combine
+	$(COVERAGE) report
+	$(COVERAGE) xml
+	$(COVERAGE) html
+
+test-durations:
+	mkdir -p $(COVERAGE_DIR)
+	find $(COVERAGE_DIR) -mindepth 1 -delete
+	$(PYTEST) -n $(PYTEST_N) --store-durations --clean-durations \
+		--durations-path $(DURATIONS_FILE) $(PYTEST_OPTS)
 
 test-analyzers:
 	$(PYTEST) --no-cov -p no:randomly analyzers/tests
