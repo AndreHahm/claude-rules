@@ -64,9 +64,9 @@ vulnerability in this repository even though no code executes.
 | Automated action and Node bumps | [`.github/dependabot.yml`](.github/dependabot.yml) |
 | Automated Python, pre-commit and runner image bumps | [`renovate.json`](renovate.json) |
 | Static analysis of the workflows themselves | `zizmor` in the CI lint job |
-| Code scanning | CodeQL, `security-extended` query suite |
-| Dependency advisories on every pull request | `actions/dependency-review-action` |
-| Supply-chain posture scoring | [`.github/workflows/scorecard.yml`](.github/workflows/scorecard.yml) |
+| Code scanning, while the repository is public | CodeQL, `security-extended` query suite |
+| Dependency advisories on every pull request, while the repository is public | `actions/dependency-review-action` |
+| Supply-chain posture scoring, while the repository is public | [`.github/workflows/scorecard.yml`](.github/workflows/scorecard.yml) |
 | Python toolchain locked with hashes, installed with `uv sync --locked` | [`pyproject.toml`](pyproject.toml), [`uv.lock`](uv.lock) |
 | Node toolchain locked with integrity hashes, installed with `pnpm install --frozen-lockfile` | [`package.json`](package.json), [`pnpm-lock.yaml`](pnpm-lock.yaml) |
 | Registry signatures of every installed Node package | `pnpm audit signatures` in the CI lint job |
