@@ -7,7 +7,7 @@ tags: [typescript]
 core: rules/lang/typescript-immutability.md
 triggers: [typescript, ts, tsx, immutable, immutability, mutation, mutating, mutability, readonly, freeze, splice, reverse, pop, shift, unshift, fill, copywithin, map.set, set.add, object.assign, defineproperty, setprototypeof, delete, valtio, jotai, recoil, xstate, solid, nanostores, legendapp, tanstack, effect-ts, temporal, composites, sarif, lsp, language server, vscode-extension, jetbrains-plugin, eslint-plugin, pre-commit, husky, lefthook, biome, "toSorted", "toReversed", "toSpliced", with, "groupBy", "Object.groupBy", "Map.groupBy", "structuredClone", "Records and Tuples", "@js-temporal", date, date-fns, instant, plaindate, plaindatetime, zoneddatetime, duration, url-search-params, urlsearchparams, headers, formdata, angular, angular-signals, qwik, qwik-signals, preact, preact-signals, useformstate, useactionstate, useoptimistic, usereducer, usesyncexternalstore, use server, react server actions, tc39-signals, signal-polyfill, effect-ref, fp-ts, pipe, flow, asynciterator, async iterator, iterator helpers, for-await-push, "Array.fromAsync", "Promise.try", "Promise.withResolvers", "RegExp.escape", "Error.isError", "Atomics.pause", "Float16Array", "Uint8Array.fromBase64", "Uint8Array.fromHex", pipeline-operator, iterator.range, dataview, atomics, sharedarraybuffer, webassembly, wasm, "WebAssembly.Memory.grow", "WebAssembly.Memory.prototype.grow", private field, private-field, "#field", symbol key, symbol-key, static block, static-block, static-initializer, proxy, proxy trap, weakref, weakref-deref, finalizationregistry, codemod, ts-morph, whole-program, confidence, otel, audit-log, perf-budget, allowlist, fix-suggestion, suppression, allow-mutation]
 enforced-by: [hooks/mutation-method-blocker.py]
-version: 1.3.0
+version: 1.3.1
 ---
 
 # TypeScript Immutability
@@ -157,7 +157,7 @@ When the input is an iterable, generator, lazy stream, range, iterator helpers a
 | `date.setDate(d)` | `Temporal.PlainDate.from(date).with({ day: d })` | `setDate(date, d)` |
 | `new Date(d.setMonth(...))` | Stay in Temporal: `instant.add({ months: n })` | `addMonths(d, n)` |
 
-Native Temporal lands in Chrome 144+, Firefox 139+, and Edge 144+. Use `@js-temporal/polyfill` or `temporal-polyfill` until baseline support is everywhere.
+Native Temporal lands in Chrome 144+, Firefox 139+, Edge 144+, and Safari 27.3+, per the [MDN browser compatibility data](https://github.com/mdn/browser-compat-data/tree/main/javascript/builtins/Temporal). Use `@js-temporal/polyfill` or `temporal-polyfill` until baseline support is everywhere.
 
 ### Concurrency primitives (no mutation surface)
 
@@ -255,7 +255,7 @@ The boundary legs have their own standards. [`../../standards/idempotency.md`](i
 
 Use a date library for all date operations. Never use raw `Date` methods for formatting, parsing, comparison, or arithmetic.
 
-The Temporal API reached TC39 Stage 4 on 2026-03-11 and is expected in ES2027. Native support is shipping in Chrome 144+, Firefox 139+, Edge 144+, and Node.js 26 with Temporal enabled by default since the May 2026 release. When Temporal is available in the project, whether through a native runtime or `@js-temporal/polyfill`, prefer it over date-fns. Temporal types `PlainDate`, `PlainTime`, `PlainDateTime`, `ZonedDateTime`, `Duration`, and `Instant` are immutable: `.with({ month })`, `.add(Duration.from({ days: 1 }))`, and `.subtract(...)` return new values rather than mutating the receiver, which is exactly the pattern this rule prefers.
+The Temporal API reached TC39 Stage 4 on 2026-03-11 and is expected in ES2027. Native support is shipping in Chrome 144+, Firefox 139+, Edge 144+, Safari 27.3+, and Node.js 26 with Temporal enabled by default since the May 2026 release. When Temporal is available in the project, whether through a native runtime or `@js-temporal/polyfill`, prefer it over date-fns. Temporal types `PlainDate`, `PlainTime`, `PlainDateTime`, `ZonedDateTime`, `Duration`, and `Instant` are immutable: `.with({ month })`, `.add(Duration.from({ days: 1 }))`, and `.subtract(...)` return new values rather than mutating the receiver, which is exactly the pattern this rule prefers.
 
 | Raw Date pattern | Preferred (Temporal, ES2027 / Stage 4) | Fallback (date-fns) |
 |-----------------|----------------------------------------|---------------------|
