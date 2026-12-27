@@ -7,7 +7,7 @@ tags: [typescript]
 core: rules/lang/typescript-strict.md
 triggers: [typescript, ts, tsxconfig, tsconfig, strict, compiler, strictness, "noUncheckedIndexedAccess", "exactOptionalPropertyTypes", "verbatimModuleSyntax", "noPropertyAccessFromIndexSignature", "noFallthroughCasesInSwitch", target, module, "moduleResolution", "@tsconfig/node", using, await using, "Symbol.dispose", "Symbol.asyncDispose", "NoInfer", ts 5, typescript 5, ts 5.8, typescript 5.8, "erasableSyntaxOnly", erasable-syntax-only, module node18]
 enforced-by: []
-version: 1.0.0
+version: 1.1.0
 ---
 
 # TypeScript Strict Mode
@@ -33,12 +33,12 @@ Browser projects: target the lowest supported browser baseline. When using a bui
 
 ## TypeScript 5.8 Specifics
 
-TypeScript 5.8 introduced the flags and features below. The latest stable release is 7.0.2 (as of 2026-10-13), so check each flag against the release notes of the version the project pins before adopting it.
+TypeScript 5.8 introduced the flags and features below. Newer releases exist, such as 7.1.2, the current `latest` tag on the npm registry, so check each flag against the release notes of the version the project pins before adopting it.
 
 | Flag or Feature | Behavior |
 |----------------|----------|
 | `--erasableSyntaxOnly` | Errors on TypeScript-specific constructs that have runtime behavior. Required when the project relies on Node.js direct `.ts` execution or any toolchain that strips types without compiling them |
-| `--module node18` | Stabilized as a fixed reference point for Node.js 18 projects. Use it when the runtime is pinned to Node.js 18 and the project does not need `nodenext` semantics |
+| `--module node18` | Stabilized as a fixed reference point for Node.js 18 projects. Node.js 18 reached end of life on 2025-04-30, so use it only for a legacy runtime that cannot move yet. A supported project targets a current LTS line from the [Node.js release schedule](https://github.com/nodejs/Release#release-schedule), such as Node.js 24 or 26, with `nodenext` |
 | `require()` of ESM under `--module nodenext` | TypeScript no longer errors when CommonJS files call `require()` on ESM siblings. Matches the Node.js runtime behavior |
 | Granular conditional-branch return checks | Errors point at the specific branch with the wrong return type rather than the whole function. Acts as a verification surface for switch-style logic |
 

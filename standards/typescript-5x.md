@@ -1,13 +1,13 @@
 ---
 id: STD-0080
 name: typescript-5x
-description: using and await using for resource management, NoInfer, verbatimModuleSyntax, regex syntax checking, inferred type predicates, decorator metadata, isolated declarations, strictness flag adoption, ES2024+ and ES2026 built-ins (Set composition, iterator helpers, Object.groupBy, Promise.withResolvers, Promise.try, Array.fromAsync, RegExp.escape, Float16Array, Temporal), and platform-first API selection (URL, URLSearchParams, FormData, AbortSignal.timeout, AbortSignal.any, Promise.allSettled, Promise.any, structuredClone, crypto.randomUUID, TextEncoder, Headers) with the defect class each one removes
+description: using and await using for resource management, NoInfer, verbatimModuleSyntax, regex syntax checking, inferred type predicates, decorator metadata, isolated declarations, strictness flag adoption, ES2024 to ES2027 built-ins (Set composition, iterator helpers, Object.groupBy, Promise.withResolvers, Promise.try, Array.fromAsync, RegExp.escape, Float16Array, Temporal), and platform-first API selection (URL, URLSearchParams, FormData, AbortSignal.timeout, AbortSignal.any, Promise.allSettled, Promise.any, structuredClone, crypto.randomUUID, TextEncoder, Headers) with the defect class each one removes
 kind: domain
 tags: [typescript]
 core: null
-triggers: [typescript 5, using, await using, "NoInfer", "verbatimModuleSyntax", symbol.dispose, ts 5, typescript pattern, es2024, es2026, temporal, groupby, iterator helper, query string, query params, search params, url parsing, form data, form submit, request timeout, abortcontroller, abortsignal, cancel request, deep copy, deep clone, structuredclone, parallel promises, allsettled, web api, platform api, fetch api, http headers, uuid, native api]
+triggers: [typescript 5, using, await using, "NoInfer", "verbatimModuleSyntax", symbol.dispose, ts 5, typescript pattern, es2024, es2025, es2026, es2027, temporal, groupby, iterator helper, query string, query params, search params, url parsing, form data, form submit, request timeout, abortcontroller, abortsignal, cancel request, deep copy, deep clone, structuredclone, parallel promises, allsettled, web api, platform api, fetch api, http headers, uuid, native api]
 enforced-by: [hooks/mutation-method-blocker.py]
-version: 1.2.0
+version: 1.3.0
 ---
 
 # TypeScript 5.x Patterns
@@ -245,7 +245,7 @@ Process for each TypeScript upgrade:
 4. Fix all resulting errors. Do not disable the flag.
 5. Commit the tsconfig change with the fixes.
 
-## ES2024+ and ES2026 Built-ins
+## ES2024 to ES2027 Built-ins
 
 When `target` and `lib` include the edition named in each heading below, prefer non-mutating standard-library methods over polyfills, custom helpers, and old mutation-based idioms. The mutation-method-blocker hook (`~/.claude/hooks/mutation-method-blocker.py`) flags the mutating equivalents and points at the replacements below.
 
@@ -318,7 +318,7 @@ const safe = await Promise.try(() => maybeThrowingFunction());
 
 `Promise.withResolvers` is the modern replacement for the manual `let resolve, reject; const p = new Promise(...)` dance. `Promise.try` wraps synchronous and asynchronous functions in a single Promise so callers do not need to remember whether the callee throws synchronously or returns a rejected promise.
 
-### Array.fromAsync (Stage 4)
+### Array.fromAsync (ES2026)
 
 Builds an array from an async iterable.
 
@@ -358,9 +358,9 @@ The 12th TypedArray. Same allocation and slicing semantics as `Float32Array`, ha
 const halfPrecision = new Float16Array(1024);
 ```
 
-### Temporal API (ES2026, Stage 4)
+### Temporal API (ES2027, Stage 4)
 
-Temporal reached Stage 4 on 2026-03-11 and ships natively in Chrome 144+, Firefox 139+, and Edge 144+. Use a polyfill like `@js-temporal/polyfill` or `temporal-polyfill` on older runtimes.
+Temporal reached Stage 4 on 2026-03-11, and TC39's [finished proposals](https://github.com/tc39/proposals/blob/HEAD/finished-proposals.md) list ES2027 as its expected publication year. It ships natively in Chrome 144+, Firefox 139+, and Edge 144+. Use a polyfill like `@js-temporal/polyfill` or `temporal-polyfill` on older runtimes.
 
 ```typescript
 import { Temporal } from '@js-temporal/polyfill';

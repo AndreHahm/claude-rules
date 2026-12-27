@@ -7,7 +7,7 @@ tags: [typescript]
 core: rules/lang/typescript-immutability.md
 triggers: [typescript, ts, tsx, immutable, immutability, mutation, mutating, mutability, readonly, freeze, splice, reverse, pop, shift, unshift, fill, copywithin, map.set, set.add, object.assign, defineproperty, setprototypeof, delete, valtio, jotai, recoil, xstate, solid, nanostores, legendapp, tanstack, effect-ts, temporal, composites, sarif, lsp, language server, vscode-extension, jetbrains-plugin, eslint-plugin, pre-commit, husky, lefthook, biome, "toSorted", "toReversed", "toSpliced", with, "groupBy", "Object.groupBy", "Map.groupBy", "structuredClone", "Records and Tuples", "@js-temporal", date, date-fns, instant, plaindate, plaindatetime, zoneddatetime, duration, url-search-params, urlsearchparams, headers, formdata, angular, angular-signals, qwik, qwik-signals, preact, preact-signals, useformstate, useactionstate, useoptimistic, usereducer, usesyncexternalstore, use server, react server actions, tc39-signals, signal-polyfill, effect-ref, fp-ts, pipe, flow, asynciterator, async iterator, iterator helpers, for-await-push, "Array.fromAsync", "Promise.try", "Promise.withResolvers", "RegExp.escape", "Error.isError", "Atomics.pause", "Float16Array", "Uint8Array.fromBase64", "Uint8Array.fromHex", pipeline-operator, iterator.range, dataview, atomics, sharedarraybuffer, webassembly, wasm, "WebAssembly.Memory.grow", "WebAssembly.Memory.prototype.grow", private field, private-field, "#field", symbol key, symbol-key, static block, static-block, static-initializer, proxy, proxy trap, weakref, weakref-deref, finalizationregistry, codemod, ts-morph, whole-program, confidence, otel, audit-log, perf-budget, allowlist, fix-suggestion, suppression, allow-mutation]
 enforced-by: [hooks/mutation-method-blocker.py]
-version: 1.2.0
+version: 1.3.0
 ---
 
 # TypeScript Immutability
@@ -85,7 +85,7 @@ The Records and Tuples proposal, deeply immutable `#{}` records and `#[]` tuples
 
 ## ES2024+ Fix Suggestions
 
-Modern replacements are organized by category. ES2023 introduced the change-by-copy array methods. ES2024 added the grouping primitives and `Promise.withResolvers`. ES2025 added Set composition methods, iterator helpers, `Promise.try`, `RegExp.escape`, and `Float16Array`. Temporal reached Stage 4 and is part of ES2026. None of the replacements below mutate the receiver.
+Modern replacements are organized by category. ES2023 introduced the change-by-copy array methods. ES2024 added the grouping primitives and `Promise.withResolvers`. ES2025 added Set composition methods, iterator helpers, `Promise.try`, `RegExp.escape`, and `Float16Array`. `Array.fromAsync` is expected in ES2026. Temporal reached Stage 4 and is expected in ES2027. None of the replacements below mutate the receiver.
 
 ### Arrays
 
@@ -151,7 +151,7 @@ When the input is an iterable, generator, lazy stream, range, iterator helpers a
 
 ### Dates
 
-| Raw Date pattern | Preferred (Temporal, Stage 4 / ES2026) | Fallback (date-fns) |
+| Raw Date pattern | Preferred (Temporal, Stage 4 / ES2027) | Fallback (date-fns) |
 |------------------|----------------------------------------|---------------------|
 | `date.setMonth(m)` | `Temporal.PlainDate.from(date).with({ month: m })` | `setMonth(date, m)` |
 | `date.setDate(d)` | `Temporal.PlainDate.from(date).with({ day: d })` | `setDate(date, d)` |
@@ -255,9 +255,9 @@ The boundary legs have their own standards. [`../../standards/idempotency.md`](i
 
 Use a date library for all date operations. Never use raw `Date` methods for formatting, parsing, comparison, or arithmetic.
 
-The Temporal API reached TC39 Stage 4 on 2026-03-11 and is included in ES2026. Native support is shipping in Chrome 144+, Firefox 139+, Edge 144+, and Node.js 26 with Temporal enabled by default since the May 2026 release. When Temporal is available in the project, whether through a native runtime or `@js-temporal/polyfill`, prefer it over date-fns. Temporal types `PlainDate`, `PlainTime`, `PlainDateTime`, `ZonedDateTime`, `Duration`, and `Instant` are immutable: `.with({ month })`, `.add(Duration.from({ days: 1 }))`, and `.subtract(...)` return new values rather than mutating the receiver, which is exactly the pattern this rule prefers.
+The Temporal API reached TC39 Stage 4 on 2026-03-11 and is expected in ES2027. Native support is shipping in Chrome 144+, Firefox 139+, Edge 144+, and Node.js 26 with Temporal enabled by default since the May 2026 release. When Temporal is available in the project, whether through a native runtime or `@js-temporal/polyfill`, prefer it over date-fns. Temporal types `PlainDate`, `PlainTime`, `PlainDateTime`, `ZonedDateTime`, `Duration`, and `Instant` are immutable: `.with({ month })`, `.add(Duration.from({ days: 1 }))`, and `.subtract(...)` return new values rather than mutating the receiver, which is exactly the pattern this rule prefers.
 
-| Raw Date pattern | Preferred (Temporal, ES2026 / Stage 4) | Fallback (date-fns) |
+| Raw Date pattern | Preferred (Temporal, ES2027 / Stage 4) | Fallback (date-fns) |
 |-----------------|----------------------------------------|---------------------|
 | `new Date().getFullYear()` | `Temporal.Now.plainDateISO().year` | `getYear(new Date())` |
 | `date.toISOString()` | `Temporal.Instant.from(date.toISOString()).toString()` or stay in Temporal end-to-end | `formatISO(date)` |
