@@ -1,3 +1,9 @@
+---
+paths:
+  - "**/*.{ts,tsx,mts,cts}"
+  - "**/tsconfig*.json"
+---
+
 # TypeScript Strict Mode
 
 **Rule-ID:** RUL-0056

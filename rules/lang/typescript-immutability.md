@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/*.{ts,tsx,mts,cts}"
+---
+
 # TypeScript Immutability
 
 **Rule-ID:** RUL-0055

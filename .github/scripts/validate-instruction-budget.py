@@ -10,6 +10,9 @@ BUDGET_CHARS = 120_000
 LARGEST_FILES_SHOWN = 5
 IMPORT_LINE = re.compile(r"^@(\S+)\s*$", re.MULTILINE)
 REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT / "hooks"))
+
+from _lib.standards_index import rule_paths  # noqa: E402
 
 
 def always_loaded_files(root: Path) -> list[Path]:
@@ -20,8 +23,20 @@ def always_loaded_files(root: Path) -> list[Path]:
         files.extend(
             target for target in (root / name for name in imports) if target.is_file()
         )
-    files.extend(sorted((root / "rules").rglob("*.md")))
+    files.extend(path for path in rule_files(root) if not is_path_scoped(path))
     return files
+
+
+def rule_files(root: Path) -> list[Path]:
+    return sorted((root / "rules").rglob("*.md"))
+
+
+def is_path_scoped(path: Path) -> bool:
+    return bool(rule_paths(path.read_text(encoding="utf-8")))
+
+
+def path_scoped_files(root: Path) -> list[Path]:
+    return [path for path in rule_files(root) if is_path_scoped(path)]
 
 
 def total_chars(files: list[Path]) -> int:
@@ -34,6 +49,11 @@ def check(root: Path, budget: int) -> int:
     print(
         f"Always-loaded instructions: {total:,} chars across {len(files)} files "
         f"(budget {budget:,}, harness limit {HARNESS_LIMIT_CHARS:,})"
+    )
+    scoped = path_scoped_files(root)
+    print(
+        f"Path-scoped rules: {total_chars(scoped):,} chars across {len(scoped)} files, "
+        "loaded when Claude touches a matching file"
     )
     if total <= budget:
         print("PASSED")

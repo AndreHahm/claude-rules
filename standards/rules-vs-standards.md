@@ -7,7 +7,7 @@ tags: [documentation]
 core: null
 triggers: [rules, standards, taxonomy, tier, two-tier, on-demand, always-loaded, trigger, mcp triage, config layout, where to put, rule vs standard]
 enforced-by: [hooks/rule-index-sync.py]
-version: 1.3.0
+version: 1.4.0
 ---
 
 # Rules vs Standards Taxonomy
@@ -19,19 +19,44 @@ How the two-tier configuration system in `~/.claude/` organizes guidance, and ho
 | Tier | Directory | Loading | Token cost |
 |------|-----------|---------|------------|
 | Tier 1 | [`rules/`](../rules) | Always loaded into every conversation, as short cores | Fixed, every session |
+| Tier 1, path-scoped | [`rules/lang/`](../rules/lang) | Loaded when Claude reads, writes or edits a file its `paths:` patterns match | Zero until a matching file is touched |
 | Tier 2 | [`standards/`](.) | Loaded on demand when triggers match | Zero unless invoked |
 
 Tier 1 content shapes how every response is produced. Tier 2 content provides domain-specific depth that only matters when the task touches that domain.
 
 ## Core and Full Text
 
-Claude Code loads every file under [`rules/`](../rules), including [`rules/lang/`](../rules/lang), plus [`CLAUDE.md`](../CLAUDE.md) and its imports, into every session, and warns once the total passes 150,000 characters. Full rule text loaded on every session would pass that limit several times over, so the always-loaded tier holds short cores and the full text lives in standards.
+Claude Code finds every Markdown file under [`rules/`](../rules) recursively. A file without `paths:` frontmatter loads at session start, together with [`CLAUDE.md`](../CLAUDE.md) and its imports, and Claude Code warns once that total passes 150,000 characters. A file with `paths:` loads only when Claude touches a matching file. Full rule text loaded on every session would pass that limit several times over, so the always-loaded tier holds short cores and the full text lives in standards.
 
-Each `rules/<name>.md` is now a core of roughly 500 to 7,000 characters: the obligations, bans, and thresholds that change behavior on an ordinary task, then a link to `standards/<name>.md`, which holds the original full text verbatim. After the split the always-loaded set measured about 80,000 characters. The long sections of [`CLAUDE.md`](../CLAUDE.md) moved the same way, to [`confidence-and-evidence.md`](confidence-and-evidence.md), [`tone-and-writing.md`](tone-and-writing.md), [`hook-bypass.md`](hook-bypass.md), [`shell-and-tools.md`](shell-and-tools.md), [`completion-gates.md`](completion-gates.md), and [`knowledge-single-source.md`](knowledge-single-source.md).
+Each `rules/<name>.md` is a core of roughly 500 to 7,000 characters: the obligations, bans, and thresholds that change behavior on an ordinary task, then a link to `standards/<name>.md`, which holds the full text. The long sections of [`CLAUDE.md`](../CLAUDE.md) moved the same way, to [`confidence-and-evidence.md`](confidence-and-evidence.md), [`tone-and-writing.md`](tone-and-writing.md), [`hook-bypass.md`](hook-bypass.md), [`shell-and-tools.md`](shell-and-tools.md), [`completion-gates.md`](completion-gates.md), and [`knowledge-single-source.md`](knowledge-single-source.md).
 
 A new rule ships as two files in the same change: the full text in `standards/<name>.md`, and a core in `rules/<name>.md` holding only the obligations an ordinary task needs, ending with a link to the full text and carrying the standard's id on a `**Rule-ID:**` line. The standard's frontmatter names the core in its `core` key, and `make index` writes both into [`rules/index.yml`](../rules/index.yml). When editing a rule, change the full text in [`standards/`](.) first, then update the core only if an always-needed obligation changed.
 
-CI enforces a 120,000-character budget on the always-loaded set, leaving headroom under the 150,000-character harness limit, through [`validate-instruction-budget.py`](../.github/scripts/validate-instruction-budget.py). It counts [`CLAUDE.md`](../CLAUDE.md), every file it imports with an `@` line, and every Markdown file under [`rules/`](../rules), and names the largest files when the budget is exceeded.
+CI enforces a 120,000-character budget on the always-loaded set, leaving headroom under the 150,000-character harness limit, through [`validate-instruction-budget.py`](../.github/scripts/validate-instruction-budget.py). It counts [`CLAUDE.md`](../CLAUDE.md), every file it imports with an `@` line, and every Markdown file under [`rules/`](../rules) without `paths:` frontmatter, and names the largest files when the budget is exceeded. It reports the path-scoped rules as a separate total that does not count against the budget.
+
+## Language Rules
+
+A rule that applies to one programming language, or to tools for one language family such as ORMs, lives in [`rules/lang/`](../rules/lang). Every other rule stays directly in [`rules/`](../rules).
+
+| Place a rule in rules/lang/ | Place a rule in rules/ |
+|------------------|------------------------------|
+| Applies to one language, such as TypeScript, Rust, Go or Python | Applies to multiple languages |
+| Names a language-specific tool, such as cargo, gofmt or ruff | Names cross-cutting concepts, such as security, testing or performance |
+| Encodes idioms, syntax, or runtime semantics | Encodes process, design, or workflow |
+
+A language rule opens with `paths:` frontmatter, so it loads only when Claude touches a file of that language. Language guidance matters only while such a file is open, and loading every language at session start spends context on languages the session never touches. Each pattern sits on its own line as a quoted list item and starts with `**/`, because Claude Code resolves the patterns of a user-level rule against the session's working directory, which differs per project:
+
+```markdown
+---
+paths:
+  - "**/*.py"
+  - "**/pyproject.toml"
+---
+
+# Python
+```
+
+The file name equals the standard's name: lowercase, kebab-case for multi-word names, such as [`python.md`](../rules/lang/python.md) or `c-cpp.md`. [`standards_index.py`](../hooks/_lib/standards_index.py) rejects a core in `rules/lang/` that lacks the frontmatter, has an empty list, or holds a pattern without the `**/` prefix.
 
 ## Decision Matrix
 
