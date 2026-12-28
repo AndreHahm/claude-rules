@@ -92,6 +92,11 @@ jobs:
       - name: Install pinned Node tooling
         run: pnpm install --frozen-lockfile --ignore-scripts
 
+      # The claude-code package ships a stub; only its own postinstall puts the
+      # native binary in place. Every other package keeps its scripts disabled.
+      - name: Build the pinned Claude Code binary
+        run: pnpm rebuild @anthropic-ai/claude-code
+
       - name: Audit Node tooling
         run: |
           pnpm audit --json > "$RUNNER_TEMP/audit.json" || true
@@ -129,6 +134,13 @@ jobs:
 
       - name: Validate generated checklist index
         run: python3 .github/scripts/generate-checklist-index.py --check
+
+      - name: Validate generated plugin packs
+        run: python3 .github/scripts/generate-plugins.py --check
+
+      # Strict mode fails on warnings. The validator needs no API key or login.
+      - name: Validate plugin manifests
+        run: make plugins-validate
 
       - name: Validate standard versions
         env:
