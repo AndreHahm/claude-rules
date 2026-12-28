@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 import textwrap
 from pathlib import Path
 
@@ -212,3 +213,16 @@ def test_iter_samples_falls_back_to_default_payloads(hooks_dir: Path) -> None:
 
     # Assert
     assert {s.payload for s in samples} == set(bench_hooks.PAYLOADS)
+
+
+def test_run_one_runs_an_explicit_command(hooks_dir: Path, faker: Faker) -> None:
+    # Arrange
+    path = _write_hook(hooks_dir, "ok", _allow_hook())
+    blocker = _write_hook(hooks_dir, "block", _block_hook())
+    command = [sys.executable, str(blocker)]
+
+    # Act
+    _, code, timed_out = bench_hooks.run_one(str(path), _bash(faker), command=command)
+
+    # Assert
+    assert (code, timed_out) == (2, False)

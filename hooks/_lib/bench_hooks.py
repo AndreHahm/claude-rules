@@ -8,7 +8,7 @@ import statistics
 import subprocess
 import sys
 import time
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -141,7 +141,9 @@ def run_one(
     *,
     timeout_s: float = DEFAULT_TIMEOUT_S,
     env: dict[str, str] | None = None,
+    command: Sequence[str] | None = None,
 ) -> tuple[float, int, bool]:
+    argv = list(command) if command else [sys.executable, hook_path]
     invocation_env = dict(os.environ)
     invocation_env["CLAUDE_HOOK_AUDIT_DISABLE"] = "1"
     if env:
@@ -149,7 +151,7 @@ def run_one(
     start = time.perf_counter()
     try:
         proc = subprocess.run(
-            [sys.executable, hook_path],
+            argv,
             input=json.dumps(payload),
             capture_output=True,
             text=True,
