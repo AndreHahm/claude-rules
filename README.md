@@ -134,6 +134,13 @@ scripts/setup/install-linux.sh install     # Debian or Ubuntu
 
 The script installs the missing tools, links the clone into `$HOME/.claude` and runs the verify step from [`SETUP.md`](SETUP.md#verify). The rules and skills load in the next Claude Code session you open.
 
+To take one slice of the config instead of all of it, install a pack from this repository's marketplace. [`plugins/README.md`](plugins/README.md) lists the nine packs and what a pack cannot do:
+
+```text
+/plugin marketplace add AndreHahm/claude-rules
+/plugin install writing-pack@andres-claude-rules
+```
+
 ## settings.json
 
 [`settings.json`](settings.json) is the user settings file that the setup script links into `$HOME/.claude`. It decides what Claude may do without asking, which hooks run on which events, which plugins are on, and how the session itself behaves. Each part has its own page in [`docs/settings-json/`](docs/settings-json/):
@@ -172,11 +179,11 @@ $HOME/.claude/
     templates/           Templates for a new standard and a new checklist document
   tools/                 Command-line checkers that skills, standards and CI call
   scripts/               Status line and hook bypass helpers
-  plugins/               Planned plugin bundles, not installable yet
+  plugins/               Nine installable packs, generated from the config
   tests/                 pytest suites, smoke cases, and fixtures
   examples/              Templates for the machine-local config files, copied to the root and never committed
   pyproject.toml         Python dev toolchain, locked in uv.lock
-  package.json           Markdown lint toolchain, locked in pnpm-lock.yaml
+  package.json           Markdown lint and plugin validation toolchain, locked in pnpm-lock.yaml
   release-please-config.json  Release settings and the initial version; released versions live in .release-please-manifest.json
   .github/workflows/     Lint, validation, hook tests
 ```
@@ -285,7 +292,7 @@ Each top-level folder documents itself:
 | [`tools/`](tools/) | [Command-line checkers](tools/README.md) |
 | [`scripts/`](scripts/) | [Session and release helpers](scripts/README.md) |
 | [`examples/`](examples/) | [Templates for machine-local config](examples/README.md) |
-| [`plugins/`](plugins/) | [Planned plugin bundles, not installable yet](plugins/README.md) |
+| [`plugins/`](plugins/) | [Nine installable packs, generated from the config](plugins/README.md) |
 
 ## Support
 
