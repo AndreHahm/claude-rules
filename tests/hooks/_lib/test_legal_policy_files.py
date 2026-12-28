@@ -136,4 +136,6 @@ def test_ask_decision_names_the_file_and_rule() -> None:
     assert output["permissionDecisionReason"].startswith(
         "NOTICE is a legal policy file"
     )
-    assert output["permissionDecisionReason"].endswith("Rule: rules/clean-room.md")
+    assert output["permissionDecisionReason"].endswith(
+        "Rule: ~/.claude/rules/clean-room.md"
+    )

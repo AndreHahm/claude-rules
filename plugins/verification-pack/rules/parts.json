@@ -1,0 +1,12 @@
+{
+  "parts": {
+    "1": [
+      "rules/verification.md",
+      "rules/found-fix.md",
+      "rules/frontend-render-gate.md"
+    ],
+    "2": [
+      "rules/testing.md"
+    ]
+  }
+}

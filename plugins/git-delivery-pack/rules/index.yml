@@ -1,0 +1,793 @@
+always_loaded:
+  accessibility-defaults:
+    description: WCAG 2.2 AA mandatory + AAA aspirational. Forbidden patterns list (img without alt, input without label, role on div without keyboard, tabindex > 0, missing lang, color-only meaning, image CAPTCHA). Mechanical hook accessibility-mechanical-checks.py.
+    triggers: [accessibility, a11y, wcag, aria, axe, axe-core, jest-axe, playwright-axe, cypress-axe, lighthouse, pa11y, screen reader, voiceover, nvda, talkback, focus management, contrast, keyboard navigation, alt text, label, semantic html]
+  agent-operating-limits:
+    description: Backstops versus budgets and why confusing them converts a slow run into a total loss. Measured turn ceilings with the sampled distribution recorded beside the number. Per-run caps whose overflow is reported rather than dropped. The cost of a denied tool call, unprojected responses, and unconditional context injection. Fail-closed on any check that errored or could not run, gating on exit codes rather than grepped output. Identity as an operating parameter that changes what an action means. A sandbox, fake HOME or fixture tree holds copies, never links, to anything outside it, with a symlink check before the run and a snapshot of the real tree after it
+    triggers: [sandbox, fake home, symlink, ln -s, installer, max turns, turn limit, turns, backstop, budget, cap, per-run, timeout, denied call, tool denied, allowlist, injection, prompt hook, fail closed, fail open, exit code, projection, jq, context cost, identity, which account, bot, another session, other session, parallel session, live session, session leak]
+  ai-compliance-defaults:
+    description: EU AI Act + Colorado AI Act + NYC LL 144 + California SB 942 + California AB 2013 + AIDA + Brazil PL 2338. Risk tier classification, Article 5 prohibitions (Feb 2025), GPAI obligations (Aug 2025), high-risk obligations (Aug 2026), disclosure tag on model output, chatbot self-identification, deepfake watermark, ADM right to explanation, annual bias audit, training data transparency. Mechanical hook ai-disclosure-checks.py.
+    triggers: [ai, llm, chatbot, recommender, ranking, generative, gpt, claude, anthropic, openai, deepfake, automated decision, model output, ml model, ai act, bias audit, algorithmic discrimination, high-risk ai, gpai]
+  ai-guardrails:
+    description: Treat AI output as junior dev code, review every generation, track AI-specific defect patterns, never commit unexplainable code
+    triggers: [ai, guardrail, generation, hallucination, ai code, review, defect, junior]
+  ai-review-convergence:
+    description: Bounds the loop when automated reviewers comment on a pull request. Zero bot comments is unreachable because these tools sample fresh findings per push, so the stop condition is a round yielding no verified failure. Failure-scenario gate before fixing any bot comment, with a healthy 40-60 percent decline rate. A surviving finding is closed by the commit that fixes it and a dead one by resolving the thread, never by a reply. Minimal diff on review-response commits because extra lines are fresh sampling surface. Human reviewer comments exempt from the gate.
+    triggers: [bot, review bot, bugbot, coderabbit, codex, ai review, automated review, review comment, pr comment, review thread, converge, convergence, "won't fix", wont fix, nitpick, false positive, greptile, sourcery, copilot]
+  anti-slop:
+    description: Structural layer beneath the phrase blocklist. Bans the grammatical and rhetorical shapes that survive paraphrase, catalogued from the WikiProject AI Cleanup field guide. Three deciding tests (substitution, deletion, shape), negative parallelism and corrective reframe, rule of three, throat-clearing, false concession, trailing recap, significance inflation, participial evaluation tails, evasive attribution, hedged speculation that asserts a fact is unavailable and then supplies it, marketing verbs replacing is and has, structural symmetry, curly-quote and placeholder residue, chat register leaking into artifacts, the positive signals of human technical writing, and an overcorrection guard naming what is not a tell
+    triggers: [slop, ai slop, tell, tells, sounds like ai, reads like chatgpt, ai writing, not just but, negative parallelism, rule of three, corrective reframe, throat clearing, trailing recap, key takeaway, testament, crucial role, underscores, participial tail, vague attribution, experts say, studies show, serves as, boasts, curly quotes, placeholder, chat residue, humanize, sounds generic, feels hollow, voice, register]
+  anti-spam-defaults:
+    description: CAN-SPAM + CASL + ePrivacy + LGPD marketing rules. Opt-in default everywhere, one-click unsubscribe, List-Unsubscribe header, identity disclosure (legal name + physical address), accurate subject lines, transactional vs marketing distinction, suppression list, frequency cap, CASL express vs implied consent, Brazil LGPD soft opt-in conditions.
+    triggers: [spam, anti-spam, anti spam, marketing, newsletter, broadcast, push notification, email campaign, sms, unsubscribe, list-unsubscribe, can-spam, casl, transactional, opt-in, opt-out]
+  architecture-defaults:
+    description: Always-on architectural baseline. Universal principles (DRY, SOLID, KISS, YAGNI, immutability, idempotency, deduplication), six-question architecture gate triggering on-demand standards (DDD when business rules/invariants/state transitions exist, hexagonal when 2+ infra deps exist), hard rules with no exceptions, domain layer contract, idempotency specifics with key/storage/scope/retry, deduplication specifics for queue consumers and webhook receivers, post-implementation verification gate, skip list for trivial scripts
+    triggers: [architecture, defaults, ddd, hexagonal, ports, adapters, aggregate, domain, idempotency, deduplication, dedup, immutability, dry, solid, yagni, kiss, service, controller, repository, use case, feature]
+  artifact-identity:
+    description: Short core for files a project needs but cannot ship, such as a ROM, BIOS, firmware, licensed weights, or a proprietary SDK. Declared in artifacts.manifest.json, SHA-256 alone decides and is verified in code on the exact bytes consumed, a mismatch names what the user has and what to do, never commit, cache, link to, or auto-download the artifact, CI passes with it absent. Full text in standards/artifact-identity.md
+    triggers: [rom, roms, bios, firmware, romset, emulator, emulation, patch, ips, bps, xdelta, no-intro, redump, mame, model weights, checkpoint, safetensors, gguf, bring your own, user-supplied, user supplied, byo, own copy, provide the file, supply the file, crc, crc32, sha1, sha256, checksum, digest, hash mismatch, verify the file, dump, cartridge, artifacts.manifest.json]
+  children-privacy-defaults:
+    description: COPPA + GDPR Art. 8 + UK Children's Code + California AADC + LGPD Art. 14. Default consent age 18 for profiling/ads, 16 for accounts, 13 minimum with verifiable parental consent under 13. High-privacy by default for under-18. No behavioral profiling. No nudge techniques. No streak counts. Geolocation off by default. Parental controls. Age threshold matrix per jurisdiction.
+    triggers: [child, children, kid, kids, minor, minors, under 18, under 16, under 13, coppa, aadc, age appropriate design code, "children's code", parental consent, age gate, age verification, family, educational, gaming, "ECA"]
+  clean-room:
+    description: Short core for outside code, vendor products, and artifacts the project does not own. Name the mode, copy no expression, copyleft and unlicensed sources for facts only, never leaked or NDA material, the contract and terms gate before a vendor account is a test oracle, the functional-string exception logged per client, no artifact bytes or source pointers, provenance per source checked by tests, nominative marks and public claims that match the policy. Full text in standards/clean-room.md
+    triggers: [clean room, clean-room, plagiarism, copyright, license, reference, inspiration, external source, derivative, similar, copy, reverse engineering, black box, black-box, compatibility, compatible, drop-in, drop in, parity, reimplementation, reimplement, vendor api, terms of service, terms of use, eula, benchmarking, competitive use, trademark, nominative, affiliation, provenance, observation notes, decision log, notice, third-party notices, dco, sign-off, rom, bios, firmware, dump, patch, preservation, interoperability, homebrew, counsel]
+  code-style:
+    description: DRY/SOLID/KISS, command-query separation, error classification, data safety, defensive invariants, validation, file naming, removal safety, locale-aware components, i18n accents, destructive action confirmation, LLM trust boundary, bisect-friendly commits, no-comments policy (code must be self-explanatory; every comment is banned in every language, scripts, build files, CI and infrastructure config included, docstrings and doc-comment blocks counted as comments, with two exempt classes, tool directives like eslint-disable, @ts-expect-error, noqa, type ignore and shellcheck disable, and the bare Arrange, Act, Assert markers that open a test's three blocks) enforced by comment-blocker.py with no suppression marker and COMMENT_BLOCKER_DISABLE parent-shell operator bypass
+    triggers: [style, completeness, fundamentals, command-query, cqs, data safety, delivery path, defensive invariants, analyzability, validation, zod, dto, removal safety, locale-aware, i18n, accent, diacritical, destructive action, llm output, trust boundary, bisect, comment, comments, no comments, comments policy]
+  compliance-defaults:
+    description: Master umbrella rule for ten frontend compliance domains. Strictest-applicable-rule-wins policy. Existing-but-not-yet-mandatory rules count as mandatory. Loads accessibility, privacy, cookies, cybersecurity, consumer protection by default. Children, AI, anti-spam, sectoral, topical load on keyword. Locked targets table (WCAG 2.2 AA + AAA, GDPR-grade privacy, opt-in cookies, NIST password, 44x44 target size, 7:1 contrast, 14-day withdrawal, AI disclosure, 72h breach notification).
+    triggers: [compliance, frontend, ui, component, form, modal, dialog, page, button, navigation, table, autocomplete, chart, image, video, icon, link, layout, theme]
+  consumer-defaults:
+    description: EU Consumer Rights + Omnibus + Brazil CDC + FTC consumer protection. 14-day withdrawal, pre-contractual info, price transparency, auto-renewal disclosure, Click-to-Cancel, fake-review prohibition, dark pattern ban, Decreto 7.962 e-commerce specifics, refund window.
+    triggers: [consumer, e-commerce, ecommerce, checkout, purchase, subscription, withdrawal, refund, free trial, auto-renewal, dark pattern, dark-pattern, fake review, review platform, price, tax, shipping, click to cancel]
+  cookie-discipline:
+    description: ePrivacy + EDPB cookie rules. Opt-in default, reject-all parity with accept-all, granular categories, no pre-ticked boxes, no cookie walls, one-click withdrawal, banner accessibility (aria-modal, focus trap, ESC), consent record, CCPA Do Not Sell or Share link.
+    triggers: [cookie, cookies, eprivacy, banner, consent banner, gtm, google analytics, tracking pixel, localstorage, sessionstorage, indexeddb, do not sell, do not share]
+  cybersecurity-baseline:
+    description: Frontend cybersecurity defaults. TLS 1.3, HSTS preload, nonce-based CSP, HttpOnly+Secure+SameSite cookies, NIST password policy, MFA mandate, session timeout matrix, rate limits, breach notice within 72h by default per the privacy-defaults core with shorter windows where a jurisdiction sets one, breach notification timeline matrix (GDPR 72h, SEC 4 business days, HIPAA 60d, state 30-90d, NIS2 24h+72h, ANPD 3 business days), SRI, open redirect prevention, SSRF prevention.
+    triggers: [cybersecurity, breach notification, data breach, incident, nis2, dora, sec cybersecurity, csp, hsts, session timeout, subresource integrity, sri, ssrf, open redirect, security baseline, ratelimit, rate limit]
+  design-philosophy:
+    description: Ousterhout-derived heuristics for managing complexity. Three manifestations of complexity (change amplification, cognitive load, unknown unknowns), two root causes (dependencies, obscurity), strategic vs tactical programming with 10-20 percent budget, deep modules at module level (defers to existing 30-line function rule), general-purpose modules are deeper, pull complexity downwards, different layer different abstraction, design it twice, define errors out of existence with exception masking and aggregation, red flags catalog (pass-through methods, pass-through variables, configuration parameters, classitis, decorator overuse, getters/setters, adjacent layers same abstraction, temporal decomposition, repeated try/catch), design taste from shipping and feedback
+    triggers: [design, complexity, deep module, shallow module, change amplification, cognitive load, unknown unknowns, obscurity, dependencies, strategic programming, tactical programming, design it twice, pull complexity downwards, define errors out of existence, exception masking, exception aggregation, pass-through method, pass-through variable, configuration parameter, classitis, temporal decomposition, design taste, red flag, smell, ousterhout]
+  deviation-waivers:
+    description: Deviating from a rule is allowed, deviating silently is not. A surfaced-and-approved deviation is the system working, a silent one is a violation. Structured waiver record carrying rule, scope, approver, rationale, alternatives, risk, and revisit condition. Tripwires as thresholds that stop the work for a design conversation rather than fail it. What cannot be waived. The distinction from a mechanical bypass, which answers a different question
+    triggers: [waiver, waive, deviation, deviate, exception, exemption, override, bypass, tripwire, does not fit, justify, approval, approved by, opt out, threshold]
+  disk-hygiene:
+    description: Short core for where session leftovers live and when they go. Worktrees sit beside the main repository as <repo>/../<repo>-<name>, created with a literal git worktree add path and removed with git worktree remove; scratch files and throwaway clones go in the scratchpad or a mktemp folder deleted by trap in the same command; Colima-mounted temp folders go in $HOME/.cache/claude-tmp; tests delete their temp folders; a task deletes what it created. Enforced by worktree-location-guard, the WorktreeCreate and WorktreeRemove hooks, and temp-sweeper. Full text in standards/disk-hygiene.md
+    triggers: [worktree, git worktree, worktree add, worktree remove, clone, mktemp, tmpdir, temp, scratch, scratchpad, cache, disk space, disk full, cleanup, leftover, prune, sweeper, claude-tmp]
+  doc-truth:
+    description: Documentation that describes code is a claim about the code, and a change that falsifies a claim must correct it in the same change. Covers README, API docs, OpenAPI, .env.example, runbooks, and pull request descriptions. Explains why a write-time layer was needed when an always-on rule and a reviewer agent already existed. Four mechanically certain checks at git commit (undocumented env var, removed export still documented, removed CLI flag still documented, removed package script still documented), historical-record exemption for changelogs, ADRs, and specs, enforced by doc-sync-guard.py with DOC_SYNC_DISABLE parent-shell bypass
+    triggers: [doc, docs, documentation, readme, stale docs, doc drift, out of date, outdated, env.example, environment variable, openapi, runbook, pr description, pull request description, changelog, doc truth, documentation truth]
+  docker-dependencies:
+    description: Short core for keeping every project dependency in the Docker image. The image carries the interpreter, libraries and every tool, pinned; the host carries Docker and git only; every documented command runs through the container; no native-tool fast path; a doctor checks the container and the engine, never host tool versions; every run, create and compose run carries --rm and every build carries --no-cache; a step that can hang runs under timeout inside the container. Full text in standards/docker-dependencies.md
+    triggers: [docker, dockerfile, container, compose, install python, winget, host dependency, toolchain, doctor, prerequisites, bind mount, "--rm", "--no-cache", colima, docker build]
+  emulator-runs:
+    description: Short core for launching MAME or any other emulator. Never full screen, a scripted run is headless with no window and no sound, MAME headless is SDL_VIDEODRIVER=dummy with -window -video none -sound none, a watched run is windowed with -nomaximize and minimised, prefer mednafen, ares or Snes9x over MAME as evidence, and corroborate a MAME-only result on a second emulator. Full text in standards/emulator-runs.md
+    triggers: [mame, emulator, emulation, mednafen, ares, snes9x, bsnes, higan, mesen, retroarch, fullscreen, full screen, headless, "-video none", "-window", sdl_videodriver]
+  everyday-engineering:
+    description: Short core for the daily checklist on non-trivial code changes. End-to-end thin slice before going deep, a fast deterministic reproduction loop before hypothesizing about a bug, a regression test for every fixed bug, status reports that lead with the symptom. Skipped for one-line fixes and explicit explorations. Full text in standards/everyday-engineering.md
+    triggers: [engineering, thin slice, tracer, spike, orthogonality, reversibility, law of demeter, configure not integrate, broken window, fix the blame, prove assumption, saboteur, state coverage, find bugs once, manual procedure, sign your work, pragmatic, feature, tracer bullet, debugging, reproduction, repro, regression test, status report]
+  found-fix:
+    description: A problem surfaced by any verification surface (CI annotations, deprecations, linter warnings, security advisories, hook blockers, broken docs links) is in scope for the current task regardless of when it was introduced. Bans the "pre-existing", "not introduced by my change", "orthogonal", "out of scope" rationalizations in commit messages, PR descriptions, and code comments. Enforced by hooks/found-fix-rationalization-blocker.py with FOUND_FIX_RATIONALIZATION_DISABLE parent-shell bypass for writing about the rule itself
+    triggers: [found-fix, pre-existing, not introduced, orthogonal, leave for later, out of scope, deprecation, annotation, verification gate, broken windows]
+  frontend-render-gate:
+    description: A change to rendered output is unverified until something renders it. Names the blind class static review and jsdom cannot reach (cascade outcome, paint order, accessibility tree, focus order, third-party iframes, viewport behavior, post-hydration state), ranks evidence tiers with extending the project's own browser or simulator harness first, requires asserting computed results rather than class names, requires naming the viewport, requires a regression test that fails against the previous revision, and requires recording known findings in a per-route allowlist rather than waiving the check. Same rule for mobile with a simulator. Every PR, review reply, issue, issue answer, and tracker comment about a visible change attaches high-resolution Before and After screenshots through gh --attach, for web, mobile, desktop GUI, and TUI, enforced at publish time. Mechanical hook frontend-render-gate.py.
+    triggers: [frontend, ui, render, browser, playwright, cypress, puppeteer, e2e, end to end, acceptance, screenshot, visual, visual regression, viewport, responsive, css, styling, theme, design token, tsx, jsx, vue, svelte, dart, flutter, simulator, emulator, computed style, focus ring, focus visible, paint order, accessibility tree, tab order, iframe, stripe, hydration, tui, terminal ui, textual, ratatui, bubbletea, curses, desktop, qt, qml, xaml, before and after, attach, gh pr create, full page, fullpage, viewport-only, before and after, alt text, sips]
+  functional-index-fidelity:
+    description: A database uses an expression index only when the query expression is byte-identical to the indexed one, so an equivalent rewrite silently degrades to a sequential scan with no error and no failing test. Centralize the expression in one shared helper both the migration and every caller import. Verify the query plan rather than the result, on data large enough that the planner would otherwise choose a scan. Lists the rewrites that defeat an index while preserving output.
+    triggers: [index, functional index, expression index, seq scan, sequential scan, query plan, explain, analyze, predicate, raw sql, regexp_replace, coalesce, lower(, upper(, postgres, postgresql, planner, slow query, n+1, full scan]
+  git-workflow:
+    description: Conventional commits, branch naming, local quality gate before commit/push, CI monitoring, PR creation, conflict resolution, rollback strategy
+    triggers: [git, commit, branch, merge, rebase, ci, pipeline, release, tag, lint, format, build, pull request, open pr, second pr, cherry-pick, follow-up pr]
+  knowledge-notes:
+    description: Short core for second-brain vault notes, inert unless SECOND_BRAIN_VAULT resolves to a directory. Required frontmatter and the For future agent preamble, dated volatile claims, no fabricated facts or wikilinks, timeline appends instead of overwrites, two or three links per note, session memory compiled from the vault. Enforced by knowledge-note-guard.py. Full text in standards/knowledge-notes.md
+    triggers: [obsidian, vault, second brain, knowledge base, knowledge note, wiki, wikilink, backlink, capture, ingest, note spec, ai-first, for future agent, frontmatter, freshness, stale, as of, recency, bi-temporal, timeline, supersede, memory compile, memory budget, granola, meeting, transcript, diarization, meeting note, pkm, zettelkasten, para, llm wiki, orphan, index.md, second-brain]
+  language:
+    description: Response language enforcement, all output in English regardless of user input language
+    triggers: [language, english, translation, locale]
+  living-specs:
+    description: Maintain a living, testable statement of current behavior for non-trivial changes. specs/current/ organized by domain, requirements with normative keywords, Given/When/Then scenarios, delta discipline (ADDED/MODIFIED/REMOVED) against the current spec, and a close-out merge owned by /plan archive and reachable from /deliver and /retro. Trivial changes skip per the surgical-edits skip list. Distinct from dated plan folders which record why; living specs record what
+    triggers: [living spec, living specs, behavioral spec, source of truth, requirement, scenario, given/when/then, delta spec, specs/current, archive spec, close-out merge, spec-driven]
+  machine-agnostic:
+    description: Everything committed or published reads the same on any machine. No home path, login, host, local folder or window name, live session id or temp path in tracked files, commit messages or pull request text; the owner's identity only in authorship. Fixtures from real data are renamed, generated reports use relative paths, and a commit-time guard derives the identifiers from the running machine
+    triggers: [machine, agnostic, leak, personal data, home path, hostname, username, fixture, fixtures, real data, window name, session id, absolute path, demo, tape, readme output]
+  markdown-links:
+    description: Every file mention in published markdown is a clickable link to the actual file. Two acceptable forms, exception zones, validator and hook integration, skip-list for test fixtures and command examples
+    triggers: [markdown, md, documentation, readme, link, file reference, file mention, bare path, backlink, doc link]
+  memory-supersede:
+    description: Supersede-not-delete chain for project and feedback memories, frontmatter pointers, chain depth limit, reference memories may be deleted
+    triggers: [memory, supersede, supersedes, superseded_by, auto-memory, memory chain, memory update, memory archive]
+  no-ai-process-leak:
+    description: Block phase-N markers, planning-doc references, project planning-folder paths, canvas-region mappings, casual ADR-NNN references, and hyperbole tells (state-of-the-art, 100% faithful) in commit messages, PR descriptions, code comments, and other human-facing artifacts. Enforced by ai-process-leak-blocker.py hook with AI_PROCESS_LEAK_DISABLE parent-shell bypass for editing planning artifacts
+    triggers: [ai process leak, process leak, phase, plan reference, canvas region, hyperbole, state-of-the-art, faithful, planning artifact, commit message leak, pr description leak]
+  no-committed-symlinks:
+    description: Short core for keeping symbolic links out of every repository. Git records a link as mode 120000 and the commit that adds or changes one is blocked; shared source is reached through the build, a file needed twice is committed once, a file from a submodule is committed as its own bytes, removing a link is always allowed, a generator never emits one, and runtime links outside the index are out of scope. Full text in standards/no-committed-symlinks.md
+    triggers: [symlink, symlinks, symbolic link, ln -s, ln -sf, ln -sfn, "120000", mode 120000, git ls-tree, submodule]
+  normative-keywords:
+    description: BCP 14 (RFC 2119 + RFC 8174) normative keyword vocabulary for rules, standards, skills, agents, and READMEs. Glossary for must, must not, should, should not, may, never, always with equivalent forms. Lowercase is the default register. Uppercase is opt-in for genuinely critical security, correctness, data-integrity, and irreversibility statements. Single-citation model avoids per-file RFC boilerplate. Composes with writing-precision.md "Eliminate weasel words"
+    triggers: [must, must not, should, should not, shall, may, required, recommended, optional, never, always, normative, keyword, normative keyword, bcp, bcp 14, rfc 2119, rfc 8174, weasel, obligation, requirement]
+  pr-comment-discipline:
+    description: The only comment published on a pull request is a reply inside a thread a person opened. No review summary body, no conversation comment, no commit-comment reply, no reply of any length to a bot, and a new inline thread only on someone else's pull request. Bot threads are read, fixed when the finding is real, then resolved or minimized in silence. Replies are polite and direct with a four-sentence ceiling, no restatement, no closing offer. A problem that can be fixed in the open change is fixed there, never recorded as a ticket or a follow-up
+    triggers: [pr comment, pull request comment, review comment, review body, summary comment, top-level comment, conversation comment, commit comment, inline comment, unresolved thread, done state, reply, reply to pr, respond, address comments, reviewer feedback, resolve thread, minimize, bot, bot thread, follow-up, follow up, ticket, issue, defer, deferral, separate pr, gh pr comment, voice, register, ceiling]
+  pre-flight:
+    description: Pre-implementation verification gates for duplicates, architecture fit, interface verification, scope agreement
+    triggers: [planning, pre-flight, scope, interface, duplicate, architecture fit]
+  privacy-defaults:
+    description: GDPR-grade privacy by default across all jurisdictions. Lawful basis, opt-in consent, 30-day DSAR, 72h breach notification, 24-month retention default, DPO designation, DPIA triggers, SCCs/BCRs for transfers, sensitive data union, ADM right to explanation. Forbidden patterns (soft delete for erasure, bundled consent, pre-ticked boxes, PII in logs/URLs).
+    triggers: [privacy, personal data, gdpr, lgpd, ccpa, cpra, pipeda, lfpdpp, dsar, dpia, dpo, consent, retention, erasure, breach notification, pseudonymization, sensitive data, anonymization, lawful basis, data subject, data minimization, signup, sign up, sign-up, registration, register, create account, user account, profile, user data, contact form]
+  project-glossary:
+    description: Short core for the per-project domain glossary. Applies when GLOSSARY.md or GLOSSARY-INDEX.md exists at the project root or the task names domain vocabulary. Read the glossary before naming domain concepts, use its terms and never an Avoid synonym, one or two sentences per entry plus an Avoid line, lazy creation on the first real term. Full text in standards/project-glossary.md
+    triggers: [glossary, domain glossary, ubiquitous language, domain vocabulary, project glossary, shared language, domain terms, context map, bounded context]
+  project-workspace:
+    description: Per-repository local workspace for the user's working material, never committed. Root is docs/ unless the project owns it, then .work/, ignored through .git/info/exclude only. PROMPT.md there stays pasteable into a new session, enforced at session start, at the end of a turn once it is over four hours stale, and at staging by project-workspace.py, which also refuses any add or commit that would version a PROMPT.md anywhere. README is the single source of truth for the project; workspace files link to it and nothing committed links into the workspace
+    triggers: [workspace, docs/, "PROMPT.md", continuation prompt, handoff, resume, new session, session handoff, ssot, single source of truth, readme, gitignore, info/exclude, ".work"]
+  relay-not-source:
+    description: A subagent report, search snippet, summarized tool result, prior-session summary, memory note, or other model's answer is a relay and not a source. Relays garble the citation coordinate, the line number, timestamp, ticket id, file path, or version, and not only the content, so a well-formed specific claim can be wrong while reading as correct. Positive control before publishing any specific, citation of the source rather than the relay, and briefing subagents to return re-checkable coordinates
+    triggers: [subagent, agent, relay, delegate, delegation, agent report, citation, cite, quote, coordinate, "file:line", timestamp, ticket id, snippet, summary, compaction, search result, secondhand, second-hand, verify citation]
+  repo-analysis:
+    description: Clone external repos to a temp directory for analysis instead of fetching files through the GitHub API. Forbids per-file API reads when more than two source files are needed, defines a mandatory mktemp + shallow-clone workflow, lists carve-outs (issues, PRs, single README probe, cross-repo search), and briefs subagents to use Read/Grep/Glob against the clone path
+    triggers: [repo analysis, repository analysis, clone, external repo, gh api contents, raw.githubusercontent, fetch files, read repo, analyze repository, third-party repo, reference repo]
+  rule-provenance:
+    description: A rule's history lives in the private vault, never in the repository. Rule, standard, skill, hook, test and README files state only the current state, with no dates of changes, no quoted instructions, and no project, employer, person, pull request or session behind a change. Promotion threshold of three occurrences before a logged lesson becomes a binding rule, with a single-incident skip for irreversible, silent, or catastrophic failures. Rules state their mechanism inline, written generically. Pruning triggers, with each removal recorded in the vault
+    triggers: [rule, new rule, provenance, promote, promotion, threshold, recurrence, prune, pruning, rule set, speculative, origin, incident, why this rule, stamp]
+  same-turn-persistence:
+    description: A correction produces a file write before the turn that received it ends. Self-caught mistakes carry the same obligation as user-caught ones. The write targets the root behavior pattern rather than the surface event, and is routed to the right surface (memory, rule, repository instruction file, or hook). Paired with an admission bar so mandatory persistence does not inflate the config, asking whether a future session would actually get stuck without the line
+    triggers: [feedback, correction, corrected, you are right, persist, remember, memory, lesson, mistake, same turn, will do better, noted, keep in mind, next time, preference, admission bar]
+  security:
+    description: Secrets management, auth checklist, encryption, data privacy, audit logging, supply chain security
+    triggers: [security, auth, encryption, secret, password, token, csrf, xss, injection, owasp, certificate, ssl, tls, pentest, penetration, exploit, vulnerability, ssrf, idor, xxe, ssti, rce]
+  smart-questions:
+    description: Question and report quality across all dialogue directions, self-investigation gate, XY-aware framing, one blocking question format, mandatory recommendation when presenting a choice, ship the question, symptom-first status reports, Tatham bug-report essentials, subagent briefing requirements, FIXED/RESOLVED/DONE loop closure
+    triggers: [question, ask, asking, clarify, clarification, ambiguous, ambiguity, xy problem, xy framing, ship the question, no hello, meta question, bug report, antelope, fingerprint, symptom, status update, error report, reproduction, fixed tag, resolved tag, loop closure, subagent prompt, agent brief, object deviation, recommendation, recommend an option, which do you recommend, option trade-off, pick an option, choice, options]
+  surgical-edits:
+    description: Every changed line traces to the user's request, no adjacent improvements, cleanup boundaries for orphan removal, diff self-test
+    triggers: [edit, surgical, diff, refactor, cleanup, scope creep, adjacent, orphan, dead code]
+  testing:
+    description: Integration-first philosophy, strict mock policy, labeled Arrange-Act-Assert test structure, three blocks opened by bare marker comments with no other comment in a test, one act per test, fake data generators, deterministic tests, snapshot guidelines, 100% per-file coverage with no exclusion directives, unreachable code treated as a design defect, 100% end-to-end coverage of entry points and scenarios
+    triggers: [test, testing, unit, unit test, mock, coverage, jest, vitest, pytest, fixture, snapshot, e2e, arrange act assert, aaa, test structure, test body, one assertion per test, flaky, flake, test isolation, order-dependent, leftover rows, rerun, "beforeAll", seed data]
+  user-commands-one-line:
+    description: "Commands handed to the user to run go in one safe line: a strict-mode subshell, steps joined with &&, gates that fail by exit code, quoted variables and ${VAR:?} on recursive deletes, and a result the user must judge handed alone before an irreversible change. Enforced by hooks/user-commands-one-line.py, a Stop hook that blocks two or more `! ` command lines, `;` outside strict mode, `|| true`, and unguarded recursive deletes, with USER_COMMANDS_ONE_LINE_DISABLE parent-shell bypass"
+    triggers: [command, commands, run this, "! prefix", bang, one line, single line, handoff, user runs]
+  verification:
+    description: Evidence-based completion gates, fresh output required for every claim, no rounding up partial completion
+    triggers: [verify, evidence, complete, done, claim, proof, gate]
+  writing-precision:
+    description: Precision gate for all text output, concrete over abstract, examples over vague instructions, self-test before finalizing
+    triggers: [write, writing, text, prose, message, comment, description, rule, standard, precision, pr description, code comment, error message]
+
+lang:
+  c-cpp:
+    path: rules/lang/c-cpp.md
+    description: C and C++ on GCC and Clang. C23 and C++23 as the default for new code, CMake with presets and an exported compilation database, warnings as errors, clang-format and clang-tidy from project config, ASan and UBSan in test builds with TSan in a separate build, RAII and smart pointers, undefined behavior, bounds and integer overflow, GoogleTest or Catch2
+    triggers: [c, c++, cpp, cxx, c23, c++23, c17, c++20, gcc, g++, clang, clang++, cmake, cmakelists, "CMakePresets.json", compile_commands.json, clang-format, clang-tidy, sanitizer, asan, ubsan, tsan, address sanitizer, undefined behavior, raii, unique_ptr, shared_ptr, header, googletest, gtest, catch2]
+  go:
+    path: rules/lang/go.md
+    description: Go linting, error handling with errors.Is and errors.As, context propagation, concurrency with errgroup, slices and maps, generics, testing, build tags
+    triggers: [go, golang, gofmt, golangci-lint, staticcheck, errgroup, goroutine, channel, go.mod]
+  kotlin:
+    path: rules/lang/kotlin.md
+    description: Kotlin on the JVM. Gradle with the Kotlin DSL, strictness, null handling with Kotlin types, immutability, coroutines, virtual threads, JUnit 5 and Kotest, Spring constructor injection
+    triggers: [kotlin, jvm, gradle, spring, junit, kotest, coroutine, virtual thread, jmh, mockk]
+  orm-migrations:
+    path: rules/lang/orm-migrations.md
+    description: "Consolidated ORM migrations rule covering Prisma, TypeORM, Drizzle, Sequelize, and MikroORM. Cross-cutting principles (schema-vs-migration parity, schema sync strategy hierarchy with push/sync banned outside dev, idempotent DDL with IF NOT EXISTS, explicit index names, transactional migrations, migration ordering, down-migration semantics, service-layer boundary, no raw SQL from app code, API boundary DTOs, schema completeness with createdAt/updatedAt/deletedAt/companyId/FK indexes, unmanaged objects). Per-ORM sections show exact syntax for parity, index naming, schema completeness, verification (migrate diff, probe migration, drizzle-kit generate, mikro-orm migration:create --dry-run), down migrations, transactions, and raw-query escape hatches. MikroORM-specific: Data Mapper plus Unit of Work, entity discovery via entities and entitiesTs, @mikro-orm/migrations Migrator extension, transactional and allOrNothing wrappers, schema:fresh banned outside dev, EntityManager.fork() per request, soft-delete via @Filter decorator"
+    triggers: [orm, orm migrations, migration, migrations, drift, schema drift, "createdAt", "updatedAt", "deletedAt", "companyId", schema sync, schema completeness, service layer, service-layer boundary, prisma, schema.prisma, "@@index", "@@unique", prisma migrate, migrate diff, migrate dev, migrate deploy, typeorm, type-orm, "@Entity", "@Column", "@Index", "@Unique", "@Check", "@CreateDateColumn", "@UpdateDateColumn", "@DeleteDateColumn", "@ManyToOne", "@OneToMany", data-source, "DataSource", "EntityManager", "QueryRunner", "migration:generate", "migration:run", "migration:revert", "migration:show", synchronize, naming strategy, "NamingStrategy", "createQueryBuilder", "Repository", "InjectRepository", drizzle, drizzle-orm, drizzle-kit, drizzle-kit push, drizzle-kit generate, drizzle-kit migrate, drizzle-kit pull, drizzle-kit drop, "pgTable", "mysqlTable", "sqliteTable", "defineRelations", "uniqueIndex", "$onUpdateFn", "$onUpdate", "defaultNow", drizzle.config, __drizzle_migrations, _meta/_journal, sequelize, sequelize-cli, sequelize-typescript, umzug, "Model.init", sequelize.define, "queryInterface", "addColumn", "removeColumn", "addIndex", "removeIndex", "createTable", "dropTable", "belongsTo", "hasMany", "hasOne", "belongsToMany", paranoid, "SequelizeStorage", "sync({ force", "sync({ alter", "DataTypes", mikro-orm, "@mikro-orm/core", "@mikro-orm/migrations", "@mikro-orm/postgresql", "@mikro-orm/mysql", "@mikro-orm/sqlite", "@mikro-orm/mongodb", "MikroORM.init", entities, "entitiesTs", "schema:fresh", "schema:update", "schema:create", "migration:create", "migration:up", "migration:down", "Migrator", "Data Mapper", "Unit of Work", "@Filter", "@Property", "@PrimaryKey", "@Entity", "RequestContext", em.fork, "em.persistAndFlush"]
+  python:
+    path: rules/lang/python.md
+    description: Python 2026 tooling stack (uv, ruff, pyright, mypy strict or ty, pytest with auto async mode), src project layout, full type hints with Protocol-based structural subtyping, no Any, frozen dataclasses with slots for immutability parity with TypeScript readonly rules, Pydantic v2 validation at boundaries, asyncio with TaskGroup, structured logging, common pitfalls
+    triggers: [python, py, py3, python3, uv, uv.lock, uv add, uv sync, uv run, ruff, ruff check, ruff format, mypy, mypy strict, pyright, ty type checker, pyrefly, pytest, pytest-asyncio, asyncio_mode, pyproject, pyproject.toml, asyncio, "asyncio.TaskGroup", anyio, pydantic, pydantic v2, fastapi, django, flask, sqlalchemy, src layout, dataclass, "frozen=True", "slots=True", "Protocol", "TypeGuard", "TypeIs", "ParamSpec", "Self", "LiteralString", hypothesis, faker, structlog]
+  rust:
+    path: rules/lang/rust.md
+    description: Rust strictness, ownership and lifetimes, error handling with thiserror and anyhow, async with Tokio, performance, unsafe with SAFETY comments, testing
+    triggers: [rust, cargo, clippy, tokio, anyhow, thiserror, lifetime, ownership, borrow checker, miri]
+  shell-scripting:
+    path: rules/lang/shell-scripting.md
+    description: Writing bash and POSIX sh scripts. Deliberate shebang, strict mode with set -euo pipefail and where set -e does not stop a script, quoting every expansion, mktemp with a cleanup trap, guarded recursive deletes, ShellCheck clean with narrow directives, shfmt from project config, GNU versus BSD tools, bats-core tests
+    triggers: [shell script, bash script, sh script, ".sh", shebang, "#!/usr/bin/env bash", set -e, set -euo pipefail, pipefail, errexit, nounset, shellcheck, shellcheckrc, "SC2086", shfmt, bats, bats-core, trap, mktemp, posix sh, dash, word splitting, quoting]
+  typescript-immutability:
+    path: rules/lang/typescript-immutability.md
+    description: Immutability rule for TypeScript (no push/pop/sort/splice, readonly ladder), mutation surface covered by mutation-method-blocker hook, DOM/Web API stance, withdrawn Records and Tuples proposal, ES2024+ non-mutating replacements (toSorted, toReversed, with, Set composition, iterator helpers, Object.groupBy), auto-allowed scopes, CI SARIF snippets, Date and Time handling with Temporal
+    triggers: [typescript, ts, tsx, immutable, immutability, mutation, mutating, mutability, readonly, freeze, splice, reverse, pop, shift, unshift, fill, copywithin, map.set, set.add, object.assign, defineproperty, setprototypeof, delete, valtio, jotai, recoil, xstate, solid, nanostores, legendapp, tanstack, effect-ts, temporal, composites, sarif, lsp, language server, vscode-extension, jetbrains-plugin, eslint-plugin, pre-commit, husky, lefthook, biome, "toSorted", "toReversed", "toSpliced", with, "groupBy", "Object.groupBy", "Map.groupBy", "structuredClone", "Records and Tuples", "@js-temporal", date, date-fns, instant, plaindate, plaindatetime, zoneddatetime, duration, url-search-params, urlsearchparams, headers, formdata, angular, angular-signals, qwik, qwik-signals, preact, preact-signals, useformstate, useactionstate, useoptimistic, usereducer, usesyncexternalstore, use server, react server actions, tc39-signals, signal-polyfill, effect-ref, fp-ts, pipe, flow, asynciterator, async iterator, iterator helpers, for-await-push, "Array.fromAsync", "Promise.try", "Promise.withResolvers", "RegExp.escape", "Error.isError", "Atomics.pause", "Float16Array", "Uint8Array.fromBase64", "Uint8Array.fromHex", pipeline-operator, iterator.range, dataview, atomics, sharedarraybuffer, webassembly, wasm, "WebAssembly.Memory.grow", "WebAssembly.Memory.prototype.grow", private field, private-field, "#field", symbol key, symbol-key, static block, static-block, static-initializer, proxy, proxy trap, weakref, weakref-deref, finalizationregistry, codemod, ts-morph, whole-program, confidence, otel, audit-log, perf-budget, allowlist, fix-suggestion, suppression, allow-mutation]
+  typescript-strict:
+    path: rules/lang/typescript-strict.md
+    description: TypeScript compiler strictness (noUncheckedIndexedAccess, exactOptionalPropertyTypes, verbatimModuleSyntax), target/module settings to match runtime, TypeScript 5.x patterns (using/await using, NoInfer, Symbol.dispose), TypeScript 5.8 specifics (erasableSyntaxOnly, stable module node18, granular conditional-branch return checks)
+    triggers: [typescript, ts, tsxconfig, tsconfig, strict, compiler, strictness, "noUncheckedIndexedAccess", "exactOptionalPropertyTypes", "verbatimModuleSyntax", "noPropertyAccessFromIndexSignature", "noFallthroughCasesInSwitch", target, module, "moduleResolution", "@tsconfig/node", using, await using, "Symbol.dispose", "Symbol.asyncDispose", "NoInfer", ts 5, typescript 5, ts 5.8, typescript 5.8, "erasableSyntaxOnly", erasable-syntax-only, module node18]
+  typescript-types:
+    path: rules/lang/typescript-types.md
+    description: TypeScript type construct selection (interface vs type vs enum), discriminated unions with exhaustive matching, branded types for nominal typing, type state pattern for state machine transitions
+    triggers: [typescript, ts, tsx, type, interface, enum, brand, branded, discriminated, discriminated union, type state, as const, satisfies never, nominal, ts-pattern]
+
+on_demand:
+  academic-writing:
+    path: standards/academic-writing.md
+    description: Writing research papers. Contribution stated in two or three sentences, experiments that support the core claims, no overclaiming or self-praise, related work before the conclusion by default, short abstract and headings, paragraph length, a conclusion beyond the abstract, citet versus citep, bibliography hygiene with every entry verified against the paper, notation and number consistency, single main.tex, appendix rules, submission and arXiv checks, multi-model review passes
+    triggers: [paper, manuscript, latex, overleaf, bibtex, ".bib", citet, citep, citation, citations, arxiv, openreview, camera ready, camera-ready, paper abstract, related work, neurips, icml, iclr, cvpr, conference submission, research paper]
+  accessibility-defaults:
+    path: standards/accessibility-defaults.md
+    description: WCAG 2.2 AA mandatory + AAA aspirational. Forbidden patterns list (img without alt, input without label, role on div without keyboard, tabindex > 0, missing lang, color-only meaning, image CAPTCHA). Mechanical hook accessibility-mechanical-checks.py.
+    triggers: [accessibility, a11y, wcag, aria, axe, axe-core, jest-axe, playwright-axe, cypress-axe, lighthouse, pa11y, screen reader, voiceover, nvda, talkback, focus management, contrast, keyboard navigation, alt text, label, semantic html]
+  accessibility-testing:
+    path: standards/accessibility-testing.md
+    description: WCAG AA/AAA compliance, axe-core integration, Lighthouse CI, Pa11y, manual testing checklist, ARIA patterns, focus management, color contrast verification, screen reader testing
+    triggers: [accessibility, a11y, wcag, axe, axe-core, jest-axe, playwright-axe, cypress-axe, lighthouse, pa11y, screen reader, voiceover, nvda, talkback, aria, focus management, contrast, keyboard navigation]
+  agent-instruction-files:
+    path: standards/agent-instruction-files.md
+    description: How to author the instruction file a repository hands to a coding agent. The file corrects the agent's defaults rather than describing the project, and is injected into every session, so every line faces an admission test. Harness-agnostic layout by canonical file plus symlinks or a modular directory plus thin adapters. Progressive disclosure across overview, architecture, and patterns files. Correcting a default and stopping, "what you do not need to build" sections, the stop list naming a human. Exemplar and anti-exemplar. Escape valves on numeric thresholds. Anti-read directives with the size stated and a routing table. Preemptive error fingerprints including failures whose message names the wrong system. Inference tables, machine-owned fields, documentation maintenance routing with a materiality boundary, dated staleness stamps, session start and end rituals with status and append-only decision files, the pivot cascade, intent routing, launch.json and SessionStart configuration, contributor directory
+    triggers: [claude.md, agents.md, ".cursorrules", copilot-instructions, instruction file, agent instructions, project instructions, llm guide, guide for llms, context file, system prompt file, launch.json, sessionstart, session start, session end, status.md, decisions.md, decision log, pivot, handoff, read order, stop list, exemplar, anti-pattern directory, harness agnostic, harness-agnostic, onboarding file, repo conventions]
+  agent-operating-limits:
+    path: standards/agent-operating-limits.md
+    description: Backstops versus budgets and why confusing them converts a slow run into a total loss. Measured turn ceilings with the sampled distribution recorded beside the number. Per-run caps whose overflow is reported rather than dropped. The cost of a denied tool call, unprojected responses, and unconditional context injection. Fail-closed on any check that errored or could not run, gating on exit codes rather than grepped output. Identity as an operating parameter that changes what an action means. A sandbox, fake HOME or fixture tree holds copies, never links, to anything outside it, with a symlink check before the run and a snapshot of the real tree after it
+    triggers: [sandbox, fake home, symlink, ln -s, installer, max turns, turn limit, turns, backstop, budget, cap, per-run, timeout, denied call, tool denied, allowlist, injection, prompt hook, fail closed, fail open, exit code, projection, jq, context cost, identity, which account, bot, another session, other session, parallel session, live session, session leak]
+  agent-usage:
+    path: standards/agent-usage.md
+    description: Agent and parallelism budget rules, prefer inline tool calls over spawning agents, max two concurrent agents, cascade prevention, context injection rules
+    triggers: [agent, spawn, parallel, subagent, rate limit, rate budget, parallelize, concurrent agents, background agent, worktree agent]
+  ai-compliance:
+    path: standards/ai-compliance.md
+    description: EU AI Act risk tiers + Colorado AI Act + NYC LL 144 + California SB 942 + California AB 2013 + AIDA + Brazil PL 2338. Transparency notice template, deepfake disclosure UI, automated decision UI patterns, ADM right-to-explanation flow, bias audit cadence, GPAI provider compliance, EU AI Act phase milestone calendar
+    triggers: [ai, llm, chatbot, recommender, automated decision, model output, ai act, bias audit, algorithmic discrimination, high-risk ai, gpai, deepfake, ai disclosure, transparency notice]
+  ai-compliance-defaults:
+    path: standards/ai-compliance-defaults.md
+    description: EU AI Act + Colorado AI Act + NYC LL 144 + California SB 942 + California AB 2013 + AIDA + Brazil PL 2338. Risk tier classification, Article 5 prohibitions (Feb 2025), GPAI obligations (Aug 2025), high-risk obligations (Aug 2026), disclosure tag on model output, chatbot self-identification, deepfake watermark, ADM right to explanation, annual bias audit, training data transparency. Mechanical hook ai-disclosure-checks.py.
+    triggers: [ai, llm, chatbot, recommender, ranking, generative, gpt, claude, anthropic, openai, deepfake, automated decision, model output, ml model, ai act, bias audit, algorithmic discrimination, high-risk ai, gpai]
+  ai-guardrails:
+    path: standards/ai-guardrails.md
+    description: Treat AI output as junior dev code, review every generation, track AI-specific defect patterns, never commit unexplainable code
+    triggers: [ai, guardrail, generation, hallucination, ai code, review, defect, junior]
+  ai-review-convergence:
+    path: standards/ai-review-convergence.md
+    description: Bounds the loop when automated reviewers comment on a pull request. Zero bot comments is unreachable because these tools sample fresh findings per push, so the stop condition is a round yielding no verified failure. Failure-scenario gate before fixing any bot comment, with a healthy 40-60 percent decline rate. A surviving finding is closed by the commit that fixes it and a dead one by resolving the thread, never by a reply. Minimal diff on review-response commits because extra lines are fresh sampling surface. Human reviewer comments exempt from the gate.
+    triggers: [bot, review bot, bugbot, coderabbit, codex, ai review, automated review, review comment, pr comment, review thread, converge, convergence, "won't fix", wont fix, nitpick, false positive, greptile, sourcery, copilot]
+  ai-vocabulary:
+    path: standards/ai-vocabulary.md
+    description: Canonical glossary for AI coding terminology. Tokens, context windows, hallucination, sycophancy, handoffs, supersede chains. Use to prevent synonym drift across PRs, ADRs, and rule files.
+    triggers: [vocabulary, glossary, terminology, hallucination, sycophancy, handoff, context window, token, attention, parametric, contextual, ai term, ai jargon, ai dictionary]
+  algorithmic-complexity:
+    path: standards/algorithmic-complexity.md
+    description: Data structure selection guide, sorting algorithm comparison, complexity analysis rules, common anti-patterns with hidden costs, space complexity awareness
+    triggers: [performance, big-o, complexity, algorithm, data structure, sort, hash, heap, tree, map, set, queue, "O(n)", quadratic, optimization, memory, space complexity, oom, memory leak, unbounded growth, scaling issue]
+  anti-slop:
+    path: standards/anti-slop.md
+    description: Structural layer beneath the phrase blocklist. Bans the grammatical and rhetorical shapes that survive paraphrase, catalogued from the WikiProject AI Cleanup field guide. Three deciding tests (substitution, deletion, shape), negative parallelism and corrective reframe, rule of three, throat-clearing, false concession, trailing recap, significance inflation, participial evaluation tails, evasive attribution, hedged speculation that asserts a fact is unavailable and then supplies it, marketing verbs replacing is and has, structural symmetry, curly-quote and placeholder residue, chat register leaking into artifacts, the positive signals of human technical writing, and an overcorrection guard naming what is not a tell
+    triggers: [slop, ai slop, tell, tells, sounds like ai, reads like chatgpt, ai writing, not just but, negative parallelism, rule of three, corrective reframe, throat clearing, trailing recap, key takeaway, testament, crucial role, underscores, participial tail, vague attribution, experts say, studies show, serves as, boasts, curly quotes, placeholder, chat residue, humanize, sounds generic, feels hollow, voice, register]
+  anti-spam-defaults:
+    path: standards/anti-spam-defaults.md
+    description: CAN-SPAM + CASL + ePrivacy + LGPD marketing rules. Opt-in default everywhere, one-click unsubscribe, List-Unsubscribe header, identity disclosure (legal name + physical address), accurate subject lines, transactional vs marketing distinction, suppression list, frequency cap, CASL express vs implied consent, Brazil LGPD soft opt-in conditions.
+    triggers: [spam, anti-spam, anti spam, marketing, newsletter, broadcast, push notification, email campaign, sms, unsubscribe, list-unsubscribe, can-spam, casl, transactional, opt-in, opt-out]
+  api-design:
+    path: standards/api-design.md
+    description: REST conventions, status codes, error format, pagination, versioning, deprecation, rate limiting, bulk operations
+    triggers: [api, endpoint, route, controller, rest, http, request, response, pagination, webhook]
+  architecture-defaults:
+    path: standards/architecture-defaults.md
+    description: Always-on architectural baseline. Universal principles (DRY, SOLID, KISS, YAGNI, immutability, idempotency, deduplication), six-question architecture gate triggering on-demand standards (DDD when business rules/invariants/state transitions exist, hexagonal when 2+ infra deps exist), hard rules with no exceptions, domain layer contract, idempotency specifics with key/storage/scope/retry, deduplication specifics for queue consumers and webhook receivers, post-implementation verification gate, skip list for trivial scripts
+    triggers: [architecture, defaults, ddd, hexagonal, ports, adapters, aggregate, domain, idempotency, deduplication, dedup, immutability, dry, solid, yagni, kiss, service, controller, repository, use case, feature]
+  artifact-identity:
+    path: standards/artifact-identity.md
+    description: Identity discipline for files a person must supply because the project may not distribute them (game ROMs, console BIOS, vendor firmware, licensed model weights, proprietary SDKs). Manifest as source of truth, SHA-256 as the only authoritative digest with size/CRC32/SHA-1 for cross-checking public databases, stated canonical form, accepted-variant lists, known-bad dumps, identify-diagnose-repair-verify triage, and the never-become-a-distribution-channel boundary
+    triggers: [rom, roms, bios, firmware, romset, emulator, emulation, patch, ips, bps, xdelta, no-intro, redump, mame, model weights, checkpoint, safetensors, gguf, bring your own, user-supplied, user supplied, byo, own copy, provide the file, supply the file, crc, crc32, sha1, sha256, checksum, digest, hash mismatch, verify the file, dump, cartridge, artifacts.manifest.json]
+  authentication:
+    path: standards/authentication.md
+    description: OAuth 2.1 with PKCE, passkeys and FIDO2, token lifecycle, NIST 800-63B passwords, MFA, session management, auth rate limits
+    triggers: [oauth, pkce, passkey, fido2, token, refresh token, jwt, mfa, two-factor, passwordless, auth flow]
+  borrow-restore:
+    path: standards/borrow-restore.md
+    description: Fallback pattern for any rare CLI that has no per-command form, no env var, and no project config. No tool in the current toolchain needs it (mise resolves per-project; multi-account CLIs have per-command forms). Kept as a documented escape hatch. Also includes Podman and Terraform backend guidance.
+    triggers: [borrow, restore, fallback, no per-command flag, podman, terraform backend, mise, node version, runtime version manager]
+  browser-testing:
+    path: standards/browser-testing.md
+    description: Playwright test architecture, page objects, visual regression, accessibility tree testing, responsive testing, Core Web Vitals measurement, cookie management, CI configuration
+    triggers: [browser, playwright, e2e, visual regression, screenshot, viewport, responsive, core web vitals, lighthouse, cwv, lcp, cls, inp, page object, axe, browser test]
+  c-cpp:
+    path: standards/c-cpp.md
+    description: C and C++ on GCC and Clang. C23 and C++23 as the default for new code, CMake with presets and an exported compilation database, warnings as errors, clang-format and clang-tidy from project config, ASan and UBSan in test builds with TSan in a separate build, RAII and smart pointers, undefined behavior, bounds and integer overflow, GoogleTest or Catch2
+    triggers: [c, c++, cpp, cxx, c23, c++23, c17, c++20, gcc, g++, clang, clang++, cmake, cmakelists, "CMakePresets.json", compile_commands.json, clang-format, clang-tidy, sanitizer, asan, ubsan, tsan, address sanitizer, undefined behavior, raii, unique_ptr, shared_ptr, header, googletest, gtest, catch2]
+  caching:
+    path: standards/caching.md
+    description: Cache strategies, invalidation, thundering herd prevention, warming, sizing, eviction policies
+    triggers: [cache, redis, memcached, ttl, invalidation, cdn, lru, stale]
+  changelog:
+    path: standards/changelog.md
+    description: User-facing changelog entries, lead with actions, separate internal changes, version tagging convention, release-please as the release automation tool
+    triggers: [changelog, release notes, version, "what's new", release, release-please, semantic-release, release automation, release pr, release pull request, version bump, release cadence, merge the release, initial version, prerelease]
+  children-privacy:
+    path: standards/children-privacy.md
+    description: COPPA + GDPR Art. 8 + UK Children's Code 15 standards + California AADC + LGPD Art. 14 + Brazil ECA. Age gate UI patterns, verifiable parental consent flows, high-privacy-by-default defaults, no nudge techniques, parental controls dashboard, age threshold matrix per jurisdiction
+    triggers: [child, children, kid, kids, minor, minors, under 18, under 16, under 13, coppa, aadc, age appropriate design code, "children's code", parental consent, age gate, family, educational, gaming, eca]
+  children-privacy-defaults:
+    path: standards/children-privacy-defaults.md
+    description: COPPA + GDPR Art. 8 + UK Children's Code + California AADC + LGPD Art. 14. Default consent age 18 for profiling/ads, 16 for accounts, 13 minimum with verifiable parental consent under 13. High-privacy by default for under-18. No behavioral profiling. No nudge techniques. No streak counts. Geolocation off by default. Parental controls. Age threshold matrix per jurisdiction.
+    triggers: [child, children, kid, kids, minor, minors, under 18, under 16, under 13, coppa, aadc, age appropriate design code, "children's code", parental consent, age gate, age verification, family, educational, gaming, "ECA"]
+  clean-room:
+    path: standards/clean-room.md
+    description: Clean room and legal guardrails across three modes, code study, compatibility reimplementation of a vendor API, and preservation of owned artifacts. Source ladder and per-licence reading rules, sources never used, the contract and terms gate for vendor accounts and trials, verifier and observer roles for agent sessions, observation notes, the functional-string exception, decision log, evidence classes, test oracles and changelog review, no artifact bytes or source pointers, vocabulary guard, counsel review for highest-exposure features, copying licensed code with notices, provenance records checked by tests, nominative trademark use, true public claims, sign-off and protected policy files, verification checklist A to J
+    triggers: [clean room, clean-room, plagiarism, copyright, license, reference, inspiration, external source, derivative, similar, copy, reverse engineering, black box, black-box, compatibility, compatible, drop-in, drop in, parity, reimplementation, reimplement, vendor api, terms of service, terms of use, eula, benchmarking, competitive use, trademark, nominative, affiliation, provenance, observation notes, decision log, notice, third-party notices, dco, sign-off, rom, bios, firmware, dump, patch, preservation, interoperability, homebrew, counsel]
+  code-review:
+    path: standards/code-review.md
+    description: PR authoring and reviewee discipline, review comment style, no-config-leakage rule, test evidence, branch freshness, tech debt tracking, ADRs, zero warnings gate, handling incoming review feedback, Conventional Comments taxonomy
+    triggers: [review, pr, pull request, code review, adr, tech debt, external output, config leakage, open pr, create pr, submit pr, merge pr, approve, respond, reply, address comments, incoming review, handle review, reviewer comments, pr feedback, reviewee, conventional comments, ptal, lgtm, nit]
+  code-style:
+    path: standards/code-style.md
+    description: DRY/SOLID/KISS, command-query separation, error classification, data safety, defensive invariants, validation, file naming, removal safety, locale-aware components, i18n accents, destructive action confirmation, LLM trust boundary, bisect-friendly commits, no-comments policy (code must be self-explanatory; every comment is banned in every language, scripts, build files, CI and infrastructure config included, docstrings and doc-comment blocks counted as comments, with two exempt classes, tool directives like eslint-disable, @ts-expect-error, noqa, type ignore and shellcheck disable, and the bare Arrange, Act, Assert markers that open a test's three blocks) enforced by comment-blocker.py with no suppression marker and COMMENT_BLOCKER_DISABLE parent-shell operator bypass
+    triggers: [style, completeness, fundamentals, command-query, cqs, data safety, delivery path, defensive invariants, analyzability, validation, zod, dto, removal safety, locale-aware, i18n, accent, diacritical, destructive action, llm output, trust boundary, bisect, comment, comments, no comments, comments policy]
+  completion-gates:
+    path: standards/completion-gates.md
+    description: Full text of the global Completion Gates section. Self-review loop over all checklist categories, formatter, tests, lint, build, render gate, CI annotations, plus bug-fix, feature, and database additions
+    triggers: [done, complete, completion gate, self-review, ready to ship, before declaring, checklist, database changes, bug fix]
+  compliance-defaults:
+    path: standards/compliance-defaults.md
+    description: Master umbrella rule for ten frontend compliance domains. Strictest-applicable-rule-wins policy. Existing-but-not-yet-mandatory rules count as mandatory. Loads accessibility, privacy, cookies, cybersecurity, consumer protection by default. Children, AI, anti-spam, sectoral, topical load on keyword. Locked targets table (WCAG 2.2 AA + AAA, GDPR-grade privacy, opt-in cookies, NIST password, 44x44 target size, 7:1 contrast, 14-day withdrawal, AI disclosure, 72h breach notification).
+    triggers: [compliance, frontend, ui, component, form, modal, dialog, page, button, navigation, table, autocomplete, chart, image, video, icon, link, layout, theme]
+  concurrency:
+    path: standards/concurrency.md
+    description: Race taxonomy (TOCTOU, lost update, write skew, phantom, double submit, duplicate delivery, interleaved multi-step mutation, cache stampede, stale writer, async reentrancy, filesystem races), isolation-level anomaly matrix, the correctness ladder from database constraint to in-process mutex, single-flight, bounded fan-out, per-language concurrency models, deterministic race tests, and the metrics that expose a race in production
+    triggers: [race, race condition, concurrent, concurrency, interleaving, toctou, check-then-act, lost update, write skew, phantom read, deadlock, lock, locking, row lock, select for update, advisory lock, optimistic locking, pessimistic locking, version column, isolation level, serializable, repeatable read, read committed, serialization failure, atomic, atomicity, mutex, semaphore, single-flight, stampede, thundering herd, parallel, promise.all, fan-out, fanout, worker, goroutine, thread, thread-safe, data race, double submit, double-click, redeem, claim, reserve, book, transfer, balance, counter, increment, seat, inventory, stock, quota]
+  confidence-and-evidence:
+    path: standards/confidence-and-evidence.md
+    description: Full text of the global Core Principles, Confidence, Anti-Hallucination, Scope Control, and Think Before You Code sections. Verification before claims, execute-do-not-ask, plan approval covering every phase, the verify-before-referencing table, scope limits
+    triggers: [confidence, verify, hallucination, "execute don't ask", plan approval, scope, core principles, evidence, clarify, ambiguous]
+  consumer-defaults:
+    path: standards/consumer-defaults.md
+    description: EU Consumer Rights + Omnibus + Brazil CDC + FTC consumer protection. 14-day withdrawal, pre-contractual info, price transparency, auto-renewal disclosure, Click-to-Cancel, fake-review prohibition, dark pattern ban, Decreto 7.962 e-commerce specifics, refund window.
+    triggers: [consumer, e-commerce, ecommerce, checkout, purchase, subscription, withdrawal, refund, free trial, auto-renewal, dark pattern, dark-pattern, fake review, review platform, price, tax, shipping, click to cancel]
+  consumer-protection:
+    path: standards/consumer-protection.md
+    description: EU Consumer Rights + Omnibus + Brazil CDC + FTC. 14-day withdrawal UX, pre-contractual info, price transparency, auto-renewal disclosure pattern, Click-to-Cancel implementation, fake-review prohibition, dark pattern bans
+    triggers: [consumer, e-commerce, ecommerce, checkout, purchase, subscription, withdrawal, refund, cancellation, free trial, auto-renewal, dark pattern, fake review, price transparency, click to cancel]
+  container-security:
+    path: standards/container-security.md
+    description: Dockerfile and Compose security baseline. Non-root, minimal/digest-pinned bases, multi-stage builds, BuildKit modern features (cache mounts, --link, heredoc), build secrets, HEALTHCHECK, PID-1/init, Hadolint, read-only roots, resource limits, Compose security (no-new-privileges, cap_drop, read_only, secrets via files, network segmentation), image scanning (Trivy, Grype, Scout), BuildKit attestations (SBOM, SLSA provenance), cosign, rootless Docker, K8s securityContext, OWASP Docker Top 10 mapping, 2025 Docker Desktop CVE pointer
+    triggers: [container security, container, dockerfile, dockerignore, compose, docker compose, docker-compose, compose.yml, compose spec, buildkit, build secret, "--mount=type=secret", cache mount, copy --link, heredoc, distroless, chainguard, wolfi, multi-stage, hadolint, image scanning, trivy, grype, snyk container, docker scout, sbom, provenance, attestation, slsa, cosign, sigstore, fulcio, non-root, runasnonroot, rootless, no-new-privileges, cap_drop, cap_add, read_only, readonlyrootfilesystem, privileged, tmpfs, healthcheck, tini, dumb-init, "init: true", expose, ports, network_mode, "pid: host", "ipc: host", userns_mode, profiles, develop.watch, watch mode]
+  context-management:
+    path: standards/context-management.md
+    description: Compact at 60%, preserve modified files and decisions after compaction, re-read plan.md every 50 tool calls, subagent context isolation
+    triggers: [context, compact, compaction, plan, re-read, session, context window, token budget, "60%"]
+  contract-testing:
+    path: standards/contract-testing.md
+    description: Consumer-driven contracts with Pact, can-i-deploy CI gate, provider verification, contract versioning
+    triggers: [contract test, pact, consumer-driven, provider verification, can-i-deploy, contract broker, service contract]
+  cookie-discipline:
+    path: standards/cookie-discipline.md
+    description: ePrivacy + EDPB cookie rules. Opt-in default, reject-all parity with accept-all, granular categories, no pre-ticked boxes, no cookie walls, one-click withdrawal, banner accessibility (aria-modal, focus trap, ESC), consent record, CCPA Do Not Sell or Share link.
+    triggers: [cookie, cookies, eprivacy, banner, consent banner, gtm, google analytics, tracking pixel, localstorage, sessionstorage, indexeddb, do not sell, do not share]
+  cookies-eprivacy:
+    path: standards/cookies-eprivacy.md
+    description: Cookie banner UX, opt-in default, reject-all parity, granular categories, no pre-ticked boxes, no cookie walls, withdrawal mechanism, ANPD cookie guide, CCPA Do Not Sell or Share link, banner accessibility patterns, consent record schema
+    triggers: [cookie, cookies, eprivacy, cookie banner, consent banner, gtm, google analytics, tracking pixel, facebook pixel, do not sell, do not share, localstorage, sessionstorage]
+  cost-awareness:
+    path: standards/cost-awareness.md
+    description: Token cost estimation for agent spawning, model selection by task, redundant read avoidance, CI pipeline cost, rate budget sequencing
+    triggers: [cost, token, token cost, model selection, haiku, sonnet, opus, pipeline cost, rate budget, redundant read]
+  cybersecurity-baseline:
+    path: standards/cybersecurity-baseline.md
+    description: Frontend cybersecurity baseline. Breach notification UI templates, NIS2 + DORA scope detail, US state breach window matrix, SEC 4-business-day disclosure UI, security headers full table, CSP nonce-based template, MFA implementation patterns
+    triggers: [cybersecurity, breach notification, data breach, incident, nis2, dora, sec cybersecurity, csp, hsts, session timeout, subresource integrity, sri, ssrf, open redirect, security baseline, ratelimit, rate limit]
+  cybersecurity-defaults:
+    path: standards/cybersecurity-defaults.md
+    description: Frontend cybersecurity defaults. TLS 1.3, HSTS preload, nonce-based CSP, HttpOnly+Secure+SameSite cookies, NIST password policy, MFA mandate, session timeout matrix, rate limits, breach notice within 72h by default per the privacy-defaults core with shorter windows where a jurisdiction sets one, breach notification timeline matrix (GDPR 72h, SEC 4 business days, HIPAA 60d, state 30-90d, NIS2 24h+72h, ANPD 3 business days), SRI, open redirect prevention, SSRF prevention.
+    triggers: [cybersecurity, security baseline, nis2, dora, breach notification, csp, hsts, subresource integrity, sri, ssrf, open redirect, ratelimit, rate limit, session timeout]
+  dashboard-design:
+    path: standards/dashboard-design.md
+    description: Purpose-driven dashboards, layout principles, metric grouping with RED method, SLO visualization with error budgets, chart selection, alert integration
+    triggers: [dashboard, grafana, metric grouping, slo visualization, error budget, burn rate, panel, chart, monitoring dashboard]
+  database:
+    path: standards/database.md
+    description: Schema rules, query optimization, isolation levels, safe migrations, locking, connection management, NoSQL key design
+    triggers: [database, sql, migration, schema, query, index, transaction, postgres, dynamo, mongo]
+  ddd-tactical-patterns:
+    path: standards/ddd-tactical-patterns.md
+    description: Entities, value objects, aggregates, domain events, repositories, domain services, and ubiquitous language
+    triggers: [ddd, domain-driven, entity, value object, aggregate, domain event, repository pattern, ubiquitous language, bounded context, domain logic, domain service, business rule, business logic, invariant, entity model, value type, saga, choreography, orchestration, anemic, rich domain, business invariant, state transition, lifecycle, workflow]
+  debugging:
+    path: standards/debugging.md
+    description: Four-phase debugging (reproduce, isolate, root cause, fix), 3-strike protocol, multi-component tracing, common traps
+    triggers: [debug, bug, error, trace, reproduce, isolate, root cause, stack trace, fix bug, broken, not working, failing, crash, exception]
+  design-md-template:
+    path: standards/design-md-template.md
+    description: Canonical structure for DESIGN.md, the per-project design system document. Mission, brand, style foundations, accessibility, writing tone, component expectations, quality gates.
+    triggers: [design.md, design system, design tokens, style foundations, brand, typography tokens, color tokens, spacing scale, design quality gates]
+  design-philosophy:
+    path: standards/design-philosophy.md
+    description: Ousterhout-derived heuristics for managing complexity. Three manifestations of complexity (change amplification, cognitive load, unknown unknowns), two root causes (dependencies, obscurity), strategic vs tactical programming with 10-20 percent budget, deep modules at module level (defers to existing 30-line function rule), general-purpose modules are deeper, pull complexity downwards, different layer different abstraction, design it twice, define errors out of existence with exception masking and aggregation, red flags catalog (pass-through methods, pass-through variables, configuration parameters, classitis, decorator overuse, getters/setters, adjacent layers same abstraction, temporal decomposition, repeated try/catch), design taste from shipping and feedback
+    triggers: [design, complexity, deep module, shallow module, change amplification, cognitive load, unknown unknowns, obscurity, dependencies, strategic programming, tactical programming, design it twice, pull complexity downwards, define errors out of existence, exception masking, exception aggregation, pass-through method, pass-through variable, configuration parameter, classitis, temporal decomposition, design taste, red flag, smell, ousterhout]
+  deviation-waivers:
+    path: standards/deviation-waivers.md
+    description: Deviating from a rule is allowed, deviating silently is not. A surfaced-and-approved deviation is the system working, a silent one is a violation. Structured waiver record carrying rule, scope, approver, rationale, alternatives, risk, and revisit condition. Tripwires as thresholds that stop the work for a design conversation rather than fail it. What cannot be waived. The distinction from a mechanical bypass, which answers a different question
+    triggers: [waiver, waive, deviation, deviate, exception, exemption, override, bypass, tripwire, does not fit, justify, approval, approved by, opt out, threshold]
+  disk-hygiene:
+    path: standards/disk-hygiene.md
+    description: Where every worktree, clone and temp folder a session creates lives, and what deletes it. Worktree layout and naming, the WorktreeCreate and WorktreeRemove hook behavior (path, branch, base, symlinkDirectories, no forced removal), removal with git worktree remove and prune, a table of temp locations and their deletion step, the Colima-mountable $HOME/.cache/claude-tmp folder, test cleanup in pytest, node:test and shell, and the temp sweeper's targets, ages, live-session protection and log
+    triggers: [worktree, git worktree, worktree add, worktree remove, clone, mktemp, tmpdir, temp, scratch, scratchpad, cache, disk space, disk full, cleanup, leftover, prune, sweeper, claude-tmp]
+  distributed-systems:
+    path: standards/distributed-systems.md
+    description: Consistency models, saga pattern, outbox, distributed locking, event ordering, schema evolution, zero-downtime deploys
+    triggers: [distributed, microservice, saga, event, consistency, replication, partition, outbox, cqrs]
+  doc-truth:
+    path: standards/doc-truth.md
+    description: Documentation that describes code is a claim about the code, and a change that falsifies a claim must correct it in the same change. Covers README, API docs, OpenAPI, .env.example, runbooks, and pull request descriptions. Explains why a write-time layer was needed when an always-on rule and a reviewer agent already existed. Four mechanically certain checks at git commit (undocumented env var, removed export still documented, removed CLI flag still documented, removed package script still documented), historical-record exemption for changelogs, ADRs, and specs, enforced by doc-sync-guard.py with DOC_SYNC_DISABLE parent-shell bypass
+    triggers: [doc, docs, documentation, readme, stale docs, doc drift, out of date, outdated, env.example, environment variable, openapi, runbook, pr description, pull request description, changelog, doc truth, documentation truth]
+  docker-dependencies:
+    path: standards/docker-dependencies.md
+    description: Where each dependency lives when a project uses Docker. The host holds Docker and git, the image holds everything else pinned, user artifacts are bind-mounted read-only, install instructions list Docker and git then one container command, entry points are shell and PowerShell launchers, and the doctor checks the engine, the clone and the mounts. Containers carry --rm, builds carry --no-cache, a step that can hang runs under timeout inside the container, and the Colima VM is sized from the guest's working set
+    triggers: [docker, dockerfile, container, compose, install python, winget, host dependency, toolchain, doctor, prerequisites, bind mount, "--rm", "--no-cache", colima, docker build]
+  documentation:
+    path: standards/documentation.md
+    description: Preserve existing valid information when skills or automated processes modify documentation files. Merge, do not replace. Count items before and after migration.
+    triggers: [readme, docs, documentation, changelog, guide, skill output, merge docs, update readme, modify docs]
+  documentation-generation:
+    path: standards/documentation-generation.md
+    description: OpenAPI generation from code, AsyncAPI for events, GraphQL schema docs, TypeDoc, documentation-as-code, versioning, CI validation
+    triggers: [openapi, asyncapi, swagger, typedoc, docs generation, api docs, schema docs, docusaurus, mkdocs, documentation site]
+  emulator-runs:
+    path: standards/emulator-runs.md
+    description: How to launch an emulator without taking the user's display. Headless for scripted runs, windowed and minimised for watched runs, never full screen, the per-emulator flags for MAME and mednafen with the macOS SDL window trap, why MAME's BIOS and configuration defaults make it a poor first witness, and what the interactive-cmd-blocker hook enforces
+    triggers: [mame, emulator, emulation, mednafen, ares, snes9x, bsnes, higan, mesen, retroarch, fullscreen, full screen, headless, "-video none", "-window", sdl_videodriver]
+  engineering-discipline:
+    path: standards/engineering-discipline.md
+    description: Deep reference of daily-engineering principles drawn from Hunt and Thomas. End-to-end thin slice, prototype-to-learn, orthogonality, reversibility, critical reading, communication, estimating to learn, fix-the-problem-not-the-blame, prove-every-assumption, Law of Demeter, configure-not-integrate, services with explicit concurrency, view-model split, refactor as gardening, design for test, dig for requirements, find the box, broken windows, no manual procedures, find bugs once, build documentation in.
+    triggers: [engineering, discipline, pragmatic programmer, hunt, thomas, thin slice, tracer bullet, orthogonality, reversibility, law of demeter, saboteur, state coverage, manual procedure, broken window, knowledge portfolio, design for test, wizard code, dig for requirements, find the box]
+  everyday-engineering:
+    path: standards/everyday-engineering.md
+    description: Daily checklist of engineering principles. Thin-slice before depth, spike to answer one question, orthogonality, reversibility, Law of Demeter, configure-not-integrate, view-model split, feedback loop before hypothesis, prove assumptions, blame-free debugging, regression test on every prod bug, no broken windows, signed work, communication discipline.
+    triggers: [engineering, thin slice, tracer, spike, orthogonality, reversibility, law of demeter, configure not integrate, broken window, fix the blame, prove assumption, saboteur, state coverage, find bugs once, manual procedure, sign your work, pragmatic, feature, tracer bullet, debugging, reproduction, repro, regression test, status report]
+  figures:
+    path: standards/figures.md
+    description: Figures and tables for papers, reports, slides and any PDF. Arial or Helvetica near caption size, embedded non-Type-3 fonts, vector-only export with HTML printed by headless Chrome and cropped with pdfcrop, a matplotlib style block, round ticks, landscape plots, square bars, black text and arrows with grey only secondary, one idea per diagram with side-by-side comparison, booktabs tables, self-contained captions below the figure, placement near the first reference, real samples and failure cases, and tools/figure-check.py on every exported PDF
+    triggers: [figure, figures, plot, plots, matplotlib, savefig, pyplot, seaborn, line plot, bar chart, heatmap, scatter plot, diagram, teaser, caption, captions, subfigure, wrapfigure, pdfcrop, print-to-pdf, vector pdf, figure font, booktabs, results table, paper figure]
+  found-fix:
+    path: standards/found-fix.md
+    description: A problem surfaced by any verification surface (CI annotations, deprecations, linter warnings, security advisories, hook blockers, broken docs links) is in scope for the current task regardless of when it was introduced. Bans the "pre-existing", "not introduced by my change", "orthogonal", "out of scope" rationalizations in commit messages, PR descriptions, and code comments. Enforced by hooks/found-fix-rationalization-blocker.py with FOUND_FIX_RATIONALIZATION_DISABLE parent-shell bypass for writing about the rule itself
+    triggers: [found-fix, pre-existing, not introduced, orthogonal, leave for later, out of scope, deprecation, annotation, verification gate, broken windows]
+  frontend:
+    path: standards/frontend.md
+    description: Typography, spacing, WCAG AA contrast, responsive design, accessibility, Tailwind, component patterns, performance
+    triggers: [frontend, react, css, tailwind, accessibility, responsive, component, ui, ux, a11y, wcag]
+  frontend-render-gate:
+    path: standards/frontend-render-gate.md
+    description: A change to rendered output is unverified until something renders it. Names the blind class static review and jsdom cannot reach (cascade outcome, paint order, accessibility tree, focus order, third-party iframes, viewport behavior, post-hydration state), ranks evidence tiers with extending the project's own browser or simulator harness first, requires asserting computed results rather than class names, requires naming the viewport, requires a regression test that fails against the previous revision, and requires recording known findings in a per-route allowlist rather than waiving the check. Same rule for mobile with a simulator. Every PR, review reply, issue, issue answer, and tracker comment about a visible change attaches high-resolution Before and After screenshots through gh --attach, for web, mobile, desktop GUI, and TUI, enforced at publish time. Mechanical hook frontend-render-gate.py.
+    triggers: [frontend, ui, render, browser, playwright, cypress, puppeteer, e2e, end to end, acceptance, screenshot, visual, visual regression, viewport, responsive, css, styling, theme, design token, tsx, jsx, vue, svelte, dart, flutter, simulator, emulator, computed style, focus ring, focus visible, paint order, accessibility tree, tab order, iframe, stripe, hydration, tui, terminal ui, textual, ratatui, bubbletea, curses, desktop, qt, qml, xaml, before and after, attach, gh pr create, full page, fullpage, viewport-only, before and after, alt text, sips]
+  functional-index-fidelity:
+    path: standards/functional-index-fidelity.md
+    description: A database uses an expression index only when the query expression is byte-identical to the indexed one, so an equivalent rewrite silently degrades to a sequential scan with no error and no failing test. Centralize the expression in one shared helper both the migration and every caller import. Verify the query plan rather than the result, on data large enough that the planner would otherwise choose a scan. Lists the rewrites that defeat an index while preserving output.
+    triggers: [index, functional index, expression index, seq scan, sequential scan, query plan, explain, analyze, predicate, raw sql, regexp_replace, coalesce, lower(, upper(, postgres, postgresql, planner, slow query, n+1, full scan]
+  git-identity:
+    path: standards/git-identity.md
+    description: Author identity isolation for git. Identity resolves through includeIf hasconfig in the user gitconfig per remote URL. The git author guard hook blocks commits, pushes, and config mutations that would use a missing, locally overridden, or placeholder identity.
+    triggers: [git identity, git author, user.email, user.name, git commit identity, "includeIf", hasconfig, gitconfig, author leak, contributor]
+  git-workflow:
+    path: standards/git-workflow.md
+    description: Conventional commits, branch naming, local quality gate before commit/push, CI monitoring, PR creation, conflict resolution, rollback strategy
+    triggers: [git, commit, branch, merge, rebase, ci, pipeline, release, tag, lint, format, build, pull request, open pr, second pr, cherry-pick, follow-up pr]
+  github-accounts:
+    path: standards/github-accounts.md
+    description: Multi-account safety for gh CLI, require inline GH_TOKEN on every gh invocation, never gh auth switch, account mapping by remote URL. See multi-account-cli for the cross-cutting pattern.
+    triggers: [github, gh, gh auth, multi-account, push, gh pr, gh repo, gh api, gh run]
+  go:
+    path: standards/go.md
+    description: Go linting, error handling with errors.Is and errors.As, context propagation, concurrency with errgroup, slices and maps, generics, testing, build tags
+    triggers: [go, golang, gofmt, golangci-lint, staticcheck, errgroup, goroutine, channel, go.mod]
+  graphql-api-design:
+    path: standards/graphql-api-design.md
+    description: GraphQL schema design, query complexity limits, N+1 prevention with DataLoader, error handling with union types, field-level authorization, federation, subscriptions, persisted queries, schema evolution and deprecation lifecycle
+    triggers: [graphql, schema, resolver, mutation, subscription, dataloader, federation, supergraph, subgraph, apollo, relay, connection, edges, persisted query, query complexity, introspection]
+  hexagonal-architecture:
+    path: standards/hexagonal-architecture.md
+    description: Ports and adapters pattern with dependency direction, port interfaces, adapter implementations, and per-layer testing strategy
+    triggers: [hexagonal, ports and adapters, port, adapter, dependency direction, architecture layers, domain isolation, layered architecture, service layer, use case, application layer, infrastructure layer, composition root, dependency injection, di container, interface, abstraction, controller, repository pattern, adapter pattern, clean architecture, onion architecture]
+  hook-bypass:
+    path: standards/hook-bypass.md
+    description: Full text of the global Hook Bypass Discipline section. Once per session per hook, named false positive, narrow approval, clearing bypasses, waiver versus bypass, blocked calls run nothing, audit greps that spell banned literals
+    triggers: [hook, bypass, blocked, hook blocked, "_DISABLE", false positive, waiver, bypass discipline]
+  i18n-l10n:
+    path: standards/i18n-l10n.md
+    description: Text externalization, pluralization with ICU MessageFormat, number/date/currency formatting, RTL support, locale detection, translation workflow, pseudo-localization testing
+    triggers: [i18n, l10n, locale, translation, rtl, pluralization, intl, internationalization, localization, icu, message format, right-to-left]
+  i18n-regional-variants:
+    path: standards/i18n-regional-variants.md
+    description: Regional language variant enforcement with dictionary-based verification. en-US vs en-GB, pt-BR vs pt-PT, es-MX vs es-ES vocabulary, spelling, and grammar differences. Flagged word lists, cspell and nspell integration
+    triggers: [regional variant, "pt-BR", "pt-PT", "en-US", "en-GB", "es-ES", "es-MX", british, american, brazilian, european portuguese, latin american spanish, accent, diacritical, hunspell, cspell, dictionary]
+  idempotency:
+    path: standards/idempotency.md
+    description: Natural idempotency first, key sourcing and stability, request fingerprinting, storage schema with the primary key as the mechanism, in-flight state machine, concurrent same-key semantics, response replay, failure modes including key-consumed-before-completion, per-layer recipes for HTTP, queue consumers, webhooks, scheduled jobs and outbox, TTL selection, per-language durable forms and traps for PostgreSQL, Prisma, Drizzle, BullMQ, SQS, Kafka, Python, Go, Rails, Spring, Elixir, Clojure, shell and Terraform, and the expired IETF draft status of the Idempotency-Key header with its 400, 409 and 422 codes
+    triggers: [idempotent, idempotency, idempotency key, idempotency-key, dedup, dedupe, deduplication, dedup key, duplicate, duplicates, replay, retry safe, exactly once, at-least-once, webhook, webhook receiver, webhook retry, queue consumer, message handler, redelivery, scheduled job, cron job, write endpoint, post endpoint, put endpoint, patch endpoint, payment, charge, refund, order creation, double charge, double send, upsert, on conflict, create_or_find_by, find_or_create_by, get_or_create, jobid, bullmq, sqs fifo, kafka producer, enable.idempotence, singleflight, ets, mkdir -p, ln -sfn, install script, dotfiles, timestamp(), uuid(), terraform plan]
+  identifiers:
+    path: standards/identifiers.md
+    description: Identifier type selection guide covering UUID v1-v8, ULID, TSID, Snowflake, Sonyflake, Randflake, TypeID, CUID2, NanoID, xid, Sqids, and auto-increment. Decision flowchart, use-case matrix, database storage, index performance
+    triggers: [identifier, id, uuid, ulid, tsid, snowflake, sonyflake, cuid, nanoid, typeid, primary key, pk, serial, auto-increment, bigserial, objectid, sqids, hashids, randflake, xid, overflow, partition key, shard key]
+  immutability:
+    path: standards/immutability.md
+    description: Cross-language immutability expression for TypeScript, Python, Go, Rust, C, C++, Kotlin, C#, Swift, Dart, shell, Elixir and Clojure, the collections-block attributes-warn severity rule, the write-time hooks per language, boundary defensive copies, structural sharing libraries, persistence-level immutability covering append-only ledgers, event sourcing and audit trails, which race classes immutability removes, and the performance carve-outs
+    triggers: [immutable, immutability, mutation, mutate, readonly, read-only, frozen, freeze, defensive copy, persistent data structure, structural sharing, append-only, event sourcing, audit trail, ledger, value object, copy-on-write, frozen dataclass, final field, record type, static mut, refcell, const correctness, constexpr, static const, mutable constant, data class, val, var, init accessor, record struct, must_be_immutable, freezed, package-level var, global state, mutable default]
+  infrastructure:
+    path: standards/infrastructure.md
+    description: IaC, networking, container orchestration, CI/CD pipeline design, cloud architecture, DORA metrics, cost allocation
+    triggers: [infrastructure, terraform, kubernetes, docker, aws, gcp, cloud, deploy, ci, cd, helm, github actions, workflow, runs-on, runner, harden-runner, concurrency, cancel-in-progress, action pin]
+  knowledge-notes:
+    path: standards/knowledge-notes.md
+    description: Specification for notes written to be retrieved by an agent. Fixed "For future agent" preamble, required frontmatter, recency stamps, verbatim sources, typed edges, confidence levels, anti-fabrication. Freshness policy with the timeless/snapshot/pointer trichotomy and FRESH-1 through FRESH-4. Bi-temporal timeline entries that append instead of overwriting. Selective linking. The boundary against duplicating repository truth. Memory compile contract with budget and demotion. Transcript ingest obligations for speaker attribution, confidence, retention, and credentials.
+    triggers: [obsidian, vault, second brain, knowledge base, knowledge note, wiki, wikilink, backlink, capture, ingest, note spec, ai-first, for future agent, frontmatter, freshness, stale, as of, recency, bi-temporal, timeline, supersede, memory compile, memory budget, granola, meeting, transcript, diarization, meeting note, pkm, zettelkasten, para, llm wiki, orphan, index.md, second-brain]
+  knowledge-single-source:
+    path: standards/knowledge-single-source.md
+    description: Full text of the global Knowledge Single Source of Truth section. Vault as source of truth when SECOND_BRAIN_VAULT is set, memory directory compiled from it, memory-write guard, automatic retrieval hooks
+    triggers: [vault, second brain, memory, memory compile, memory file, "MEMORY.md", "SECOND_BRAIN_VAULT"]
+  kotlin:
+    path: standards/kotlin.md
+    description: Kotlin on the JVM. Gradle with the Kotlin DSL, strictness, null handling with Kotlin types, immutability, coroutines, virtual threads, JUnit 5 and Kotest, Spring constructor injection
+    triggers: [kotlin, jvm, gradle, spring, junit, kotest, coroutine, virtual thread, jmh, mockk]
+  language:
+    path: standards/language.md
+    description: Response language enforcement, all output in English regardless of user input language
+    triggers: [language, english, translation, locale]
+  licensing:
+    path: standards/licensing.md
+    description: SPDX-License-Identifier headers, SPDX-FileCopyrightText, license expressions (AND/OR/WITH), REUSE.toml, .license sidecar files, snippet tags, LICENSES/ directory, license compatibility, CI enforcement
+    triggers: [license, spdx, license header, copyright, reuse, sbom, license identifier, licensing, spdx expression, reuse.toml, license compatibility, snippet, copyleft, permissive]
+  living-specs:
+    path: standards/living-specs.md
+    description: Maintain a living, testable statement of current behavior for non-trivial changes. specs/current/ organized by domain, requirements with normative keywords, Given/When/Then scenarios, delta discipline (ADDED/MODIFIED/REMOVED) against the current spec, and a close-out merge owned by /plan archive and reachable from /deliver and /retro. Trivial changes skip per the surgical-edits skip list. Distinct from dated plan folders which record why; living specs record what
+    triggers: [living spec, living specs, behavioral spec, source of truth, requirement, scenario, given/when/then, delta spec, specs/current, archive spec, close-out merge, spec-driven]
+  llm-docs:
+    path: standards/llm-docs.md
+    description: LLM-optimized documentation URLs for 64 technologies, fetch before coding, verify APIs against docs
+    triggers: [docs, documentation, api reference, library, framework, llms.txt]
+  low-latency:
+    path: standards/low-latency.md
+    description: HFT and real-time engineering. Memory hierarchy with TLB and hugepages, mlockall pinning, NUMA allocation policies and pinning, IRQ affinity, NMI and SMI handling, scheduler priority via chrt, software fault elimination. Validation with cyclictest, hwlatdetect, numastat. Pre-production checklist for nanosecond-budget systems.
+    triggers: [hft, high frequency trading, low latency, low-latency, realtime, real-time, real time, numa, hugepages, hugepage, tlb, translation lookaside buffer, mlockall, cyclictest, hwlatdetect, cpu pinning, kernel patch, jitter, nanoseconds, microseconds, soft realtime, hard realtime, scheduler latency, isolcpus, nmi watchdog, smi, c-states, numactl, taskset, numastat, libnuma]
+  machine-agnostic:
+    path: standards/machine-agnostic.md
+    description: Everything committed or published reads the same on any machine. No home path, login, host, local folder or window name, live session id or temp path in tracked files, commit messages or pull request text; the owner's identity only in authorship. Fixtures from real data are renamed, generated reports use relative paths, and a commit-time guard derives the identifiers from the running machine
+    triggers: [machine, agnostic, leak, personal data, home path, hostname, username, fixture, fixtures, real data, window name, session id, absolute path, demo, tape, readme output]
+  markdown-links:
+    path: standards/markdown-links.md
+    description: Every file mention in published markdown is a clickable link to the actual file. Two acceptable forms, exception zones, validator and hook integration, skip-list for test fixtures and command examples
+    triggers: [markdown, md, documentation, readme, link, file reference, file mention, bare path, backlink, doc link]
+  marketing-compliance:
+    path: standards/marketing-compliance.md
+    description: CAN-SPAM + CASL + ePrivacy + LGPD + UK PECR marketing rules. Opt-in vs opt-out per-jurisdiction matrix, one-click unsubscribe pattern, List-Unsubscribe header, identity disclosure, transactional vs marketing distinction, suppression list discipline, soft opt-in conditions
+    triggers: [spam, anti-spam, marketing, newsletter, broadcast, push notification, email campaign, sms, unsubscribe, list-unsubscribe, can-spam, casl, pecr, transactional, soft opt-in]
+  mcp-security:
+    path: standards/mcp-security.md
+    description: MCP server scoping to specific agents, credential isolation, output validation, performance limits of 5-6 active servers
+    triggers: [mcp, mcp server, "mcpServers", tool search, mcp security, mcp scope]
+  memory-supersede:
+    path: standards/memory-supersede.md
+    description: Supersede-not-delete chain for project and feedback memories, frontmatter pointers, chain depth limit, reference memories may be deleted
+    triggers: [memory, supersede, supersedes, superseded_by, auto-memory, memory chain, memory update, memory archive]
+  message-queues:
+    path: standards/message-queues.md
+    description: Topology patterns, message envelope format, consumer patterns, ordering guarantees, DLQ and error handling, backpressure, exactly-once processing, monitoring, testing, platform comparison
+    triggers: [queue, message queue, broker, sqs, rabbitmq, kafka, nats, redis streams, consumer, producer, publisher, subscriber, dlq, dead letter, pub/sub, topic, fanout, outbox, deduplication, consumer lag, prefetch]
+  mobile-development:
+    path: standards/mobile-development.md
+    description: Framework selection, navigation, offline support, performance optimization, push notifications, app store compliance, device matrix testing
+    triggers: [mobile, ios, android, react native, flutter, swift, kotlin, app store, push notification, offline, deep link]
+  monorepo:
+    path: standards/monorepo.md
+    description: pnpm workspaces, Turborepo and Nx task orchestration, workspace protocol, changeset versioning, per-package builds, cache targets
+    triggers: [monorepo, workspace, turborepo, nx, changeset, pnpm workspace, lerna, workspace protocol, mono repo]
+  multi-account-cli:
+    path: standards/multi-account-cli.md
+    description: Cross-cutting per-command safety pattern for multi-account CLIs (gh, docker, kubectl, aws, gcloud, terraform workspace, mise, helm). Detection order, anti-pattern command list, hook coverage, recipe for adding new tools.
+    triggers: [multi-account, account switch, account isolation, docker context, kubectl context, aws profile, gcloud config, terraform workspace, mise, mise use, helm context, gh auth, parallel terminal, global switch, colima profile]
+  no-ai-process-leak:
+    path: standards/no-ai-process-leak.md
+    description: Block phase-N markers, planning-doc references, project planning-folder paths, canvas-region mappings, casual ADR-NNN references, and hyperbole tells (state-of-the-art, 100% faithful) in commit messages, PR descriptions, code comments, and other human-facing artifacts. Enforced by ai-process-leak-blocker.py hook with AI_PROCESS_LEAK_DISABLE parent-shell bypass for editing planning artifacts
+    triggers: [ai process leak, process leak, phase, plan reference, canvas region, hyperbole, state-of-the-art, faithful, planning artifact, commit message leak, pr description leak]
+  no-committed-symlinks:
+    path: standards/no-committed-symlinks.md
+    description: Why a tracked symbolic link breaks Windows checkouts, archives and tools that do not follow links, the replacement for each kind of link (build source lists, include paths, the file's own bytes), how to locate and remove existing links, and what the symlink-commit-blocker hook checks
+    triggers: [symlink, symlinks, symbolic link, ln -s, ln -sf, ln -sfn, "120000", mode 120000, git ls-tree, submodule]
+  normative-keywords:
+    path: standards/normative-keywords.md
+    description: BCP 14 (RFC 2119 + RFC 8174) normative keyword vocabulary for rules, standards, skills, agents, and READMEs. Glossary for must, must not, should, should not, may, never, always with equivalent forms. Lowercase is the default register. Uppercase is opt-in for genuinely critical security, correctness, data-integrity, and irreversibility statements. Single-citation model avoids per-file RFC boilerplate. Composes with writing-precision.md "Eliminate weasel words"
+    triggers: [must, must not, should, should not, shall, may, required, recommended, optional, never, always, normative, keyword, normative keyword, bcp, bcp 14, rfc 2119, rfc 8174, weasel, obligation, requirement]
+  observability:
+    path: standards/observability.md
+    description: Structured logging, metrics naming, distributed tracing, health checks, SLIs/SLOs, alerting, incident response
+    triggers: [logging, metrics, tracing, monitoring, alert, slo, sli, incident, health check, datadog, prometheus]
+  opentelemetry:
+    path: standards/opentelemetry.md
+    description: SDK init order, semantic conventions, composite sampling, Collector deployment, trace-log correlation, W3C Trace Context
+    triggers: [opentelemetry, otel, semantic convention, trace, span, collector, sampling, trace context, w3c]
+  orm-migrations:
+    path: standards/orm-migrations.md
+    description: "Consolidated ORM migrations rule covering Prisma, TypeORM, Drizzle, Sequelize, and MikroORM. Cross-cutting principles (schema-vs-migration parity, schema sync strategy hierarchy with push/sync banned outside dev, idempotent DDL with IF NOT EXISTS, explicit index names, transactional migrations, migration ordering, down-migration semantics, service-layer boundary, no raw SQL from app code, API boundary DTOs, schema completeness with createdAt/updatedAt/deletedAt/companyId/FK indexes, unmanaged objects). Per-ORM sections show exact syntax for parity, index naming, schema completeness, verification (migrate diff, probe migration, drizzle-kit generate, mikro-orm migration:create --dry-run), down migrations, transactions, and raw-query escape hatches. MikroORM-specific: Data Mapper plus Unit of Work, entity discovery via entities and entitiesTs, @mikro-orm/migrations Migrator extension, transactional and allOrNothing wrappers, schema:fresh banned outside dev, EntityManager.fork() per request, soft-delete via @Filter decorator"
+    triggers: [orm, orm migrations, migration, migrations, drift, schema drift, "createdAt", "updatedAt", "deletedAt", "companyId", schema sync, schema completeness, service layer, service-layer boundary, prisma, schema.prisma, "@@index", "@@unique", prisma migrate, migrate diff, migrate dev, migrate deploy, typeorm, type-orm, "@Entity", "@Column", "@Index", "@Unique", "@Check", "@CreateDateColumn", "@UpdateDateColumn", "@DeleteDateColumn", "@ManyToOne", "@OneToMany", data-source, "DataSource", "EntityManager", "QueryRunner", "migration:generate", "migration:run", "migration:revert", "migration:show", synchronize, naming strategy, "NamingStrategy", "createQueryBuilder", "Repository", "InjectRepository", drizzle, drizzle-orm, drizzle-kit, drizzle-kit push, drizzle-kit generate, drizzle-kit migrate, drizzle-kit pull, drizzle-kit drop, "pgTable", "mysqlTable", "sqliteTable", "defineRelations", "uniqueIndex", "$onUpdateFn", "$onUpdate", "defaultNow", drizzle.config, __drizzle_migrations, _meta/_journal, sequelize, sequelize-cli, sequelize-typescript, umzug, "Model.init", sequelize.define, "queryInterface", "addColumn", "removeColumn", "addIndex", "removeIndex", "createTable", "dropTable", "belongsTo", "hasMany", "hasOne", "belongsToMany", paranoid, "SequelizeStorage", "sync({ force", "sync({ alter", "DataTypes", mikro-orm, "@mikro-orm/core", "@mikro-orm/migrations", "@mikro-orm/postgresql", "@mikro-orm/mysql", "@mikro-orm/sqlite", "@mikro-orm/mongodb", "MikroORM.init", entities, "entitiesTs", "schema:fresh", "schema:update", "schema:create", "migration:create", "migration:up", "migration:down", "Migrator", "Data Mapper", "Unit of Work", "@Filter", "@Property", "@PrimaryKey", "@Entity", "RequestContext", em.fork, "em.persistAndFlush"]
+  performance:
+    path: standards/performance.md
+    description: Core Web Vitals budgets, API latency targets, database query limits, JS and CSS bundle budgets, image optimization, DOM rendering rules
+    triggers: [performance, lcp, inp, cls, core web vitals, bundle size, latency, p50, p95, p99, image, dom, reflow, lighthouse, bundle, frontend perf]
+  performance-budgets:
+    path: standards/performance-budgets.md
+    description: Core Web Vitals targets, resource budgets for JS and CSS and images, CI alerts at 80% threshold, code splitting, fetchpriority
+    triggers: [performance budget, resource budget, bundle budget, page weight, code splitting, fetchpriority, scheduler.yield]
+  postgresql:
+    path: standards/postgresql.md
+    description: PostgreSQL-specific guidance, connection pools, transactions and isolation, indexes, vacuum and bloat, JSONB, replication, extensions
+    triggers: [postgres, postgresql, pgbouncer, pg_repack, pg_stat_statements, jsonb, vacuum, autovacuum, replication, pgcrypto, pg_trgm]
+  pr-comment-channels:
+    path: standards/pr-comment-channels.md
+    description: Every comment channel on a GitHub PR. Inline threads, review bodies, PR-level conversation, commit comments. Canonical fetch queries, terminal-state definitions per channel, completeness cross-check. Inline-only sweeps are the bug this prevents.
+    triggers: [pr comment, review comment, top comment, top-level comment, inline comment, conversation comment, commit comment, review body, review thread, unresolved, resolve thread, respond, reply to pr, address comments, reviewer feedback, comment channel, "isResolved", "isMinimized", "reviewThreads", discussions, individual_note]
+  pr-comment-discipline:
+    path: standards/pr-comment-discipline.md
+    description: The only comment published on a pull request is a reply inside a thread a person opened. No review summary body, no conversation comment, no commit-comment reply, no reply of any length to a bot, and a new inline thread only on someone else's pull request. Bot threads are read, fixed when the finding is real, then resolved or minimized in silence. Replies are polite and direct with a four-sentence ceiling, no restatement, no closing offer. A problem that can be fixed in the open change is fixed there, never recorded as a ticket or a follow-up
+    triggers: [pr comment, pull request comment, review comment, review body, summary comment, top-level comment, conversation comment, commit comment, inline comment, unresolved thread, done state, reply, reply to pr, respond, address comments, reviewer feedback, resolve thread, minimize, bot, bot thread, follow-up, follow up, ticket, issue, defer, deferral, separate pr, gh pr comment, voice, register, ceiling]
+  pre-flight:
+    path: standards/pre-flight.md
+    description: Pre-implementation verification gates for duplicates, architecture fit, interface verification, scope agreement
+    triggers: [planning, pre-flight, scope, interface, duplicate, architecture fit]
+  print-design:
+    path: standards/print-design.md
+    description: Everything a project must get right when its output is printed. Never carrying meaning in colour alone, measured palettes held to WCAG contrast plus CIE difference under protanopia, deuteranopia and tritanopia, greyscale survival, bleed and safe area and gutter and corner crop marks, the gang-up sheet against the one-piece-per-page shop file, defending against print dialogs that scale, type floors and wrapping on paper, resolution and CMYK and rich black, barcodes drawn as vectors at an explicit module width and verified by decoding the rendered page.
+    triggers: [print, printing, printable, printer, print shop, printing house, pdf, pdf export, bleed, crop marks, trim marks, cut marks, safe area, gutter, imposition, guillotine, cmyk, rich black, dpi, 300 dpi, a4, letter, card, cards, trading card, business card, label, sticker, ticket, certificate, poster, flyer, brochure, leaflet, booklet, barcode, ean, qr code, data matrix, quiet zone, module width, greyscale, grayscale, black and white, colour blind, color blind, deuteranopia, protanopia, tritanopia, colour palette, color palette, reportlab, weasyprint, paged media, "@page", print stylesheet]
+  privacy:
+    path: standards/privacy.md
+    description: Data minimization, retention policies, right to erasure, consent recording, audit trail, pseudonymization, GDPR and LGPD compliance
+    triggers: [privacy, gdpr, lgpd, ccpa, retention, erasure, consent, pseudonymization, personal data, pii]
+  privacy-defaults:
+    path: standards/privacy-defaults.md
+    description: GDPR-grade privacy by default across all jurisdictions. Lawful basis, opt-in consent, 30-day DSAR, 72h breach notification, 24-month retention default, DPO designation, DPIA triggers, SCCs/BCRs for transfers, sensitive data union, ADM right to explanation. Forbidden patterns (soft delete for erasure, bundled consent, pre-ticked boxes, PII in logs/URLs).
+    triggers: [privacy, personal data, gdpr, lgpd, ccpa, cpra, pipeda, lfpdpp, dsar, dpia, dpo, consent, retention, erasure, breach notification, pseudonymization, sensitive data, anonymization, lawful basis, data subject, data minimization, signup, sign up, sign-up, registration, register, create account, user account, profile, user data, contact form]
+  privacy-engineering:
+    path: standards/privacy-engineering.md
+    description: Pseudonymization, data retention automation, right to erasure, consent management, dark pattern avoidance, privacy impact assessment
+    triggers: [pseudonymization, data retention, right to erasure, consent, dark pattern, privacy impact, dsar, data subject]
+  project-glossary:
+    path: standards/project-glossary.md
+    description: Per-project domain glossary convention. GLOSSARY.md at root for single-context repos, GLOSSARY-INDEX.md plus per-context files for multi-context repos. Lazy creation, one-or-two-sentence definitions, Avoid clauses for rejected synonyms. Loaded by interview-me, tdd, module-audit, zoom-out, onboard.
+    triggers: [glossary, domain glossary, ubiquitous language, domain vocabulary, project glossary, shared language, domain terms, context map, bounded context]
+  project-workspace:
+    path: standards/project-workspace.md
+    description: Per-repository local workspace for the user's working material, never committed. Root resolution table with the docs/ to .work/ fallback when the project owns docs/, sticky ownership through a marker line in .git/info/exclude, layout, PROMPT.md required sections and template, README as single source of truth, enforcement at session start, stop, and staging by project-workspace.py with PROJECT_WORKSPACE_DISABLE parent-shell bypass
+    triggers: [workspace, docs/, "PROMPT.md", continuation prompt, handoff, resume, new session, session handoff, ssot, single source of truth, readme, gitignore, info/exclude, ".work"]
+  python:
+    path: standards/python.md
+    description: Python 2026 tooling stack (uv, ruff, pyright, mypy strict or ty, pytest with auto async mode), src project layout, full type hints with Protocol-based structural subtyping, no Any, frozen dataclasses with slots for immutability parity with TypeScript readonly rules, Pydantic v2 validation at boundaries, asyncio with TaskGroup, structured logging, common pitfalls
+    triggers: [python, py, py3, python3, uv, uv.lock, uv add, uv sync, uv run, ruff, ruff check, ruff format, mypy, mypy strict, pyright, ty type checker, pyrefly, pytest, pytest-asyncio, asyncio_mode, pyproject, pyproject.toml, asyncio, "asyncio.TaskGroup", anyio, pydantic, pydantic v2, fastapi, django, flask, sqlalchemy, src layout, dataclass, "frozen=True", "slots=True", "Protocol", "TypeGuard", "TypeIs", "ParamSpec", "Self", "LiteralString", hypothesis, faker, structlog]
+  railway-oriented-programming:
+    path: standards/railway-oriented-programming.md
+    description: Result type composition with map, flatMap, error accumulation, pipe/flow, neverthrow, Effect, and boundary conversion
+    triggers: [railway, result type, neverthrow, effect, "andThen", "flatMap", error accumulation, result chaining, functional error, typed errors, result monad]
+  redis:
+    path: standards/redis.md
+    description: Redis atomic operations (Lua scripts, MULTI/EXEC), key design, TTL management, connection management, pub/sub, non-critical fallback patterns
+    triggers: [redis, incrby, expire, lua, pub/sub, publish, subscribe, ttl, redis key, volume, counter, rate limit]
+  relay-not-source:
+    path: standards/relay-not-source.md
+    description: A subagent report, search snippet, summarized tool result, prior-session summary, memory note, or other model's answer is a relay and not a source. Relays garble the citation coordinate, the line number, timestamp, ticket id, file path, or version, and not only the content, so a well-formed specific claim can be wrong while reading as correct. Positive control before publishing any specific, citation of the source rather than the relay, and briefing subagents to return re-checkable coordinates
+    triggers: [subagent, agent, relay, delegate, delegation, agent report, citation, cite, quote, coordinate, "file:line", timestamp, ticket id, snippet, summary, compaction, search result, secondhand, second-hand, verify citation]
+  repo-analysis:
+    path: standards/repo-analysis.md
+    description: Clone external repos to a temp directory for analysis instead of fetching files through the GitHub API. Forbids per-file API reads when more than two source files are needed, defines a mandatory mktemp + shallow-clone workflow, lists carve-outs (issues, PRs, single README probe, cross-repo search), and briefs subagents to use Read/Grep/Glob against the clone path
+    triggers: [repo analysis, repository analysis, clone, external repo, gh api contents, raw.githubusercontent, fetch files, read repo, analyze repository, third-party repo, reference repo]
+  resilience:
+    path: standards/resilience.md
+    description: Error classification, retries with backoff, idempotency, deduplication, DLQs, circuit breakers, back pressure, bulkheads
+    triggers: [retry, idempotent, idempotency, idempotency key, circuit breaker, dlq, backpressure, timeout, rate limit, resilience, fault tolerance, deduplication, dedup, dedup key, double-click, double click, webhook, webhook receiver, message handler, queue consumer, scheduled job, cron job, write endpoint, post endpoint, put endpoint, patch endpoint, delete endpoint, mutation, mutating operation, side effect]
+  rule-provenance:
+    path: standards/rule-provenance.md
+    description: A rule's history lives in the private vault, never in the repository. Rule, standard, skill, hook, test and README files state only the current state, with no dates of changes, no quoted instructions, and no project, employer, person, pull request or session behind a change. Promotion threshold of three occurrences before a logged lesson becomes a binding rule, with a single-incident skip for irreversible, silent, or catastrophic failures. Rules state their mechanism inline, written generically. Pruning triggers, with each removal recorded in the vault
+    triggers: [rule, new rule, provenance, promote, promotion, threshold, recurrence, prune, pruning, rule set, speculative, origin, incident, why this rule, stamp]
+  rules-vs-standards:
+    path: standards/rules-vs-standards.md
+    description: Two-tier configuration taxonomy explaining when to add to rules/ (always loaded) vs standards/ (on demand), trigger design, splitting/merging criteria, MCP server triage
+    triggers: [rules, standards, taxonomy, tier, two-tier, on-demand, always-loaded, trigger, mcp triage, config layout, where to put, rule vs standard]
+  rust:
+    path: standards/rust.md
+    description: Rust strictness, ownership and lifetimes, error handling with thiserror and anyhow, async with Tokio, performance, unsafe with SAFETY comments, testing
+    triggers: [rust, cargo, clippy, tokio, anyhow, thiserror, lifetime, ownership, borrow checker, miri]
+  same-turn-persistence:
+    path: standards/same-turn-persistence.md
+    description: A correction produces a file write before the turn that received it ends. Self-caught mistakes carry the same obligation as user-caught ones. The write targets the root behavior pattern rather than the surface event, and is routed to the right surface (memory, rule, repository instruction file, or hook). Paired with an admission bar so mandatory persistence does not inflate the config, asking whether a future session would actually get stuck without the line
+    triggers: [feedback, correction, corrected, you are right, persist, remember, memory, lesson, mistake, same turn, will do better, noted, keep in mind, next time, preference, admission bar]
+  secrets-management:
+    path: standards/secrets-management.md
+    description: Dynamic secrets with TTL rotation, External Secrets Operator, secret scanning, rotation automation, emergency revocation
+    triggers: [vault, infisical, dynamic secret, secret rotation, external secrets, secret scanning, hashicorp, openbao]
+  sectoral-compliance:
+    path: standards/sectoral-compliance.md
+    description: Sector-specific frontend compliance. Health (HIPAA Privacy + Security Rule + GDPR Art. 9 + LGPD sensitive + BAA). Financial (PCI DSS 4.0 client-side scripts + PSD2 SCA + GLBA + BCB 4.658 + Open Finance). Biometric (Illinois BIPA + Texas CUBI + Washington MHMD). Identity/KYC (BSA + AMLD6 + eIDAS 2). Crypto (MiCA + Brazil 14.478). Tax (EU VAT OSS + Wayfair + PIS/COFINS). Whistleblower (EU 2019/1937 + Brazil 13.608)
+    triggers: [hipaa, phi, health, medical, health data, pci, pci dss, payment, card, cardholder, psd2, sca, glba, biometric, bipa, fingerprint, face, voice, kyc, aml, anti-money laundering, identity, eidas, digital identity wallet, crypto, mica, virtual asset, vat, sales tax, wayfair, pis/cofins, whistleblower, banking, bank, financial institution, wallet, account, transfer, transaction, deposit, withdrawal, open banking, open finance, credit card, debit card, insurance, telemedicine, prescription, patient record]
+  security:
+    path: standards/security.md
+    description: Secrets management, auth checklist, encryption, data privacy, audit logging, supply chain security
+    triggers: [security, auth, encryption, secret, password, token, csrf, xss, injection, owasp, certificate, ssl, tls, pentest, penetration, exploit, vulnerability, ssrf, idor, xxe, ssti, rce]
+  session-hygiene:
+    path: standards/session-hygiene.md
+    description: Session naming, checkpoints before risky operations, /rewind for experimentation, multi-session awareness, proactive compaction
+    triggers: [session, checkpoint, rewind, session name, multi-session, session boundary, end of session]
+  shell-and-tools:
+    path: standards/shell-and-tools.md
+    description: Full text of the global External Tools section. Tool installation checks, rate limits, local binaries over Docker, clone over fetch, per-command account selection, agent-browser, alias and PATH implementation traps, zsh special parameters and modifiers and globs, single-quoted heredoc payloads, authoring command-like files with the Write tool
+    triggers: [shell, zsh, bash, alias, heredoc, command -v, glob, no matches found, gh auth token, rate limit, docker, brew, pnpm, external tool, cli]
+  shell-scripting:
+    path: standards/shell-scripting.md
+    description: Writing bash and POSIX sh scripts. Deliberate shebang, strict mode with set -euo pipefail and where set -e does not stop a script, quoting every expansion, mktemp with a cleanup trap, guarded recursive deletes, ShellCheck clean with narrow directives, shfmt from project config, GNU versus BSD tools, bats-core tests
+    triggers: [shell script, bash script, sh script, ".sh", shebang, "#!/usr/bin/env bash", set -e, set -euo pipefail, pipefail, errexit, nounset, shellcheck, shellcheckrc, "SC2086", shfmt, bats, bats-core, trap, mktemp, posix sh, dash, word splitting, quoting]
+  smart-questions:
+    path: standards/smart-questions.md
+    description: Question and report quality across all dialogue directions, self-investigation gate, XY-aware framing, one blocking question format, mandatory recommendation when presenting a choice, ship the question, symptom-first status reports, Tatham bug-report essentials, subagent briefing requirements, FIXED/RESOLVED/DONE loop closure
+    triggers: [question, ask, asking, clarify, clarification, ambiguous, ambiguity, xy problem, xy framing, ship the question, no hello, meta question, bug report, antelope, fingerprint, symptom, status update, error report, reproduction, fixed tag, resolved tag, loop closure, subagent prompt, agent brief, object deviation, recommendation, recommend an option, which do you recommend, option trade-off, pick an option, choice, options]
+  software-complexity:
+    path: standards/software-complexity.md
+    description: Deep reference of design principles drawn from Ousterhout. Reader-judges complexity, incremental design, informal-interface, false abstractions, default-private, hierarchy hiding, six tests for generality, layer-rename test, do-the-right-thing, indexes-and-caches as complexity sinks, five combine-or-split tests, extract subtask vs divide-in-two, long methods may be fine, defensive programming as complexity, fewer exception types, second-design improves first, naming-is-designing, three requirements for consistent conventions, invariants reduce special cases, three obviousness techniques, event-driven invocation context, generic-container tax, cost-of-operations table, critical path design, deep-modules-are-faster, evaluate-trend-against-complexity.
+    triggers: [complexity, philosophy of software design, ousterhout, deep module, shallow module, information hiding, information leakage, overexposure, general purpose, pull complexity downward, layering, design it twice, define errors out, defensive programming, consistency, code obvious, obviousness, event-driven, generic container, critical path, tactical tornado, hard to pick name, hard to describe]
+  sre-practices:
+    path: standards/sre-practices.md
+    description: SLIs from real user metrics, SLOs as operational targets, error budgets, burn rate alerts, change freeze policy, postmortem cadence
+    triggers: [sre, sli, slo, error budget, burn rate, change freeze, site reliability, operational target, availability target]
+  state-machines:
+    path: standards/state-machines.md
+    description: Type state pattern, runtime state machines, transition tables, guard conditions, XState, and testing strategies for stateful workflows
+    triggers: [state machine, state chart, statechart, xstate, transition, workflow, lifecycle, type state, guard condition]
+  surgical-edits:
+    path: standards/surgical-edits.md
+    description: Every changed line traces to the user's request, no adjacent improvements, cleanup boundaries for orphan removal, diff self-test
+    triggers: [edit, surgical, diff, refactor, cleanup, scope creep, adjacent, orphan, dead code]
+  terraform-testing:
+    path: standards/terraform-testing.md
+    description: Terraform built-in test framework with .tftest.hcl files, plan vs apply mode, mock providers, parallel execution, expect_failures, state key isolation
+    triggers: [terraform test, tftest, ".tftest.hcl", terraform mock, terraform plan test, terraform integration test, terraform unit test, hcl test]
+  testing:
+    path: standards/testing.md
+    description: Integration-first philosophy, strict mock policy, labeled Arrange-Act-Assert test structure, three blocks opened by bare marker comments with no other comment in a test, one act per test, fake data generators, deterministic tests, snapshot guidelines, 100% per-file coverage with no exclusion directives, unreachable code treated as a design defect, 100% end-to-end coverage of entry points and scenarios
+    triggers: [test, testing, unit, unit test, mock, coverage, jest, vitest, pytest, fixture, snapshot, e2e, arrange act assert, aaa, test structure, test body, one assertion per test, flaky, flake, test isolation, order-dependent, leftover rows, rerun, "beforeAll", seed data]
+  tone-and-writing:
+    path: standards/tone-and-writing.md
+    description: Full text of the global Tone section. Coworker register, no passive aggression, the banned-phrase list, writing style hard bans, natural writing, timestamps in GMT, instructions for others
+    triggers: [tone, register, banned phrases, writing style, em dash, emoji, passive aggression, natural writing, "tl;dr", timestamps, instructions for others, slack message]
+  topical-compliance:
+    path: standards/topical-compliance.md
+    description: EU DSA notice-and-action + recommender transparency + Art. 25 dark patterns. NetzDG. Brazil LAI + US FOIA + EU Reg. 1049/2001. EU Open Data Directive + US OPEN Government Data Act + Brazil Plano de Dados Abertos. EU Reg. 2024/900 political advertising. Washington MHMD geolocation as sensitive. Content moderation UI, transparency report, public-sector transparency request UI
+    triggers: [dsa, digital services act, netzdg, content moderation, notice and action, transparency report, foia, lai, "lei de acesso \u00e0 informacao", open data, election advertising, political advertising, geolocation]
+  trust-patterns:
+    path: skills/audit/trust-patterns.md
+    description: Indicators of compromise for untrusted projects. Install-time lifecycle hooks, code-level red flags (eval/base64/obfuscation), sensitive file access patterns, exfiltration endpoints (Discord/Telegram/pastebin webhooks), CI/CD attack patterns (pull_request_target plus PR-ref checkout, unpinned actions), editor and tooling auto-run, dependency red flags (typosquats, age, lockfile drift), binary anomalies, and known-malicious package list updated per attack disclosure
+    triggers: [untrusted, malicious code, malware, supply chain, supply-chain attack, exfiltration, exfil, postinstall, preinstall, lifecycle script, typosquat, typo-squat, credential theft, credential stealer, shai-hulud, axios compromise, trapdoor, mini shai-hulud, webhook exfiltration, discord webhook, telegram bot, pastebin payload, sigstore, npm provenance, ignore-scripts, min-release-age, trust scan, safety scan, first-look, take-home, contractor delivery, untrusted package, dependency confusion]
+  twelve-factor:
+    path: standards/twelve-factor.md
+    description: Cloud-native app design across all 12 factors with actionable rules for stateless processes, config, backing services, disposability, and admin processes
+    triggers: [twelve-factor, 12-factor, cloud-native, saas, stateless, port binding, backing service, disposability, admin process, dev-prod parity]
+  typescript-5x:
+    path: standards/typescript-5x.md
+    description: using and await using for resource management, NoInfer, verbatimModuleSyntax, regex syntax checking, inferred type predicates, decorator metadata, isolated declarations, strictness flag adoption, ES2024 to ES2027 built-ins (Set composition, iterator helpers, Object.groupBy, Promise.withResolvers, Promise.try, Array.fromAsync, RegExp.escape, Float16Array, Temporal), and platform-first API selection (URL, URLSearchParams, FormData, AbortSignal.timeout, AbortSignal.any, Promise.allSettled, Promise.any, structuredClone, crypto.randomUUID, TextEncoder, Headers) with the defect class each one removes
+    triggers: [typescript 5, using, await using, "NoInfer", "verbatimModuleSyntax", symbol.dispose, ts 5, typescript pattern, es2024, es2025, es2026, es2027, temporal, groupby, iterator helper, query string, query params, search params, url parsing, form data, form submit, request timeout, abortcontroller, abortsignal, cancel request, deep copy, deep clone, structuredclone, parallel promises, allsettled, web api, platform api, fetch api, http headers, uuid, native api]
+  typescript-immutability:
+    path: standards/typescript-immutability.md
+    description: Immutability rule for TypeScript (no push/pop/sort/splice, readonly ladder), mutation surface covered by mutation-method-blocker hook, DOM/Web API stance, withdrawn Records and Tuples proposal, ES2024+ non-mutating replacements (toSorted, toReversed, with, Set composition, iterator helpers, Object.groupBy), auto-allowed scopes, CI SARIF snippets, Date and Time handling with Temporal
+    triggers: [typescript, ts, tsx, immutable, immutability, mutation, mutating, mutability, readonly, freeze, splice, reverse, pop, shift, unshift, fill, copywithin, map.set, set.add, object.assign, defineproperty, setprototypeof, delete, valtio, jotai, recoil, xstate, solid, nanostores, legendapp, tanstack, effect-ts, temporal, composites, sarif, lsp, language server, vscode-extension, jetbrains-plugin, eslint-plugin, pre-commit, husky, lefthook, biome, "toSorted", "toReversed", "toSpliced", with, "groupBy", "Object.groupBy", "Map.groupBy", "structuredClone", "Records and Tuples", "@js-temporal", date, date-fns, instant, plaindate, plaindatetime, zoneddatetime, duration, url-search-params, urlsearchparams, headers, formdata, angular, angular-signals, qwik, qwik-signals, preact, preact-signals, useformstate, useactionstate, useoptimistic, usereducer, usesyncexternalstore, use server, react server actions, tc39-signals, signal-polyfill, effect-ref, fp-ts, pipe, flow, asynciterator, async iterator, iterator helpers, for-await-push, "Array.fromAsync", "Promise.try", "Promise.withResolvers", "RegExp.escape", "Error.isError", "Atomics.pause", "Float16Array", "Uint8Array.fromBase64", "Uint8Array.fromHex", pipeline-operator, iterator.range, dataview, atomics, sharedarraybuffer, webassembly, wasm, "WebAssembly.Memory.grow", "WebAssembly.Memory.prototype.grow", private field, private-field, "#field", symbol key, symbol-key, static block, static-block, static-initializer, proxy, proxy trap, weakref, weakref-deref, finalizationregistry, codemod, ts-morph, whole-program, confidence, otel, audit-log, perf-budget, allowlist, fix-suggestion, suppression, allow-mutation]
+  typescript-strict:
+    path: standards/typescript-strict.md
+    description: TypeScript compiler strictness (noUncheckedIndexedAccess, exactOptionalPropertyTypes, verbatimModuleSyntax), target/module settings to match runtime, TypeScript 5.x patterns (using/await using, NoInfer, Symbol.dispose), TypeScript 5.8 specifics (erasableSyntaxOnly, stable module node18, granular conditional-branch return checks)
+    triggers: [typescript, ts, tsxconfig, tsconfig, strict, compiler, strictness, "noUncheckedIndexedAccess", "exactOptionalPropertyTypes", "verbatimModuleSyntax", "noPropertyAccessFromIndexSignature", "noFallthroughCasesInSwitch", target, module, "moduleResolution", "@tsconfig/node", using, await using, "Symbol.dispose", "Symbol.asyncDispose", "NoInfer", ts 5, typescript 5, ts 5.8, typescript 5.8, "erasableSyntaxOnly", erasable-syntax-only, module node18]
+  typescript-types:
+    path: standards/typescript-types.md
+    description: TypeScript type construct selection (interface vs type vs enum), discriminated unions with exhaustive matching, branded types for nominal typing, type state pattern for state machine transitions
+    triggers: [typescript, ts, tsx, type, interface, enum, brand, branded, discriminated, discriminated union, type state, as const, satisfies never, nominal, ts-pattern]
+  user-commands-one-line:
+    path: standards/user-commands-one-line.md
+    description: "Commands handed to the user to run go in one safe line: a strict-mode subshell, steps joined with &&, gates that fail by exit code, quoted variables and ${VAR:?} on recursive deletes, and a result the user must judge handed alone before an irreversible change. Enforced by hooks/user-commands-one-line.py, a Stop hook that blocks two or more `! ` command lines, `;` outside strict mode, `|| true`, and unguarded recursive deletes, with USER_COMMANDS_ONE_LINE_DISABLE parent-shell bypass"
+    triggers: [command, commands, run this, "! prefix", bang, one line, single line, handoff, user runs]
+  user-supplied-artifacts:
+    path: standards/user-supplied-artifacts.md
+    description: Implementation guide for artifact identity. Manifest schema with accepted variants, known-bad dumps and provenance, canonicalization per header/archive/multi-track/byte-order concern, verification that reads once and returns a typed problem, the diagnosis table mapping each near-miss to a remedy, lossless repair transforms, per-OS self-service digest commands, patch distribution with BPS/xdelta3/IPS trade-offs, and the four layers that keep the artifact out of git
+    triggers: [artifact manifest, artifacts.manifest.json, expected checksum, verify rom, verify bios, headerless, copier header, ines header, cue sheet, bad dump, overdump, romhack, rom hack, translation patch, patch distribution, soft patching, byte order, known bad]
+  verification:
+    path: standards/verification.md
+    description: Evidence-based completion gates, fresh output required for every claim, no rounding up partial completion
+    triggers: [verify, evidence, complete, done, claim, proof, gate]
+  websocket-realtime:
+    path: standards/websocket-realtime.md
+    description: WebSocket and SSE lifecycle, reconnection with backoff, message envelopes, sequence ordering, deduplication, backpressure, horizontal scaling with pub/sub, security hardening
+    triggers: [websocket, ws, sse, server-sent events, real-time, realtime, socket, pub/sub, heartbeat, ping, pong, reconnect, bidirectional]
+  writing-precision:
+    path: standards/writing-precision.md
+    description: Precision gate for all text output, concrete over abstract, examples over vague instructions, self-test before finalizing
+    triggers: [write, writing, text, prose, message, comment, description, rule, standard, precision, pr description, code comment, error message]
+  zero-downtime-deployments:
+    path: standards/zero-downtime-deployments.md
+    description: Blue-green, canary, rolling deployment strategies, expand-contract database migrations, progressive delivery with feature flags
+    triggers: [blue-green, canary, rolling, zero downtime, expand-contract, progressive delivery, deployment strategy]

@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
 from _lib.hook_warning import emit_warning  # noqa: E402
 
@@ -172,7 +173,7 @@ DETECTED_INTRO = "A read that decides a write, followed by that write:"
 WHY = (
     "Another actor runs between the two statements and takes the same branch, so\n"
     "both callers write. A double-click, a retry, a queue redelivery, or a second\n"
-    "replica is enough. See ~/.claude/standards/concurrency.md, Race Taxonomy."
+    f"replica is enough. See {cited('standards/concurrency.md')}, Race Taxonomy."
 )
 
 FIX = (
@@ -244,7 +245,7 @@ def _block(tool: str, detected: str) -> int:
     print(
         block(
             hook=HOOK_ID,
-            rule_anchor="standards/concurrency.md#race-taxonomy",
+            rule_anchor=f"{cited('standards/concurrency.md#race-taxonomy')}",
             detected=detected,
             why=WHY,
             fix=FIX,

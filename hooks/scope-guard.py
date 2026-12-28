@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import NoReturn
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -203,7 +204,7 @@ def _block_reason(plan_path: Path, target: Path) -> str:
     return (
         f"BLOCKED: editing `{target.name}` which is not listed in the active "
         f"plan `{plan_path}`.\n"
-        f"Rule: ~/.claude/rules/surgical-edits.md.\n"
+        f"Rule: {cited('rules/surgical-edits.md')}.\n"
         f"If this edit is necessary, add its path to the plan in backticks, "
         f"then retry; a retry alone is blocked again. To suppress this gate: set "
         f"SCOPE_GUARD_DISABLE=1."

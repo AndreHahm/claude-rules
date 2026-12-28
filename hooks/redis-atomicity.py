@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -177,7 +178,7 @@ def _collect_findings(items: list[tuple[str, str, str]]) -> list[str]:
 def _block_message(findings: list[str]) -> str:
     return (
         "Blocked: non-atomic Redis sequence detected. "
-        "Rule: ~/.claude/standards/redis.md + checklist-concurrency.md cat 4.\n"
+        f"Rule: {cited('standards/redis.md')} + checklist-concurrency.md cat 4.\n"
         + "\n".join(findings)
         + "\n\nFix:\n"
         "  - Replace `INCRBY` + `EXPIRE` with a Lua script (`eval`) or `SET key val EX seconds` "

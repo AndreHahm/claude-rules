@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
 
 from _lib.audit_log import record as _audit  # noqa: E402
@@ -23,7 +24,7 @@ from _lib.pr_session_ledger import creations, ledger_dir, repeats  # noqa: E402
 
 HOOK_ID = "pr-comment-discipline"
 ENV_VAR = "PR_COMMENT_DISCIPLINE_DISABLE"
-RULE_ANCHOR = "~/.claude/rules/pr-comment-discipline.md"
+RULE_ANCHOR = f"{cited('rules/pr-comment-discipline.md')}"
 
 PR_COMMENT = re.compile(r"\bgh\s+pr\s+comment\b")
 PR_REVIEW = re.compile(r"\bgh\s+pr\s+review\b")

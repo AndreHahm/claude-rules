@@ -7,8 +7,14 @@
     "name": "AndreHahm",
     "url": "https://github.com/AndreHahm"
   },
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "github.com",
+      "api.github.com"
+    ]
+  },
   "metadata": {
-    "status": "skeleton",
     "rules": [
       "rules/docker-dependencies.md"
     ],

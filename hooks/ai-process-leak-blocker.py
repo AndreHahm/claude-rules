@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -233,7 +234,7 @@ from _lib.hook_profile import should_run  # noqa: E402
 
 BLOCK_HEADER = (
     "Blocked: AI process language detected in artifact that other engineers will read.\n"
-    "Rule: ~/.claude/CLAUDE.md and feedback memory 'no AI process leak in commits/PRs/code'.\n\n"
+    f"Rule: {cited('CLAUDE.md')} and feedback memory 'no AI process leak in commits/PRs/code'.\n\n"
 )
 BLOCK_FOOTER = (
     "\n\nFix: rewrite as if a human engineer wrote it. State what changed and why,\n"

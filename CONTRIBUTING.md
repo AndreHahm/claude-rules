@@ -43,10 +43,16 @@ That expands to:
 | `make mutation-scan` | the in-place mutation scan CI runs over every tracked JS and TS file |
 | `make lint` | ruff, actionlint, yamllint, zizmor, markdownlint, lint-skills, ShellCheck over the setup scripts |
 | `make typecheck` | mypy --strict |
-| `make validate` | `make validate-structure`, which parses every tracked JSON file and the rule index, checks the index paths and unclosed code fences, then every gating `validate-*` script under [`.github/scripts/`](.github/scripts). [`validate-clarity.py`](.github/scripts/validate-clarity.py) is advisory, always exits 0, and runs by hand |
+| `make validate` | `make validate-structure`, which parses every tracked JSON file and the rule index, checks the index paths and unclosed code fences, then the plugin pack checks `make plugins-check` and `make plugins-validate`, then every gating `validate-*` script under [`.github/scripts/`](.github/scripts). [`validate-clarity.py`](.github/scripts/validate-clarity.py) is advisory, always exits 0, and runs by hand |
 
 Run `make format` before `make lint` if the formatter complains. Individual
 targets are listed by `make help`.
+
+The packs under [`plugins/`](plugins/) are generated copies. After changing a
+rule, standard, hook, skill or agent, or the `metadata` lists in a pack's
+`.claude-plugin/plugin.json`, run `make plugins` and commit the regenerated
+packs with the change. `make plugins-check` fails while a pack is stale.
+[`plugins/README.md`](plugins/README.md) explains what the generator copies.
 
 CI runs the suite in four shards balanced by
 [`.test_durations`](.test_durations). After adding or removing many tests,

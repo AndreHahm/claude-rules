@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import bypass_command, cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -130,14 +131,14 @@ def _findings(items: list[tuple[str, str, str]]) -> list[str]:
 def _report(tool: str, findings: list[str]) -> int:
     print(
         "Blocked: console.* calls in production code. "
-        'Rule: ~/.claude/standards/code-style.md "Fundamentals".\n'
+        f'Rule: {cited("standards/code-style.md")} "Fundamentals".\n'
         + "\n".join(findings)
         + "\n\nFix: use the project's structured logger (Pino, Winston, @repo/logger, etc.). "
         "console is allowed only in tests, scripts, and Next.js error boundaries.\n"
         "Third-party tool directives are honored: @ts-expect-error, and an "
         "eslint-disable that names no rule or names no-console.\n"
         "Bypass (one-off, rare): set CONSOLE_LOG_DISABLE=1, or register a TTL-bound "
-        "pass with `python3 ~/.claude/scripts/bypass.py set console-log-blocker`.",
+        f"pass with `{bypass_command()} set console-log-blocker`.",
         file=sys.stderr,
     )
     _audit(

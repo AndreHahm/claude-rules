@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.edit_resolution import payload_fragments  # noqa: E402
@@ -31,7 +32,7 @@ GUIDANCE = (
     "\n\nThis repository is public. Rewrite the text so it names no employer, "
     "colleague, client, private project, or personal detail: describe the "
     "mechanism generically. The history behind a rule belongs in the vault, per "
-    "~/.claude/standards/rule-provenance.md. The denylist lives in the vault at "
+    f"{cited('standards/rule-provenance.md')}. The denylist lives in the vault at "
     f"{VAULT_TERMS}. Bypass once with {BYPASS_ENV}=1 in the parent shell."
 )
 

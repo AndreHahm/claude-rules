@@ -63,6 +63,49 @@ def test_accepts_a_hook_citing_an_existing_rule_file(
     assert errors == []
 
 
+def test_reports_a_misspelled_resolver_citation(
+    cross_refs: ModuleType, tmp_path: Path, faker: Faker
+) -> None:
+    # Arrange
+    write(tmp_path, "standards/testing.md", f"# {faker.word()}\n")
+    write(
+        tmp_path,
+        "hooks/_lib/guard_text.py",
+        'A = cited("standards/testing.md#deterministic-tests")\n'
+        "B = cited('standards/tsting.md')\n"
+        "C = cited(NAME)\n"
+        "D = other('standards/absent.md')\n",
+    )
+
+    # Act
+    errors = cross_refs.find_missing_hook_citations(str(tmp_path))
+
+    # Assert
+    assert errors == [
+        "hooks/_lib/guard_text.py cites ~/.claude/standards/tsting.md, which does not exist"
+    ]
+
+
+def test_reports_a_message_bundle_citing_a_missing_rule(
+    cross_refs: ModuleType, tmp_path: Path, faker: Faker
+) -> None:
+    # Arrange
+    write(tmp_path, "rules/code-style.md", f"# {faker.word()}\n")
+    write(
+        tmp_path,
+        "hooks/i18n/en.json",
+        '{"a": "Rule: {rule_root}/rules/code-style.md", "b": "{rule_root}/rules/gone.md"}\n',
+    )
+
+    # Act
+    errors = cross_refs.find_missing_hook_citations(str(tmp_path))
+
+    # Assert
+    assert errors == [
+        "hooks/i18n/en.json cites ~/.claude/rules/gone.md, which does not exist"
+    ]
+
+
 def test_reports_a_slash_reference_to_a_skill_that_does_not_exist(
     cross_refs: ModuleType, tmp_path: Path, faker: Faker
 ) -> None:

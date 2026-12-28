@@ -7,6 +7,7 @@ import sys
 from dataclasses import dataclass
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -269,7 +270,7 @@ def _report(tool_name: str, path: str, findings: list[tuple[int, str]]) -> int:
     )
 
     print(
-        "Blocked: accessibility violations detected. Rule: ~/.claude/rules/accessibility-defaults.md\n"
+        f"Blocked: accessibility violations detected. Rule: {cited('rules/accessibility-defaults.md')}\n"
         f"\n{bullet_lines}{extra}\n\n"
         "Fix the patterns above, or suppress one line with an eslint-disable-next-line directive naming the matching jsx-a11y rule. Bypass: ACCESSIBILITY_CHECKS_DISABLE=1 in the parent shell.",
         file=sys.stderr,

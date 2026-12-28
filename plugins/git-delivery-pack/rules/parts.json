@@ -1,0 +1,12 @@
+{
+  "parts": {
+    "1": [
+      "rules/git-workflow.md",
+      "rules/pr-comment-discipline.md",
+      "rules/ai-review-convergence.md"
+    ],
+    "2": [
+      "rules/no-committed-symlinks.md"
+    ]
+  }
+}

@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as audit  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
@@ -54,7 +55,7 @@ def main() -> int:
     print(
         block(
             hook=HOOK,
-            rule_anchor="standards/shell-and-tools.md",
+            rule_anchor=f"{cited('standards/shell-and-tools.md')}",
             detected="\n".join(found),
             why=WHY,
             fix=FIX,

@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
 
 from _lib.audit_log import record as _audit  # noqa: E402
@@ -29,7 +30,7 @@ from _lib.ai_slop_detectors import CONTEXT_EXCLUSIONS, DETECTORS  # noqa: E402
 
 HOOK_ID = "ai-slop-blocker"
 ENV_VAR = "AI_SLOP_DISABLE"
-RULE_ANCHOR = "~/.claude/rules/anti-slop.md"
+RULE_ANCHOR = f"{cited('rules/anti-slop.md')}"
 
 PUBLISHING_BASH_PATTERNS = [
     re.compile(r"\bgh\s+(?:pr|issue|api|release|gist)\b"),
@@ -276,7 +277,7 @@ RENDER_WHY = (
     "reports it, so the defect reaches the reader and is attributed to the "
     "author's judgment. The phrase blocklist in CLAUDE.md catches vocabulary; "
     "these are the grammatical and rhetorical shapes that survive paraphrase.\n"
-    "Rule: ~/.claude/rules/anti-slop.md"
+    f"Rule: {cited('rules/anti-slop.md')}"
 )
 
 RENDER_FIX_TAIL = (

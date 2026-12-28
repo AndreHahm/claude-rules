@@ -1,0 +1,425 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_rules.py",
+              "1"
+            ]
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "prisma-raw-sql-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "prisma-raw-sql-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "console-log-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "console-log-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "mutation-method-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "mutation-method-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "as-any-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "as-any-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "migration-idempotency.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "migration-idempotency.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "prisma-schema-sync.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "prisma-schema-sync.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "typeorm-schema-sync.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "typeorm-schema-sync.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "typeorm-raw-sql-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "typeorm-raw-sql-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "drizzle-schema-sync.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "drizzle-schema-sync.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Bash",
+              "drizzle-schema-sync.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "drizzle-raw-sql-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "drizzle-raw-sql-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "sequelize-schema-sync.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "sequelize-schema-sync.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "sequelize-raw-sql-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "sequelize-raw-sql-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "redis-atomicity.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "redis-atomicity.py"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

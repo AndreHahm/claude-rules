@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Final
 
+from .config_root import PACK_BYPASS, bypass_command
+
 DECISION_VERBS: Final[frozenset[str]] = frozenset(
     {"STOP-AND-ASK", "FIX-AND-RETRY", "BYPASS-ONCE", "BYPASS-WITH-REASON"}
 )
@@ -36,7 +38,7 @@ def _bypass_block(hook: str, bypass_when: str, env_var: str, safety: str | None)
     return (
         f"{bypass_when}\n"
         f"env: {env_var}=1 (parent shell)\n"
-        f'file: python scripts/bypass.py set {hook} --ttl 600 --reason "<why>"\n'
+        f'file: {bypass_command()} set {hook} --ttl 600 --reason "<why>"\n'
         f"safety: {safety_line}"
     )
 
@@ -90,6 +92,7 @@ def warn(
 
 _DECISION_MARKER: Final = "Decision guidance for Claude:"
 _BYPASS_MARKER: Final = "If the rule does not apply here:"
+_FILE_CHANNEL_MARKERS: Final = ("file:", "scripts/bypass.py", PACK_BYPASS)
 
 
 def _order_issues(message: str) -> list[str]:
@@ -128,7 +131,7 @@ def _bypass_issues(message: str, decision_pos: int) -> list[str]:
     issues: list[str] = []
     if "env:" not in block_body and "_DISABLE" not in block_body:
         issues.append("bypass section is missing the env-var channel reference")
-    if "file:" not in block_body and "scripts/bypass.py" not in block_body:
+    if not any(marker in block_body for marker in _FILE_CHANNEL_MARKERS):
         issues.append("bypass section is missing the file-registry channel reference")
     return issues
 

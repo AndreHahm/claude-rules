@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "1": [
+      "rules/knowledge-notes.md",
+      "rules/memory-supersede.md",
+      "rules/project-glossary.md"
+    ]
+  }
+}

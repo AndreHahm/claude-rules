@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _lib.config_root import cited  # noqa: E402
 from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
 
 from _lib.bypass import is_bypassed  # noqa: E402
@@ -242,7 +243,7 @@ def _detected(offenders: list[tuple[str, str]]) -> str:
 def _block_message(offenders: list[tuple[str, str]]) -> str:
     return _block(
         hook=HOOK_NAME,
-        rule_anchor="standards/artifact-identity.md (Never Become a Distribution Channel)",
+        rule_anchor=f"{cited('standards/artifact-identity.md')} (Never Become a Distribution Channel)",
         detected=_detected(offenders),
         why=(
             "The project requires this file but may not distribute it. The user "

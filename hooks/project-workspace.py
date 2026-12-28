@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.shell_segments import (  # noqa: E402
     CODE_INTERPRETERS,
     DATA_SINKS,
@@ -250,7 +251,7 @@ def _stage_reason(root: str) -> str:
     return (
         f"BLOCKED: this forced add would stage the local workspace `{root}`.\n"
         f"The workspace holds working material and PROMPT.md and is never committed.\n"
-        f"Rule: ~/.claude/rules/project-workspace.md.\n"
+        f"Rule: {cited('rules/project-workspace.md')}.\n"
         f"Fix: name the project paths explicitly, without `{root}`.\n"
         f"Bypass (one-off): PROJECT_WORKSPACE_DISABLE=1 in the parent shell."
     )
@@ -267,7 +268,7 @@ def _prompt_reason(paths: list[str]) -> str:
         f"BLOCKED: this would put {', '.join(paths)} under version control.\n"
         f"PROMPT.md is the local session hand-off and is never committed, in any "
         f"repository, at any depth.\n"
-        f"Rule: ~/.claude/rules/project-workspace.md.\n"
+        f"Rule: {cited('rules/project-workspace.md')}.\n"
         f"Fix: leave PROMPT.md out of the add or commit; `git rm --cached <path>` "
         f"stops tracking one that is already committed.\n"
         f"Bypass (one-off): PROJECT_WORKSPACE_DISABLE=1 in the parent shell."
@@ -339,7 +340,7 @@ def handle_start(cwd: Path) -> int:
 def _stop_reason(root: str) -> str:
     return (
         f"{root}/PROMPT.md is over four hours old and older than the newest change here. "
-        f"Rewrite it before ending the turn, per ~/.claude/standards/project-workspace.md: "
+        f"Rewrite it before ending the turn, per {cited('standards/project-workspace.md')}: "
         f"what the project is with a pointer to the README, what to read first, the hard "
         f"constraints, a dated state, the numbered next steps, and what was decided against. "
         f"It must be pasteable into a new session with no other context."

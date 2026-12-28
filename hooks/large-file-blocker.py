@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _lib.config_root import cited  # noqa: E402
 from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
 
 from _lib.bypass import is_bypassed  # noqa: E402
@@ -128,7 +129,7 @@ def _block_message(offenders: list[tuple[str, int]]) -> str:
     )
     return _block(
         hook=HOOK_NAME,
-        rule_anchor="standards/git-workflow.md (Ignored Artifacts)",
+        rule_anchor=f"{cited('standards/git-workflow.md')} (Ignored Artifacts)",
         detected=detected,
         why="Large binaries in git history bloat clones, slow CI, and waste storage forever.",
         fix=(

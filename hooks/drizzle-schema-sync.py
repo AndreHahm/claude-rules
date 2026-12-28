@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -171,7 +172,7 @@ def _all_findings(items: list[tuple[str, str, str, str]]) -> list[str]:
 def _report(tool: str, all_findings: list[str]) -> int:
     print(
         "Blocked: Drizzle schema-sync defect. "
-        "Rule: ~/.claude/rules/lang/orm-migrations.md.\n"
+        f"Rule: {cited('rules/lang/orm-migrations.md')}.\n"
         + "\n".join(all_findings)
         + "\n\nFix: replace `drizzle-kit push` with `drizzle-kit generate` + "
         "`drizzle-kit migrate` for any environment other than local dev. "

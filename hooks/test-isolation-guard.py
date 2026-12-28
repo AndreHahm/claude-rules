@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.guard_runner import Edit, Finding, GuardSpec, run_guard  # noqa: E402
 from _lib.isolation_detectors import applies_to, find  # noqa: E402
 
@@ -15,7 +16,7 @@ WHY = (
     "whatever a crashed run left behind. A whole-table write or read, a row shared\n"
     "from beforeAll, a fixed wait, a wall-clock budget or a retry makes the result\n"
     "depend on what else ran and how fast the runner was. See\n"
-    "~/.claude/standards/testing.md, Data Ownership and Deterministic Tests."
+    f"{cited('standards/testing.md')}, Data Ownership and Deterministic Tests."
 )
 
 FIX = (
@@ -40,7 +41,7 @@ def _find(edit: Edit) -> tuple[Finding, ...]:
 SPEC = GuardSpec(
     hook_id="test-isolation-guard",
     env_disable="TEST_ISOLATION_DISABLE",
-    rule_anchor="standards/testing.md#data-ownership-strict",
+    rule_anchor=f"{cited('standards/testing.md#data-ownership-strict')}",
     intro="Test code that depends on other tests, on order, or on runner speed:",
     why=WHY,
     fix=FIX,

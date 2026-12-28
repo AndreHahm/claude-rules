@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.cli_invocations import ASSIGNMENT, PREFIX_WORDS, asks_for_help, segments  # noqa: E402
@@ -39,7 +40,7 @@ WHY = (
 FIX = (
     "  1. Read the failure: `gh run view <run-id> --log-failed`.\n"
     "  2. A failing test is a defect: reproduce it under load, fix it in this change,\n"
-    "     per ~/.claude/standards/testing.md, Deterministic Tests.\n"
+    f"     per {cited('standards/testing.md')}, Deterministic Tests.\n"
     "  3. A runner problem, such as a lost runner, a cancellation, a registry outage\n"
     "     or the spending limit, may rerun with the cause named inline:\n"
     "     CI_RERUN_REASON='runner lost communication' gh run rerun <run-id> --failed"
@@ -83,7 +84,7 @@ def named_runner_cause(command: str) -> bool:
 def _message(command: str) -> str:
     return block(
         hook=HOOK,
-        rule_anchor="standards/testing.md#deterministic-tests",
+        rule_anchor=f"{cited('standards/testing.md#deterministic-tests')}",
         detected=f"A CI rerun without a named runner cause:\n  {command[:200]}",
         why=WHY,
         fix=FIX,

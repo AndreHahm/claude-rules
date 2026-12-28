@@ -1,6 +1,6 @@
 {
   "locale": "de",
-  "blocked_header": "Blockiert: In-place-Mutation erkannt. Regel: ~/.claude/rules/code-style.md \"Immutability\".",
+  "blocked_header": "Blockiert: In-place-Mutation erkannt. Regel: {rule_root}/rules/code-style.md \"Immutability\".",
   "fix_references_header": "Referenzen zur Korrektur:",
   "fix_references": [
     "Arrays: arr.toSorted / toReversed / toSpliced / with (ES2023) oder Spread.",

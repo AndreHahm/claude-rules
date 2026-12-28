@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.project_scope import walk_up  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
@@ -263,7 +264,7 @@ from _lib.hook_profile import should_run  # noqa: E402
 
 BLOCK_MESSAGE_HEAD = (
     "Blocked: Prisma migration is out of sync with schema.prisma. "
-    "Rule: ~/.claude/rules/lang/orm-migrations.md.\n"
+    f"Rule: {cited('rules/lang/orm-migrations.md')}.\n"
 )
 BLOCK_MESSAGE_TAIL = (
     '\n\nFix: every CREATE INDEX needs @@index(..., map: "<name>") on the model. '

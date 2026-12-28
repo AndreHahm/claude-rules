@@ -69,3 +69,32 @@ def test_the_script_runs_the_benchmark_at_its_threshold(bench, monkeypatch):
     # Assert
     assert (exit_info.value.code, calls) == (1, [bench.bench_argv("0")])
     assert calls[0][-2:] == ["--threshold-ms", "0"]
+
+
+@pytest.mark.parametrize(("overhead", "expected"), [(4.0, 0), (25.0, 0), (25.1, 1)])
+def test_the_launcher_gate_fails_only_over_its_budget(
+    bench, capsys, overhead, expected
+):
+    # Arrange
+    budget = bench.LAUNCHER_BUDGET_MS
+
+    # Act
+    code = bench.launcher_gate(overhead, budget)
+
+    # Assert
+    assert code == expected
+    assert capsys.readouterr().out.startswith(
+        f"pack launcher overhead: {overhead:.1f} ms"
+    )
+
+
+def test_the_launcher_overhead_is_measured_on_a_real_hook(bench, tmp_path, monkeypatch):
+    # Arrange
+    monkeypatch.setattr(bench.tempfile, "tempdir", str(tmp_path))
+
+    # Act
+    overhead = bench.launcher_overhead_ms(iterations=1)
+
+    # Assert
+    assert isinstance(overhead, float)
+    assert list(tmp_path.iterdir()) == []

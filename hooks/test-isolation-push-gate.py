@@ -10,6 +10,7 @@ from collections.abc import Mapping
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _lib.audit_log import record as _audit  # noqa: E402
+from _lib.config_root import cited, tool_command  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
 from _lib.hook_profile import should_run  # noqa: E402
@@ -26,7 +27,7 @@ from _lib.isolation_proof import (  # noqa: E402
 HOOK = "test-isolation-push-gate"
 ENV_DISABLE = "TEST_ISOLATION_PROOF_DISABLE"
 GIT_TIMEOUT_S = 30
-PROOF_TOOL = "~/.claude/tools/test-isolation-proof.py"
+PROOF_COMMAND = tool_command("test-isolation-proof")
 
 WHY = (
     "A test that passes once on the author's machine can still depend on order, on\n"
@@ -108,13 +109,13 @@ def findings(push: PushInvocation) -> list[str]:
 def _message(found: list[str]) -> str:
     return block(
         hook=HOOK,
-        rule_anchor="standards/testing.md#deterministic-tests",
+        rule_anchor=cited("standards/testing.md#deterministic-tests"),
         detected="Changed test files with no proof for their current content:\n"
         + "\n".join(f"  {line}" for line in found),
         why=WHY,
         fix=(
             f"  Run the proof from the folder the runner starts in, then push again:\n"
-            f"  python3 {PROOF_TOOL} --cwd <package dir> [--command '<runner command>'] <test files>\n"
+            f"  {PROOF_COMMAND} --cwd <package dir> [--command '<runner command>'] <test files>\n"
             "  Fix every mode it reports as FAIL; a failing mode is a test defect.\n"
             "  Any runner works: pass --runner other --command '<runner command>' when it is not detected.\n"
             "  On a busy machine, --budget <seconds> bounds the run; modes it does not reach are recorded as not run.\n"

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from .config_root import cited
 from .mutation_detectors_core import Match
 from .mutation_fix_lookup import tc39_stage_filter
 from .mutation_scan_helpers import (
@@ -70,7 +71,7 @@ _DELETE_FIX = (
 _GLOBAL_FIX = (
     "Mutating `globalThis`, `window`, `process.env`, or similar global objects is module-scope "
     "side effect. Use a typed module export or a configuration object passed by argument. "
-    'Rule: ~/.claude/standards/code-style.md "Fundamentals".'
+    f'Rule: {cited("standards/code-style.md")} "Fundamentals".'
 )
 _ASYNC_ITERATOR_FIX = (
     "AsyncIterator `.return()` and `.throw()` terminate the iterator "

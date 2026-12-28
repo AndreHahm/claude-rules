@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -386,7 +387,7 @@ def _block(command: str, findings: list[str]) -> int:
         "the corrected document alongside the change.\n"
         "Historical records (changelogs, ADRs, specs) are exempt and were "
         "already skipped.\n"
-        "Rule: rules/doc-truth.md\n"
+        f"Rule: {cited('rules/doc-truth.md')}\n"
         "Bypass for a genuine false positive: export DOC_SYNC_DISABLE=1\n"
     )
     _audit(

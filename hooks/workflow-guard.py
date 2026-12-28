@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.guard_runner import Edit, Finding, GuardSpec, run_guard  # noqa: E402
 from _lib.workflow_rules import find, is_workflow  # noqa: E402
 
@@ -48,7 +49,7 @@ def _find(edit: Edit) -> tuple[Finding, ...]:
 SPEC = GuardSpec(
     hook_id="workflow-guard",
     env_disable="WORKFLOW_GUARD_DISABLE",
-    rule_anchor="standards/infrastructure.md#ci-workflow-defaults",
+    rule_anchor=f"{cited('standards/infrastructure.md#ci-workflow-defaults')}",
     intro="GitHub Actions workflow departs from the CI defaults:",
     why=WHY,
     fix=FIX,

@@ -296,6 +296,56 @@ class TestValidator:
             "bypass section is missing the file-registry channel reference"
         ]
 
+    def test_accepts_the_pack_bypass_command_as_file_channel(self) -> None:
+        # Arrange
+        msg = (
+            "BLOCKED by x (rules/x.md)\n\n"
+            "What was detected:\n  a\n\n"
+            "Why this rule exists:\n  b\n\n"
+            "How to fix:\n  c\n\n"
+            "If the rule does not apply here:\n  d\n"
+            "  env: X_DISABLE=1\n"
+            "  claude-rules-bypass set x\n\n"
+            "Decision guidance for Claude:\n  STOP-AND-ASK\n"
+        )
+
+        # Act
+        issues = validate_block_message(msg)
+
+        # Assert
+        assert issues == []
+
+    def test_names_the_pack_bypass_command_inside_a_pack(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        # Arrange
+        from _lib import config_root
+
+        (tmp_path / ".claude-plugin").mkdir()
+        (tmp_path / ".claude-plugin" / "plugin.json").write_text("{}", encoding="utf-8")
+        monkeypatch.setattr(
+            config_root, "_MODULE_FILE", tmp_path / "hooks" / "_lib" / "config_root.py"
+        )
+        config_root.pack_root.cache_clear()
+
+        # Act
+        msg = block(
+            hook="x",
+            rule_anchor="rules/x.md",
+            detected="a",
+            why="b",
+            fix="c",
+            bypass_when="d",
+            decision="STOP-AND-ASK",
+            env_var="X_DISABLE",
+        )
+
+        # Assert
+        monkeypatch.undo()
+        config_root.pack_root.cache_clear()
+        assert '  file: claude-rules-bypass set x --ttl 600 --reason "<why>"' in msg
+        assert validate_block_message(msg) == []
+
     def test_flags_out_of_order_sections(self) -> None:
         # Arrange
         msg = (

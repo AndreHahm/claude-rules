@@ -9,6 +9,7 @@ from typing import cast
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.edit_resolution import resolved_change  # noqa: E402
@@ -66,7 +67,7 @@ def _block_message(file_path: str) -> str:
         "     `memory-scope` of user, feedback, project, or reference.\n"
         "  2. Run `/brain compile` to regenerate this directory.\n\n"
         'Rule: CLAUDE.md "Knowledge Single Source of Truth", '
-        "rules/knowledge-notes.md\n"
+        f"{cited('rules/knowledge-notes.md')}\n"
         "Bypass when migrating a pre-existing file: "
         "export MEMORY_WRITE_GUARD_DISABLE=1\n"
     )

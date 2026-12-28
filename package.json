@@ -13,6 +13,7 @@
     "node": ">=26.13"
   },
   "devDependencies": {
+    "@anthropic-ai/claude-code": "2.1.358",
     "markdownlint-cli2": "0.25.0"
   },
   "packageManager": "pnpm@12.16.1"

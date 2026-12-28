@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import ast
 import glob
 import os
 import re
@@ -124,6 +125,9 @@ def _read(path: str) -> str:
 HOOK_CITATION = re.compile(
     r"~/\.claude/((?:rules|standards|skills|checklists|agents)/[A-Za-z0-9_./-]+\.md)"
 )
+ROOT_PLACEHOLDER = re.compile(
+    r"\{rule_root\}/((?:rules|standards|skills|checklists|agents)/[A-Za-z0-9_./-]+\.md)"
+)
 SKILL_REFERENCE = re.compile(r"`/([a-z][a-z0-9-]*)(?=[ `])")
 SKILL_REFERENCE_GLOBS = (
     "skills/*/SKILL.md",
@@ -184,15 +188,41 @@ CLAUDE_CODE_COMMANDS = frozenset(
 )
 
 
+def resolver_citations(source: str) -> set[str]:
+    return {
+        node.args[0].value.split("#", 1)[0]
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "cited"
+        and node.args
+        and isinstance(node.args[0], ast.Constant)
+        and isinstance(node.args[0].value, str)
+    }
+
+
+def _hook_sources(base_dir: str) -> list[str]:
+    patterns = ("hooks/*.py", "hooks/_lib/*.py", "hooks/i18n/*.json")
+    return sorted(
+        path
+        for pattern in patterns
+        for path in glob.glob(os.path.join(base_dir, pattern))
+    )
+
+
+def _citations(path: str) -> set[str]:
+    source = _read(path)
+    found = set(HOOK_CITATION.findall(source)) | set(ROOT_PLACEHOLDER.findall(source))
+    return found | resolver_citations(source) if path.endswith(".py") else found
+
+
 def find_missing_hook_citations(base_dir: str) -> list[str]:
     errors: list[str] = []
-    for hook in sorted(glob.glob(os.path.join(base_dir, "hooks", "*.py"))):
-        with open(hook, encoding="utf-8") as handle:
-            cited = sorted(set(HOOK_CITATION.findall(handle.read())))
+    for hook in _hook_sources(base_dir):
         relative_hook = os.path.relpath(hook, base_dir)
         errors.extend(
             f"{relative_hook} cites ~/.claude/{target}, which does not exist"
-            for target in cited
+            for target in sorted(_citations(hook))
             if not os.path.exists(os.path.join(base_dir, target))
         )
     return errors

@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import bypass_command, cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -83,7 +84,7 @@ BLOCK_FOOTER = (
     "Third-party tool directives are honored: @ts-expect-error, and an "
     "eslint-disable that names no rule or names @typescript-eslint/no-explicit-any.\n"
     "Bypass (genuine third-party gap with no alternative): set AS_ANY_DISABLE=1, "
-    "or register a TTL-bound pass with `python3 ~/.claude/scripts/bypass.py "
+    f"or register a TTL-bound pass with `{bypass_command()} "
     "set as-any-blocker`."
 )
 
@@ -116,7 +117,7 @@ def _findings(items: list[tuple[str, str, str]]) -> list[str]:
 def _block(tool: str, findings: list[str]) -> int:
     print(
         "Blocked: `any` type detected. "
-        'Rule: ~/.claude/standards/code-style.md "Fundamentals".\n'
+        f'Rule: {cited("standards/code-style.md")} "Fundamentals".\n'
         + "\n".join(findings)
         + BLOCK_FOOTER,
         file=sys.stderr,

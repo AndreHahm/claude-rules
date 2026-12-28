@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.guard_runner import GuardSpec, run_guard  # noqa: E402
 from _lib.idempotency_detectors import applies_to, find  # noqa: E402
 
@@ -14,7 +15,7 @@ WHY = (
     "turns every retry, re-install and re-apply into an incident: scripts die on a\n"
     "half-finished machine, rc files grow a duplicate line per run, Terraform plans\n"
     "never converge, and a retried send writes the message twice.\n"
-    "See ~/.claude/standards/idempotency.md."
+    f"See {cited('standards/idempotency.md')}."
 )
 
 FIX = (
@@ -35,7 +36,7 @@ BYPASS_WHEN = (
 SPEC = GuardSpec(
     hook_id="idempotency-guard",
     env_disable="IDEMPOTENCY_GUARD_DISABLE",
-    rule_anchor="standards/idempotency.md#per-language-checks",
+    rule_anchor=f"{cited('standards/idempotency.md#per-language-checks')}",
     intro="Operations that are not safe to repeat:",
     why=WHY,
     fix=FIX,

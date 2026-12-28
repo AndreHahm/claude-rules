@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as audit  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
@@ -29,7 +30,7 @@ REASON = (
     "change as a numbered item with the files it touches; lists what already "
     "landed there, for that session to verify only; names the verification "
     "commands to run; and says what its final reply must list.\n"
-    "Rule: rules/agent-operating-limits.md"
+    f"Rule: {cited('rules/agent-operating-limits.md')}"
 )
 
 

@@ -4,6 +4,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -27,7 +28,7 @@ USE_GLOBAL_MESSAGE = (
     "`mise use <tool>@<version>` (writes to `.mise.toml` in cwd).\n"
     "Or run a one-off command without mutation: "
     "`mise exec <tool>@<version> -- <command>`.\n"
-    "See: standards/multi-account-cli.md\n"
+    f"See: {cited('standards/multi-account-cli.md')}\n"
 )
 UNUSE_GLOBAL_MESSAGE = (
     "BLOCKED: `mise unuse --global ...` mutates "
@@ -35,7 +36,7 @@ UNUSE_GLOBAL_MESSAGE = (
     "Edit the project's `.mise.toml` or `.tool-versions` to remove "
     "the tool, or run `mise unuse <tool>` (no `--global`) inside "
     "the project directory.\n"
-    "See: standards/multi-account-cli.md\n"
+    f"See: {cited('standards/multi-account-cli.md')}\n"
 )
 
 

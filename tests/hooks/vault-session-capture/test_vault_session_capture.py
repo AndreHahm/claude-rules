@@ -16,9 +16,10 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 HOOK = REPO_ROOT / "hooks" / "vault-session-capture.py"
 sys.path.insert(0, str(REPO_ROOT / "hooks"))
 
+from _helpers.vault_linter import MISSING_REASON, vault_health_path  # noqa: E402
 from hooks._lib import knowledge_notes as kn  # noqa: E402
 
-VAULT_HEALTH = Path.home() / "second-brain" / ".ci" / "vault_health.py"
+VAULT_HEALTH = vault_health_path()
 
 
 def load():
@@ -93,6 +94,8 @@ def daily_note(vault: Path) -> Path:
 
 
 def load_vault_health():
+    if VAULT_HEALTH is None:
+        raise FileNotFoundError(MISSING_REASON)
     if str(VAULT_HEALTH.parent) not in sys.path:
         sys.path.insert(0, str(VAULT_HEALTH.parent))
     spec = importlib.util.spec_from_file_location("vh", VAULT_HEALTH)
@@ -159,7 +162,8 @@ def test_the_generated_note_carries_the_preamble(monkeypatch, vault, project):
 
 
 @pytest.mark.skipif(
-    not VAULT_HEALTH.exists(), reason="vault linters not present on this machine"
+    VAULT_HEALTH is None,
+    reason=MISSING_REASON,
 )
 def test_the_generated_note_passes_the_vault_linters(monkeypatch, vault, project):
     # Arrange

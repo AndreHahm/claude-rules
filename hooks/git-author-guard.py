@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
 from _lib.git_invocation import strip_git_global_options  # noqa: E402
@@ -31,12 +32,12 @@ HOST_DERIVED_EMAIL = re.compile(
 UNSIGNED_STATES = frozenset({"N", "B"})
 
 COMMIT_TRIGGERS = re.compile(
-    r"\bgit\b(?:\s+-(?:c\s+\S+|C\s+\S+|[a-zA-Z]+(?:=\S+)?))*\s+"
+    r"\bgit\b(?:\s+-(?:[cC]\s+\S+|[abd-zABD-Z][a-zA-Z]*(?:=\S+)?|[cC][a-zA-Z]+(?:=\S+)?|[cC]=\S+))*\s+"
     r"(?:commit|cherry-pick|rebase|revert|merge)\b"
 )
 
 PUSH_TRIGGER = re.compile(
-    r"\bgit\b(?:\s+-(?:c\s+\S+|C\s+\S+|[a-zA-Z]+(?:=\S+)?))*\s+push\b"
+    r"\bgit\b(?:\s+-(?:[cC]\s+\S+|[abd-zABD-Z][a-zA-Z]*(?:=\S+)?|[cC][a-zA-Z]+(?:=\S+)?|[cC]=\S+))*\s+push\b"
 )
 
 CONFIG_USER_WRITE = re.compile(r"\bgit\s+config\b(?P<rest>[^|;&]*)")
@@ -141,7 +142,7 @@ def _check_command_overrides(command: str) -> None:
             "BLOCKED: identity override env var on the command line "
             "(GIT_AUTHOR_EMAIL/GIT_COMMITTER_EMAIL/NAME).\n"
             "Identity must come from ~/.gitconfig includeIf resolution.\n"
-            "See: standards/git-identity.md\n"
+            f"See: {cited('standards/git-identity.md')}\n"
             f"Command: {command}"
         )
 
@@ -149,7 +150,7 @@ def _check_command_overrides(command: str) -> None:
         block(
             "BLOCKED: --author override on the commit command line.\n"
             "Identity must come from ~/.gitconfig includeIf resolution.\n"
-            "See: standards/git-identity.md\n"
+            f"See: {cited('standards/git-identity.md')}\n"
             f"Command: {command}"
         )
 
@@ -160,7 +161,7 @@ def _check_command_overrides(command: str) -> None:
             "command line.\n"
             "Identity and signing must come from ~/.gitconfig "
             "includeIf resolution. Never override per-command.\n"
-            "See: standards/git-identity.md\n"
+            f"See: {cited('standards/git-identity.md')}\n"
             f"Command: {command}"
         )
 
@@ -173,7 +174,7 @@ def _check_resolved_identity(cwd: Path) -> None:
             "Remove it: `git config --local --unset user.email && "
             "git config --local --unset user.name`\n"
             "Identity must come from ~/.gitconfig includeIf rules.\n"
-            "See: standards/git-identity.md"
+            f"See: {cited('standards/git-identity.md')}"
         )
 
     code, email = run_git(cwd, "config", "--get", "user.email")
@@ -182,14 +183,14 @@ def _check_resolved_identity(cwd: Path) -> None:
             "BLOCKED: `user.email` is not set for this repository.\n"
             "Configure ~/.gitconfig with includeIf rules matching the "
             "repository's remote URL.\n"
-            "See: standards/git-identity.md"
+            f"See: {cited('standards/git-identity.md')}"
         )
 
     if PLACEHOLDER_EMAIL.search(email):
         block(
             f"BLOCKED: resolved user.email is a placeholder ({email}).\n"
             "Update ~/.gitconfig with the real identity for this remote.\n"
-            "See: standards/git-identity.md"
+            f"See: {cited('standards/git-identity.md')}"
         )
 
 
@@ -226,7 +227,7 @@ def _check_host_derived(email: str, role: str, short: str) -> None:
         "happens when a script runs git without HOME.\n"
         "Rewrite the commit with the configured identity before pushing, "
         "and make the script pass os.environ through.\n"
-        "See: standards/git-identity.md"
+        f"See: {cited('standards/git-identity.md')}"
     )
 
 
@@ -237,7 +238,7 @@ def _check_committer(committer: str, expected: str, short: str) -> None:
         f"BLOCKED: commit {short} was committed as {committer}, but this "
         f"repository resolves user.email to {expected}.\n"
         "Rewrite the commit with the configured identity before pushing.\n"
-        "See: standards/git-identity.md"
+        f"See: {cited('standards/git-identity.md')}"
     )
 
 
@@ -249,7 +250,7 @@ def _check_signature(signature: str, signing: bool, short: str) -> None:
         "commit.gpgsign is true for this repository.\n"
         "A commit made by a script without HOME is never signed. "
         "Re-create it with signing before pushing.\n"
-        "See: standards/git-identity.md"
+        f"See: {cited('standards/git-identity.md')}"
     )
 
 
@@ -267,7 +268,7 @@ def _check_push_email(email: str) -> None:
             "email.\n"
             "Rewrite the affected commit with the correct identity "
             "before pushing.\n"
-            "See: standards/git-identity.md"
+            f"See: {cited('standards/git-identity.md')}"
         )
     if PLACEHOLDER_EMAIL.search(email):
         block(
@@ -275,7 +276,7 @@ def _check_push_email(email: str) -> None:
             f"author email ({email}).\n"
             "Rewrite the affected commit with the real identity "
             "before pushing.\n"
-            "See: standards/git-identity.md"
+            f"See: {cited('standards/git-identity.md')}"
         )
 
 
@@ -321,7 +322,7 @@ def check_config_mutation(command: str) -> None:
         f"BLOCKED: {reason}.\n"
         "Identity must come from ~/.gitconfig (use --global or edit "
         "the file directly).\n"
-        "See: standards/git-identity.md\n"
+        f"See: {cited('standards/git-identity.md')}\n"
         f"Command: {match.group(0).strip()}"
     )
 

@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -126,7 +127,7 @@ def _report(tool_name: str, path: str, findings: list[tuple[int, str]]) -> int:
     )
 
     print(
-        "Blocked: AI disclosure pattern violations. Rule: ~/.claude/rules/ai-compliance-defaults.md\n"
+        f"Blocked: AI disclosure pattern violations. Rule: {cited('rules/ai-compliance-defaults.md')}\n"
         f"\n{bullet_lines}{extra}\n\n"
         "Add a visible AI disclosure label near every model-produced output and self-identification on every chatbot UI. "
         "Bypass: AI_DISCLOSURE_DISABLE=1 in the parent shell.",

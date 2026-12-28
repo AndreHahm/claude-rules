@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _lib.config_root import cited  # noqa: E402
 from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
 
 from _lib.audit_log import record as _audit_record  # noqa: E402
@@ -112,7 +113,7 @@ def _block_message(offenders: list[str]) -> str:
     )
     return _block(
         hook=HOOK_NAME,
-        rule_anchor="standards/no-committed-symlinks.md",
+        rule_anchor=f"{cited('standards/no-committed-symlinks.md')}",
         detected=detected,
         why=(
             "A committed symlink breaks on Windows checkouts, in archives and in "

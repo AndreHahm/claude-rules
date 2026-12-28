@@ -4,6 +4,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -39,7 +40,7 @@ KUBECTX_MESSAGE = (
 ALTERNATIVES_MESSAGE = (
     "Use the per-command flag instead: `kubectl --context <name> ...`\n"
     "Or set the env var: `export KUBECONFIG=<path>` then run kubectl.\n"
-    "See: standards/multi-account-cli.md\n"
+    f"See: {cited('standards/multi-account-cli.md')}\n"
 )
 
 

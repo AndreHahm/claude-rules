@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
 from _lib.hook_warning import emit_warning  # noqa: E402
 
@@ -147,7 +148,7 @@ WHY = (
     "whatever the data happens to be. A large input opens that many simultaneous\n"
     "operations, which exhausts the connection pool, trips the downstream rate\n"
     "limit, and risks the whole batch on one overload. See\n"
-    "~/.claude/standards/concurrency.md, Bounded fan-out."
+    f"{cited('standards/concurrency.md')}, Bounded fan-out."
 )
 
 FIX = (
@@ -218,7 +219,7 @@ def _block(tool: str, detected: str) -> int:
     print(
         block(
             hook=HOOK_ID,
-            rule_anchor="standards/concurrency.md#bounded-fan-out",
+            rule_anchor=f"{cited('standards/concurrency.md#bounded-fan-out')}",
             detected=detected,
             why=WHY,
             fix=FIX,

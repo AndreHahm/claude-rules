@@ -8,6 +8,7 @@ from typing import cast
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.coverage_exclusion import Action, Verdict, verdict_for  # noqa: E402
 from _lib.edit_resolution import resolved_change  # noqa: E402
@@ -23,13 +24,13 @@ BLOCK_MESSAGE = (
     "lines, with no exclusion directive and no threshold under 100. A line no\n"
     "test can reach is dead code to delete, a hidden dependency to inject, or a\n"
     "defensive check to move to the boundary.\n\n"
-    "Rule: rules/testing.md\n"
+    f"Rule: {cited('rules/testing.md')}\n"
     f"Bypass for a genuine false positive: export {BYPASS_ENV}=1"
 )
 
 ASK_MESSAGE = (
     "{path} adds coverage exclusion entries: {problems}. Approve only when each "
-    "path is generated or vendored code. Rule: rules/testing.md"
+    f"path is generated or vendored code. Rule: {cited('rules/testing.md')}"
 )
 
 

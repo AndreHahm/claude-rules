@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.guard_runner import Edit, Finding, GuardSpec, run_guard  # noqa: E402
 from _lib.python_mutation_detectors import find, is_python_source  # noqa: E402
 
@@ -14,7 +15,7 @@ WHY = (
     "A mutated parameter changes a value the caller still holds, and nothing at the\n"
     "call site shows that it happened. Module and class level containers are shared\n"
     "by every caller and every instance, so a write there is a hidden global.\n"
-    "See ~/.claude/standards/immutability.md."
+    f"See {cited('standards/immutability.md')}."
 )
 
 FIX = (
@@ -42,7 +43,7 @@ def _find(edit: Edit) -> tuple[Finding, ...]:
 SPEC = GuardSpec(
     hook_id="python-mutation-guard",
     env_disable="PYTHON_MUTATION_DISABLE",
-    rule_anchor="standards/immutability.md#per-language-expression",
+    rule_anchor=f"{cited('standards/immutability.md#per-language-expression')}",
     intro="Mutation of shared or caller-owned state:",
     why=WHY,
     fix=FIX,

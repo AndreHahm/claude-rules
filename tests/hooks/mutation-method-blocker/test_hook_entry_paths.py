@@ -77,7 +77,7 @@ def test_regional_locale_falls_back_to_its_language_bundle(tmp_path: Path) -> No
     # Assert
     assert (proc.returncode, proc.stderr.splitlines()[0]) == (
         2,
-        german["blocked_header"],
+        german["blocked_header"].replace("{rule_root}", "~/.claude"),
     )
 
 

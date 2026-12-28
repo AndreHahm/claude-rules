@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -70,7 +71,7 @@ def _report(tool: str, rel: str, new_findings: list[Finding]) -> int:
         f"The change to {rel} introduces {len(new_findings)} new bare file "
         "reference(s) whose path resolves to an existing repo file.\n"
         "Wrap each reference as `[`<name>`](<path>)` or `[<name>](<path>)`.\n"
-        "Rule: rules/markdown-links.md\n"
+        f"Rule: {cited('rules/markdown-links.md')}\n"
         "Bypass: set MARKDOWN_LINKS_DISABLE=1 in the environment.\n"
         "Findings:",
         file=sys.stderr,

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from .config_root import cited
 from .mutation_detectors_core import Match, mask_text
 from .mutation_scan_helpers import iter_stripped_lines, make_match
 
@@ -110,7 +111,7 @@ _TYPED_ARRAY_FIX = (
     "TypedArrays support ES2023 immutable methods: `arr.toSorted()`, `arr.toReversed()`, "
     "`arr.with(i, v)`. For `.set()` and `.fill()`, allocate a new TypedArray of the same "
     "constructor and copy. Hot paths (crypto, codec, image, audio, parser, wasm) are exempt; "
-    "see ~/.claude/rules/code-style.md Immutability."
+    f"see {cited('rules/code-style.md')} Immutability."
 )
 _DATAVIEW_FIX = (
     "DataView setters mutate the backing ArrayBuffer in place. When the operation is "

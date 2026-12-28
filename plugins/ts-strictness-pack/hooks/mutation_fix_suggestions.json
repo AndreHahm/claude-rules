@@ -1,0 +1,600 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "_meta": {
+    "lookup_order": [
+      "exact_match",
+      "category_prefix"
+    ],
+    "purpose": "Stable MMB codes mapped to detector tags and fix suggestions. Lookup is exact-key first, then category prefix. Dynamic codes like date.setMonth or typed-array.fill resolve via the category prefix entry (date.setter, typed-array).",
+    "version": "1.0.0"
+  },
+  "by_category": {
+    "array": {
+      "code": "MMB000",
+      "fix": "Array prototype mutation. Use the ES2023 non-mutating equivalents (`toSorted`, `toReversed`, `toSpliced`, `with`) or spread into a new array."
+    },
+    "collection": {
+      "code": "MMB010",
+      "fix": "Map/Set/WeakMap/WeakSet mutation. Build a new collection with `new Map([...m, [k, v]])` / `new Set([...s, v])` and ES2025 set composition methods."
+    },
+    "date": {
+      "code": "MMB026",
+      "fix": "Date mutation. See MMB026 (constructor chain) or MMB027 (setter)."
+    },
+    "date.setter": {
+      "code": "MMB027",
+      "fix": "Date setters mutate the receiver. Use date-fns immutable helpers (`addMonths`, `subMonths`, `setMonth(d, m)`) or, when the file already uses Temporal, `Temporal.PlainDate.from(d).with({ ... })`."
+    },
+    "delete": {
+      "code": "MMB036",
+      "fix": "`delete` operator mutates the receiver. Use destructuring rest."
+    },
+    "global": {
+      "code": "MMB043",
+      "fix": "Global state mutation. Pass values explicitly."
+    },
+    "let": {
+      "code": "MMB045",
+      "fix": "`let` never reassigned. Change to `const`."
+    },
+    "object-utility": {
+      "code": "MMB028",
+      "fix": "Object utility mutation (`Object.assign`, `Object.defineProperty`, `Object.setPrototypeOf`). Build a new object with spread."
+    },
+    "param": {
+      "code": "MMB044",
+      "fix": "Parameter reassignment. Use a local `const`."
+    },
+    "property": {
+      "code": "MMB037",
+      "fix": "Property assignment mutates the receiver. Use `{ ...obj, key: value }` or `arr.with(i, value)`."
+    },
+    "reflect": {
+      "code": "MMB032",
+      "fix": "Reflect mutation. Build a new object with spread or destructuring rest."
+    },
+    "typed-array": {
+      "code": "MMB021",
+      "fix": "TypedArray mutation outside a hot-path directory. Applies to Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float16Array (ES2025), Float32Array, Float64Array, BigInt64Array, and BigUint64Array. Move into crypto/codec/image/audio/parser/wasm/canvas/encoder/decoder/simd/webgl/pixel/hash/cipher, or rebuild the buffer through a fresh constructor (e.g., `new Float16Array(source).set(...)`)."
+    },
+    "web-api": {
+      "code": "MMB046",
+      "fix": "Web API mutation (URLSearchParams, Headers, FormData). Build a fresh instance from the existing entries via `new URLSearchParams([...params, ...])`, `new Headers([...headers, ...])`, or `new FormData()` populated from filtered entries. FormData mutations may be suppressed when the API consumer requires a stable instance reference."
+    }
+  },
+  "exact": {
+    "array.copyWithin": {
+      "category": "array",
+      "code": "MMB009",
+      "fix": "`arr.copyWithin(target, start, end)` mutates in place. Build a new array with `[...arr.slice(0, target), ...arr.slice(start, end), ...arr.slice(target + (end - start))]` or use a helper. Most callers should reach for `Array.prototype.toSpliced` instead."
+    },
+    "array.fill": {
+      "category": "array",
+      "code": "MMB008",
+      "fix": "Replace `arr.fill(v)` with `Array.from({ length: arr.length }, () => v)`. For partial fills, prefer `arr.map((x, i) => i >= start && i < end ? v : x)`."
+    },
+    "array.pop": {
+      "category": "array",
+      "code": "MMB002",
+      "fix": "Replace `arr.pop()` with `arr.slice(0, -1)`. Use `arr.at(-1)` to read the last value without removing it."
+    },
+    "array.push": {
+      "category": "array",
+      "code": "MMB001",
+      "fix": "Replace `arr.push(item)` with `[...arr, item]` or `Array.from({ length: arr.length + 1 }, (_, i) => i < arr.length ? arr[i] : item)`. ES2023 `arr.with(arr.length, item)` is read-only and does not extend; spread is the canonical replacement."
+    },
+    "array.reverse": {
+      "category": "array",
+      "code": "MMB007",
+      "fix": "Replace `arr.reverse()` with the ES2023 non-mutating `arr.toReversed()`."
+    },
+    "array.shift": {
+      "category": "array",
+      "code": "MMB003",
+      "fix": "Replace `arr.shift()` with `arr.slice(1)`. Use `arr.at(0)` or `arr[0]` to read the first value without removing it."
+    },
+    "array.sort": {
+      "category": "array",
+      "code": "MMB006",
+      "fix": "Replace `arr.sort(cmp)` with the ES2023 non-mutating `arr.toSorted(cmp)`."
+    },
+    "array.splice": {
+      "category": "array",
+      "code": "MMB005",
+      "fix": "Replace `arr.splice(start, deleteCount, ...items)` with the ES2023 non-mutating `arr.toSpliced(start, deleteCount, ...items)`."
+    },
+    "array.unshift": {
+      "category": "array",
+      "code": "MMB004",
+      "fix": "Replace `arr.unshift(item)` with `[item, ...arr]`."
+    },
+    "arraybuffer.transfer": {
+      "category": "buffer",
+      "code": "MMB095",
+      "fix": "`ArrayBuffer.prototype.transfer()` detaches the source: `source.byteLength` becomes 0 and every view raises on access. Allocate a fresh buffer and copy via `new Uint8Array(target).set(new Uint8Array(source))` to keep `source` usable. When detachment is the intent (worker postMessage transfer list), the handoff is the operation, not a defect.",
+      "stage": 4
+    },
+    "arraybuffer.transfer-to-fixed-length": {
+      "category": "buffer",
+      "code": "MMB096",
+      "fix": "`ArrayBuffer.prototype.transferToFixedLength()` detaches the source and returns a non-resizable copy. Allocate explicitly when you need to keep the original. When detachment is the intent, the handoff is the operation, not a defect.",
+      "stage": 4
+    },
+    "async-iterable.for-await-push": {
+      "category": "async-iterable",
+      "code": "MMB086",
+      "fix": "Avoid `for await (const x of iter) { result.push(x) }`. Use `await Array.fromAsync(iter)` (ES2024) for a non-mutating materialization. For transformation, `await Array.fromAsync(iter, fn)` accepts a mapper in the same call.",
+      "stage": 4
+    },
+    "async-iterator.helper-collect": {
+      "category": "async-iterable",
+      "code": "MMB087",
+      "fix": "AsyncIterator helpers (Stage 3, TypeScript 5.7+ lib.es2025.iterator.async): `asyncIter.map(fn)`, `.filter(fn)`, `.take(n)`, `.toArray()`. Non-mutating and lazy. Prefer over `for await + push` once the runtime targets ES2025.",
+      "stage": 3
+    },
+    "collection.map.clear": {
+      "category": "collection",
+      "code": "MMB013",
+      "fix": "Replace `map.clear()` with `new Map()`. If you must keep the same reference, the file likely belongs in a state-mgmt scope (Immer, Redux Toolkit, MobX)."
+    },
+    "collection.map.delete": {
+      "category": "collection",
+      "code": "MMB012",
+      "fix": "Replace `map.delete(k)` with `new Map([...map].filter(([key]) => key !== k))`."
+    },
+    "collection.map.get-or-insert": {
+      "category": "collection",
+      "code": "MMB093",
+      "fix": "Stage 4 `Map.prototype.getOrInsert(key, default)` mutates the receiver when the key is missing. For immutable callers use `map.has(k) ? map.get(k) : default` over `new Map([...map, [k, default]])`. A memoization receiver is a local cache, so the upsert is contained.",
+      "stage": 4
+    },
+    "collection.map.get-or-insert-computed": {
+      "category": "collection",
+      "code": "MMB094",
+      "fix": "Stage 4 `Map.prototype.getOrInsertComputed(key, factory)` mutates the receiver when the key is missing. For immutable callers use `map.has(k) ? map.get(k) : factory()` over `new Map([...map, [k, factory()]])`. A memoization receiver is a local cache, so the upsert is contained.",
+      "stage": 4
+    },
+    "collection.map.set": {
+      "category": "collection",
+      "code": "MMB011",
+      "fix": "Replace `map.set(k, v)` with `new Map([...map, [k, v]])`. Use Immer/Mutative if you are inside a state-managed scope (allowlisted by the hook)."
+    },
+    "collection.set.add": {
+      "category": "collection",
+      "code": "MMB014",
+      "fix": "Replace `set.add(v)` with `new Set([...set, v])`. ES2025 `set.union(new Set([v]))` is also non-mutating."
+    },
+    "collection.set.clear": {
+      "category": "collection",
+      "code": "MMB016",
+      "fix": "Replace `set.clear()` with `new Set()`."
+    },
+    "collection.set.delete": {
+      "category": "collection",
+      "code": "MMB015",
+      "fix": "Replace `set.delete(v)` with `new Set([...set].filter(x => x !== v))` or `set.difference(new Set([v]))` (ES2025)."
+    },
+    "collection.weakmap.delete": {
+      "category": "collection",
+      "code": "MMB018",
+      "fix": "WeakMap mutation. See MMB017."
+    },
+    "collection.weakmap.set": {
+      "category": "collection",
+      "code": "MMB017",
+      "fix": "WeakMap entries cannot be enumerated, so producing a new WeakMap requires keeping the source keys somewhere else. Reconsider whether a Map fits your case, or move this code into a state-management scope where mutation is allowed."
+    },
+    "collection.weakset.add": {
+      "category": "collection",
+      "code": "MMB019",
+      "fix": "WeakSet mutation. Same constraint as WeakMap: entries cannot be enumerated, so a non-mutating clone is impossible. Reconsider whether a Set fits, or move into a state-management scope."
+    },
+    "collection.weakset.delete": {
+      "category": "collection",
+      "code": "MMB020",
+      "fix": "WeakSet mutation. See MMB019."
+    },
+    "date.constructor-chain": {
+      "category": "date",
+      "code": "MMB026",
+      "fix": "`new Date(other.setX(...))` first mutates `other` and then constructs the new Date with the mutated time. Use `addX(other, n)` / `subX(other, n)` from date-fns, or `Temporal.PlainDate.from(d).with({ ... })` if the file already uses Temporal."
+    },
+    "delete-operator": {
+      "category": "delete",
+      "code": "MMB036",
+      "fix": "Replace `delete obj.prop` with destructuring rest: `const { prop, ...rest } = obj;` and use `rest`."
+    },
+    "finalization-registry.construct": {
+      "category": "finalization",
+      "code": "MMB085",
+      "fix": "FinalizationRegistry callbacks run at unpredictable GC moments. Keep the callback side-effect-minimal. Never mutate shared application state from the callback; spec note: callbacks may not run at all if the registry is collected. Treat the callback as best-effort cleanup."
+    },
+    "global.assignment": {
+      "category": "global",
+      "code": "MMB043",
+      "fix": "Assignment to `globalThis.*`, `window.*`, `self.*`, or `process.env.*` mutates global state. Pass values explicitly through function parameters, module exports, or context objects."
+    },
+    "iterator.range-replacement": {
+      "category": "syntax",
+      "code": "MMB090",
+      "fix": "`Array.from({ length: n }, (_, i) => i)` materializes a full array eagerly. Prefer `Iterator.range(0, n).toArray()` (Stage 2) for lazy iteration; many downstream operations never need the full array.",
+      "stage": 2
+    },
+    "let.could-be-const": {
+      "category": "let",
+      "code": "MMB045",
+      "fix": "This `let` is never reassigned. Change to `const`. If a conditional initial value is needed, use a ternary or `??` instead of a deferred assignment."
+    },
+    "object.assign": {
+      "category": "object-utility",
+      "code": "MMB028",
+      "fix": "`Object.assign(target, source)` mutates `target` unless target is a fresh `{}`. Use `{ ...target, ...source }` or `Object.assign({}, target, source)`."
+    },
+    "object.defineProperties": {
+      "category": "object-utility",
+      "code": "MMB030",
+      "fix": "`Object.defineProperties` mutates the target. Spread or `Object.fromEntries` the descriptors into a new object."
+    },
+    "object.defineProperty": {
+      "category": "object-utility",
+      "code": "MMB029",
+      "fix": "`Object.defineProperty` mutates the target. Build a new object with the property included: `{ ...target, [key]: value }`. If you need accessor descriptors, use a class or factory."
+    },
+    "object.group-by-bucket-push": {
+      "category": "object",
+      "code": "MMB097",
+      "fix": "`Object.groupBy(items, key)` returns a record whose buckets are arrays. Pushing into a bucket mutates that array. Use `Map.groupBy` plus a reducer that produces fresh arrays, or `items.reduce((acc, x) => ({ ...acc, [k(x)]: [...(acc[k(x)] ?? []), x] }), {})`.",
+      "stage": 4
+    },
+    "object.setPrototypeOf": {
+      "category": "object-utility",
+      "code": "MMB031",
+      "fix": "`Object.setPrototypeOf` mutates the target's prototype chain. Use `Object.create(proto, props)` to construct a new object with the desired prototype."
+    },
+    "param.reassign": {
+      "category": "param",
+      "code": "MMB044",
+      "fix": "Reassigning a function parameter shadows the caller's value and breaks referential transparency. Introduce a local `const` with a derived name."
+    },
+    "pipeline-operator": {
+      "category": "syntax",
+      "code": "MMB089",
+      "fix": "The pipeline operator `|>` (Stage 2 hack-style) is a non-mutating composition. The hook recognizes it and does not flag the arguments. Use freely once the runtime supports it.",
+      "stage": 2
+    },
+    "promise.try-replacement": {
+      "category": "syntax",
+      "code": "MMB091",
+      "fix": "`Promise.resolve().then(fn)` is the legacy way to wrap a sync-or-async function in a Promise. Prefer `Promise.try(fn)` (ES2025): it wraps both throws and returns into a Promise without mutating intermediate state.",
+      "stage": 4
+    },
+    "property.assignment": {
+      "category": "property",
+      "code": "MMB037",
+      "fix": "Direct property assignment mutates the receiver. Use `{ ...obj, prop: value }`."
+    },
+    "property.compound": {
+      "category": "property",
+      "code": "MMB038",
+      "fix": "Compound assignment (`obj.x += 1`, `obj.x ||= y`) mutates the receiver. Use a new object: `{ ...obj, x: obj.x + 1 }`."
+    },
+    "property.compound-index": {
+      "category": "property",
+      "code": "MMB039",
+      "fix": "Compound assignment to an indexed element (`arr[i] += 1`) mutates the array. Use `arr.with(i, arr[i] + 1)` (ES2023)."
+    },
+    "property.computed": {
+      "category": "property",
+      "code": "MMB040",
+      "fix": "Computed property assignment (`obj[key] = v`) mutates the receiver. Use `{ ...obj, [key]: v }`."
+    },
+    "property.increment": {
+      "category": "property",
+      "code": "MMB041",
+      "fix": "Postfix increment (`obj.count++`) mutates the receiver. Use `{ ...obj, count: obj.count + 1 }`."
+    },
+    "property.increment-prefix": {
+      "category": "property",
+      "code": "MMB042",
+      "fix": "Prefix increment (`++obj.count`) mutates the receiver. See MMB041."
+    },
+    "proxy.trap.defineProperty": {
+      "category": "proxy",
+      "code": "MMB082",
+      "fix": "Mutating Proxy `defineProperty` trap. Prefer copy-on-write: return a new proxy with the descriptor applied to a fresh target."
+    },
+    "proxy.trap.deleteProperty": {
+      "category": "proxy",
+      "code": "MMB081",
+      "fix": "Mutating Proxy `deleteProperty` trap. Prefer copy-on-write: return a new proxy with the key removed via destructuring rest."
+    },
+    "proxy.trap.set": {
+      "category": "proxy",
+      "code": "MMB080",
+      "fix": "Mutating Proxy `set` trap exposes mutation to consumers. Prefer copy-on-write: the trap returns a new proxy wrapping the modified data. When the Proxy is genuinely a mutable facade, name it as one and suppress with a third-party directive such as `// eslint-disable-next-line`."
+    },
+    "proxy.trap.setPrototypeOf": {
+      "category": "proxy",
+      "code": "MMB083",
+      "fix": "Mutating Proxy `setPrototypeOf` trap. Prefer copy-on-write or refactor to a class hierarchy."
+    },
+    "reflect.defineProperty": {
+      "category": "reflect",
+      "code": "MMB033",
+      "fix": "`Reflect.defineProperty` mutates the target. See MMB029."
+    },
+    "reflect.deleteProperty": {
+      "category": "reflect",
+      "code": "MMB034",
+      "fix": "`Reflect.deleteProperty` mutates the target. Use destructuring rest: `const { [key]: _, ...rest } = target;`."
+    },
+    "reflect.set": {
+      "category": "reflect",
+      "code": "MMB032",
+      "fix": "`Reflect.set(target, key, value)` mutates `target`. Use `{ ...target, [key]: value }`."
+    },
+    "reflect.setPrototypeOf": {
+      "category": "reflect",
+      "code": "MMB035",
+      "fix": "`Reflect.setPrototypeOf` mutates the prototype chain. See MMB031."
+    },
+    "shared-memory.atomics.add": {
+      "category": "shared-memory",
+      "code": "MMB074",
+      "fix": "`Atomics.add` is a lock-free increment on SAB. Audit the modular wraparound at the integer bit width."
+    },
+    "shared-memory.atomics.and": {
+      "category": "shared-memory",
+      "code": "MMB076",
+      "fix": "`Atomics.and` is a lock-free bitwise AND on SAB."
+    },
+    "shared-memory.atomics.compareExchange": {
+      "category": "shared-memory",
+      "code": "MMB073",
+      "fix": "`Atomics.compareExchange` is the CAS primitive. Confirm the expected and replacement values; consider Atomics.compareExchange in a retry loop with a maximum iteration bound."
+    },
+    "shared-memory.atomics.exchange": {
+      "category": "shared-memory",
+      "code": "MMB072",
+      "fix": "`Atomics.exchange` swaps and returns the previous value atomically. Audit ordering against the rest of the protocol."
+    },
+    "shared-memory.atomics.or": {
+      "category": "shared-memory",
+      "code": "MMB077",
+      "fix": "`Atomics.or` is a lock-free bitwise OR on SAB."
+    },
+    "shared-memory.atomics.store": {
+      "category": "shared-memory",
+      "code": "MMB071",
+      "fix": "`Atomics.store` writes to a SharedArrayBuffer view with sequential consistency. Confirm the ordering is intentional. Consider Atomics.compareExchange when concurrent writers race; consider a single-writer pattern with message-based publish for one-shot updates. Info-level signal."
+    },
+    "shared-memory.atomics.sub": {
+      "category": "shared-memory",
+      "code": "MMB075",
+      "fix": "`Atomics.sub` is a lock-free decrement on SAB."
+    },
+    "shared-memory.atomics.xor": {
+      "category": "shared-memory",
+      "code": "MMB078",
+      "fix": "`Atomics.xor` is a lock-free bitwise XOR on SAB."
+    },
+    "typed-array.copyWithin": {
+      "category": "typed-array",
+      "code": "MMB025",
+      "fix": "TypedArray mutation. Same guidance as MMB023."
+    },
+    "typed-array.fill": {
+      "category": "typed-array",
+      "code": "MMB022",
+      "fix": "Use a fresh allocation: `new Uint8Array(buffer.length).fill(0)` is allowed inside the constructor expression but not as a separate statement. Move binary buffer code into a hot-path directory if mutation is the domain norm."
+    },
+    "typed-array.reverse": {
+      "category": "typed-array",
+      "code": "MMB024",
+      "fix": "Use `buffer.toReversed()` (ES2023), which returns a new TypedArray and leaves the receiver intact."
+    },
+    "typed-array.set": {
+      "category": "typed-array",
+      "code": "MMB021",
+      "fix": "TypedArray mutation outside a hot-path directory (crypto/codec/image/audio/parser/wasm/...). Move into one of those directories or rebuild the buffer: `const next = new Uint8Array(buffer.length); next.set(...)` is also a mutation. Prefer constructing the buffer with the final contents in a single allocation."
+    },
+    "typed-array.sort": {
+      "category": "typed-array",
+      "code": "MMB023",
+      "fix": "Use `buffer.toSorted(compare)` (ES2023), which returns a new sorted TypedArray and leaves the receiver intact."
+    },
+    "typed-array.uint8.set-with-offset": {
+      "category": "typed-array",
+      "code": "MMB070",
+      "fix": "`view.set(source, offset)` is the two-arg form: it copies into the receiver at a given byte offset. Common bugs: byte vs element offset confusion, source length overflow, source-destination aliasing. Prefer `Uint8Array.of(...)` or `new Uint8Array(buffer.slice(...))` and concatenate."
+    },
+    "uint8.set-from-base64": {
+      "category": "binary-buffer",
+      "code": "MMB088",
+      "fix": "Stage 3 `Uint8Array.prototype.setFromBase64` and `setFromHex` mutate the receiver. Prefer the static forms `Uint8Array.fromBase64(str)` and `Uint8Array.fromHex(str)` which return fresh instances.",
+      "stage": 3
+    },
+    "uint8.set-from-hex": {
+      "category": "binary-buffer",
+      "code": "MMB092",
+      "fix": "Stage 3 `Uint8Array.prototype.setFromHex` mutates the receiver. Prefer the static form `Uint8Array.fromHex(str)` which returns a fresh instance.",
+      "stage": 3
+    },
+    "wasm.memory.grow": {
+      "category": "wasm",
+      "code": "MMB079",
+      "fix": "`WebAssembly.Memory.grow` extends linear memory and invalidates existing typed-array views over `memory.buffer`. After grow, recreate every view from the new buffer. Document pre-grow/post-grow boundaries; prefer coarse-step grows to amortize view recreation."
+    },
+    "weakref.deref-mutate.push": {
+      "category": "weakref",
+      "code": "MMB084",
+      "fix": "Mutating through `weakRef.deref()` is unsafe: the GC can collect the target between deref and the call. Hold a strong reference for the operation, or check `const target = weakRef.deref(); if (target) { ... }` and treat absence as a no-op. Prefer non-mutating ops on the dereferenced value."
+    },
+    "web-api.dataview.setBigInt64": {
+      "category": "binary-buffer",
+      "code": "MMB066",
+      "fix": "`DataView.setBigInt64` mutates the ArrayBuffer. Prefer a fresh buffer outside codec hot paths."
+    },
+    "web-api.dataview.setBigUint64": {
+      "category": "binary-buffer",
+      "code": "MMB067",
+      "fix": "`DataView.setBigUint64` mutates the ArrayBuffer. Prefer a fresh buffer outside codec hot paths."
+    },
+    "web-api.dataview.setFloat32": {
+      "category": "binary-buffer",
+      "code": "MMB068",
+      "fix": "`DataView.setFloat32` mutates the ArrayBuffer. Prefer a fresh buffer outside codec hot paths."
+    },
+    "web-api.dataview.setFloat64": {
+      "category": "binary-buffer",
+      "code": "MMB069",
+      "fix": "`DataView.setFloat64` mutates the ArrayBuffer. Prefer a fresh buffer outside codec hot paths."
+    },
+    "web-api.dataview.setInt16": {
+      "category": "binary-buffer",
+      "code": "MMB062",
+      "fix": "`DataView.setInt16` mutates the ArrayBuffer. Prefer a fresh buffer outside codec hot paths."
+    },
+    "web-api.dataview.setInt32": {
+      "category": "binary-buffer",
+      "code": "MMB064",
+      "fix": "`DataView.setInt32` mutates the ArrayBuffer. Prefer a fresh buffer outside codec hot paths."
+    },
+    "web-api.dataview.setInt8": {
+      "category": "binary-buffer",
+      "code": "MMB060",
+      "fix": "`DataView.setInt8` writes into the backing ArrayBuffer. When the call site is not in a codec hot path, allocate a fresh ArrayBuffer of the required size and DataView, then publish atomically."
+    },
+    "web-api.dataview.setUint16": {
+      "category": "binary-buffer",
+      "code": "MMB063",
+      "fix": "`DataView.setUint16` mutates the ArrayBuffer. Prefer a fresh buffer outside codec hot paths."
+    },
+    "web-api.dataview.setUint32": {
+      "category": "binary-buffer",
+      "code": "MMB065",
+      "fix": "`DataView.setUint32` mutates the ArrayBuffer. Prefer a fresh buffer outside codec hot paths."
+    },
+    "web-api.dataview.setUint8": {
+      "category": "binary-buffer",
+      "code": "MMB061",
+      "fix": "`DataView.setUint8` mutates the ArrayBuffer. Prefer a fresh buffer outside codec hot paths."
+    },
+    "web-api.form-data.append": {
+      "category": "web-api",
+      "code": "MMB053",
+      "fix": "FormData.append mutates the instance. Build a fresh FormData from the existing entries and the new field. When the API consumer requires a stable FormData reference (XHR.send keeps a pointer), keep the instance and isolate the mutation in one builder function. Confidence: 3."
+    },
+    "web-api.form-data.delete": {
+      "category": "web-api",
+      "code": "MMB055",
+      "fix": "FormData.delete mutates the instance. Build a fresh FormData from the filtered entries. Suppress when the consumer keeps a pointer to the original. Confidence: 3."
+    },
+    "web-api.form-data.set": {
+      "category": "web-api",
+      "code": "MMB054",
+      "fix": "FormData.set mutates the instance. Build a fresh FormData from the filtered entries plus the new value. When the consumer requires the same reference, isolate the mutation in one builder function. Confidence: 3."
+    },
+    "web-api.headers.append": {
+      "category": "web-api",
+      "code": "MMB050",
+      "fix": "Headers.append mutates the instance. Use `new Headers([...headers, [name, value]])`. The Fetch API treats Headers as a mutable map by default; always work with a fresh instance to avoid shared-state bugs."
+    },
+    "web-api.headers.delete": {
+      "category": "web-api",
+      "code": "MMB052",
+      "fix": "Headers.delete mutates the instance. Use `new Headers([...headers].filter(([k]) => k.toLowerCase() !== removed.toLowerCase()))`. Always lowercase both sides; HTTP header names are case-insensitive."
+    },
+    "web-api.headers.set": {
+      "category": "web-api",
+      "code": "MMB051",
+      "fix": "Headers.set mutates the instance. Filter the existing entries and append the new value: `new Headers([...[...headers].filter(([k]) => k.toLowerCase() !== name.toLowerCase()), [name, value]])`. Header names are case-insensitive."
+    },
+    "web-api.url-search-params.append": {
+      "category": "web-api",
+      "code": "MMB046",
+      "fix": "URLSearchParams.append mutates the instance. Use `new URLSearchParams([...params, [k, v]])` to build a fresh query."
+    },
+    "web-api.url-search-params.delete": {
+      "category": "web-api",
+      "code": "MMB048",
+      "fix": "URLSearchParams.delete mutates the instance. Use `new URLSearchParams([...params].filter(([k]) => k !== removed))` for a fresh query string."
+    },
+    "web-api.url-search-params.set": {
+      "category": "web-api",
+      "code": "MMB047",
+      "fix": "URLSearchParams.set mutates the instance. Use `new URLSearchParams([...[...params].filter(([k]) => k !== key), [key, value]])` or build the entries array immutably and construct fresh."
+    },
+    "web-api.url-search-params.sort": {
+      "category": "web-api",
+      "code": "MMB049",
+      "fix": "URLSearchParams.sort mutates the instance. Use `new URLSearchParams([...params].toSorted(([a], [b]) => a.localeCompare(b)))`."
+    },
+    "svelte.derived-reassign": {
+      "category": "svelte",
+      "code": "MMB098",
+      "fix": "`$derived(...)` bindings are read-only. Reassigning them throws `state_unsafe_mutation` at runtime. Move the source of truth into a `$state(...)` binding and let `$derived` recompute, or wrap the computation in a function. See https://svelte.dev/docs/svelte/$derived.",
+      "stage": 4
+    },
+    "effect-ts.ref-value-assign": {
+      "category": "effect-ts",
+      "code": "MMB102",
+      "fix": "Effect-TS Ref bindings have no `.value` property. Updates go through `Ref.update`, `Ref.set`, or `Ref.modify` and must be `yield*`-ed inside an `Effect.gen` generator: `yield* Ref.set(ref, next)`. See https://effect.website/docs/state-management/ref.",
+      "stage": 4
+    },
+    "nanostores.computed-write": {
+      "category": "nanostores",
+      "code": "MMB101",
+      "fix": "Nanostores computed stores are read-only derived values. Only the read accessors and subscription methods are public. Mutating methods such as setKey or the value setter bypass the recompute contract. Move the source-of-truth into an atom or map binding and let computed recompute. See https://github.com/nanostores/nanostores#computed-stores.",
+      "stage": 4
+    },
+    "tanstack.store-state-write": {
+      "category": "tanstack",
+      "code": "MMB100",
+      "fix": "TanStack `Store.state` is a read-only snapshot. Direct writes (`store.state.x = v`) bypass subscribers and break reactivity. Use `store.setState((prev) => ({ ...prev, x: v }))` so the subscription system observes the change. See https://tanstack.com/store/latest/docs/reference/store#setstate.",
+      "stage": 4
+    },
+    "xstate.non-assign-context-write": {
+      "category": "xstate",
+      "code": "MMB103",
+      "fix": "XState v5 enforces `assign(...)` as the only context mutation primitive. Direct writes like `context.x = v` from a non-assign action silently no-op because the callback receives an immutable snapshot. Wrap the update in `assign({ x: ({ context }) => v })` or `assign(({ context }) => ({ x: v }))`. See https://stately.ai/docs/actions#assign-action.",
+      "stage": 4
+    },
+    "vue.shallow-readonly-nested-write": {
+      "category": "vue",
+      "code": "MMB099",
+      "fix": "`shallowReadonly(obj)` only freezes the top level. Nested writes (`x.a.b = v`) silently mutate the underlying reactive object. Use `readonly(obj)` for deep immutability, or rebuild the nested branch with spread (`{ ...x, a: { ...x.a, b: v } }`) and assign the result to a fresh ref. See https://vuejs.org/api/reactivity-advanced.html#shallowreadonly.",
+      "stage": 4
+    },
+    "mobx.observable-outside-action": {
+      "category": "mobx",
+      "code": "MMB104",
+      "fix": "MobX strict mode (`enforceActions: 'always'`) requires every observable mutation to flow through an action. Wrap the write in `runInAction(() => { store.count = 1 })` or call an `action`-decorated method. See https://mobx.js.org/configuration.html#enforceactions.",
+      "stage": 4
+    },
+    "recoil.deprecation-pointer": {
+      "category": "recoil",
+      "code": "MMB105",
+      "fix": "Recoil is unmaintained as of 2024. Migrate to Jotai (atom-based, closest API), Zustand (store-based with simpler boilerplate), or Nanostores (tiny, framework-agnostic). See https://jotai.org/docs/migrations/from-recoil for a Recoil-to-Jotai mapping.",
+      "stage": 4
+    },
+    "yjs.mutation-outside-transact": {
+      "category": "yjs",
+      "code": "MMB106",
+      "fix": "Yjs CRDT mutations belong inside a transaction. Wrap the write in `doc.transact(() => { ymap.set(key, value) })` so observers receive a single consolidated update and remote peers replicate the change atomically. See https://docs.yjs.dev/api/transactions.",
+      "stage": 4
+    },
+    "automerge.direct-mutation": {
+      "category": "automerge",
+      "code": "MMB107",
+      "fix": "Automerge documents are frozen outside `Automerge.change`. Wrap the write in `doc = Automerge.change(doc, draft => { draft.foo = 1 })` so the mutation flows through the CRDT history and remote peers replicate the change. See https://automerge.org/docs/hello/.",
+      "stage": 4
+    },
+    "async-iterator.return-throw": {
+      "category": "async-iterator",
+      "code": "MMB108",
+      "fix": "AsyncIterator `.return()` and `.throw()` terminate the iterator and mutate its internal state; every subsequent `.next()` resolves done. Prefer a `break` inside the `for await` loop or a try/finally that lets the runtime call the cleanup hooks. See https://github.com/tc39/proposal-async-iterator-helpers.",
+      "stage": 3
+    }
+  }
+}

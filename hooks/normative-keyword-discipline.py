@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -89,12 +90,12 @@ def _report(tool: str, findings: list[str]) -> int:
     severity_label = "Blocked"
     message = (
         f"{severity_label}: bullet items starting with 'Should ' detected. "
-        'Rules: ~/.claude/standards/writing-precision.md "Eliminate weasel words" '
-        "and ~/.claude/rules/normative-keywords.md.\n"
+        f'Rules: {cited("standards/writing-precision.md")} "Eliminate weasel words" '
+        f"and {cited('rules/normative-keywords.md')}.\n"
         + "\n".join(findings)
         + "\n\nFix: replace 'Should ' with 'Must ' for required behavior, "
         "or rephrase as optional with 'may'. The full glossary lives in "
-        "rules/normative-keywords.md.\n"
+        f"{cited('rules/normative-keywords.md')}.\n"
         "Silence: set NORMATIVE_KEYWORD_DISABLE=1 in the parent shell."
     )
     print(message, file=sys.stderr)

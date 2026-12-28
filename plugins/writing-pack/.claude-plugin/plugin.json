@@ -7,8 +7,11 @@
     "name": "AndreHahm",
     "url": "https://github.com/AndreHahm"
   },
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": []
+  },
   "metadata": {
-    "status": "skeleton",
     "rules": [
       "rules/anti-slop.md",
       "rules/writing-precision.md",

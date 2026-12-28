@@ -1,6 +1,6 @@
 # Marketplaces and Plugins
 
-**TL;DR:** [`settings.json`](../../settings.json) registers one extra plugin marketplace, `aseprite-ai-artist`, and enables two plugins: `aseprite` from that marketplace and the built-in `cc-plugin-you-should-know`. The repository's own marketplace, `andres-claude-rules`, is not registered here. Its nine plugins are planned for installing parts of this config elsewhere and are not installable yet, and a full install through the setup script already has all of their files.
+**TL;DR:** [`settings.json`](../../settings.json) registers one extra plugin marketplace, `aseprite-ai-artist`, and enables two plugins: `aseprite` from that marketplace and the built-in `cc-plugin-you-should-know`. The repository's own marketplace, `andres-claude-rules`, is not registered here. Its nine plugins install one part of this config each, and a full install through the setup script already covers all of them.
 
 ## Registered Marketplaces
 
@@ -36,11 +36,26 @@ In a session, `/plugin` opens the same view.
 
 The marketplace serves a different purpose than the setup script. The setup script links the whole clone into `$HOME/.claude`, so every rule, standard, skill and hook is already active. The plugins let someone take one area, such as the prose rules, without the rest. For that reason [`settings.json`](../../settings.json) neither registers this marketplace nor enables its plugins.
 
-None of the nine plugins is installable yet. The commands below add the marketplace and install a plugin, but the plugin loads nothing:
+To install one plugin outside the setup:
 
 ```bash
 claude plugin marketplace add AndreHahm/claude-rules
 claude plugin install writing-pack@andres-claude-rules
 ```
 
-Each plugin manifest lists its files under `metadata`, which Claude Code does not read, so installing a plugin today registers its manifest and README but no rules or hooks. [`plugins/README.md`](../../plugins/README.md) explains why the file lists stay out of the fields Claude Code loads.
+In a session, the same two steps are `/plugin marketplace add AndreHahm/claude-rules` and `/plugin install writing-pack@andres-claude-rules`.
+
+When a plugin and the setup are both active, the setup wins. A plugin hook stays silent when the setup's [`settings.json`](../../settings.json) runs the identical script for the same event, and a plugin rule stays out of the context when the setup holds an identical copy. [`plugins/README.md`](../../plugins/README.md) explains how a plugin loads its rules and hooks, and lists what a plugin cannot do, such as setting permissions.
+
+### How the plugins are built
+
+Each plugin folder is generated, not written by hand. [`generate-plugins.py`](../../.github/scripts/generate-plugins.py) reads the `metadata` lists in each `plugins/<name>/.claude-plugin/plugin.json` and copies those files, the modules they import and the files they cite into the plugin folder. It also writes the plugin's `hooks/hooks.json` and the install block of its README. Claude Code ignores the `metadata` key.
+
+Two checks guard the plugins, both part of `make validate` and the CI Lint job:
+
+| Check | What it fails on |
+|:------|:-----------------|
+| `make plugins-check` | A committed plugin that differs from a fresh build, byte for byte or by executable bit |
+| `make plugins-validate` | Any error or warning from `claude plugin validate --strict` on the marketplace or a plugin |
+
+`make plugins-validate` runs the `claude` pinned in [`package.json`](../../package.json), with a throwaway `HOME`, because the validator writes `.claude.json` there. It needs no login or API key.

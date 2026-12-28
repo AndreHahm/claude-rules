@@ -3,6 +3,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -41,7 +42,7 @@ def _block(command: str) -> None:
         "Scope the write: `aws configure set --profile <name> ...`\n"
         "Or use the per-command form on actual aws calls: "
         "`aws --profile <name> ...` or `AWS_PROFILE=<name> aws ...`\n"
-        "See: standards/multi-account-cli.md\n"
+        f"See: {cited('standards/multi-account-cli.md')}\n"
         f"Command: {command}",
         file=sys.stderr,
     )

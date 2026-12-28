@@ -9,6 +9,7 @@ from fnmatch import fnmatch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.comment_syntax import (  # noqa: E402
     added_comment_lines,
@@ -143,7 +144,7 @@ def findings_for(payload: Mapping[str, object]) -> list[str]:
 def report(tool: str, findings: list[str]) -> int:
     print(
         "Blocked: comment added to source code. "
-        'Rule: ~/.claude/rules/code-style.md "Comments" '
+        f'Rule: {cited("rules/code-style.md")} "Comments" '
         "(code must be self-explanatory; comments, docstrings, and doc comments "
         "are not permitted).\n" + "\n".join(findings) + FIX_GUIDANCE,
         file=sys.stderr,
