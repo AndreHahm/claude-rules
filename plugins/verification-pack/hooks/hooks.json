@@ -1,0 +1,257 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_rules.py",
+              "1"
+            ]
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_rules.py",
+              "2"
+            ]
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Bash",
+              "frontend-render-gate.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "mcp__.*",
+              "frontend-render-gate.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Bash",
+              "commit-test-weakening.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Bash",
+              "found-fix-rationalization-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "found-fix-rationalization-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "found-fix-rationalization-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "test-aaa-markers.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "test-aaa-markers.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Bash",
+              "test-aaa-markers.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write",
+              "mock-internal-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Edit",
+              "mock-internal-blocker.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write|Edit",
+              "tdd-gate.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write|Edit",
+              "coverage-exclusion-guard.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Bash",
+              "test-isolation-push-gate.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/_lib/pack_launch.py",
+              "PreToolUse",
+              "Write|Edit",
+              "test-isolation-guard.py"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

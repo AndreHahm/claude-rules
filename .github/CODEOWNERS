@@ -3,10 +3,12 @@
 
 *                       @AndreHahm
 
-# Hooks execute on a contributor's machine with their privileges, and the
-# workflows hold the tokens that can tag and publish. Both are called out
+# Hooks execute on a contributor's machine with their privileges, the plugin
+# packs under /plugins/ ship copies of them to installs, and the
+# workflows hold the tokens that can tag and publish. All three are called out
 # explicitly so the ownership survives any future broadening of the rule above.
 /hooks/                 @AndreHahm
+/plugins/               @AndreHahm
 /.github/workflows/     @AndreHahm
 /settings.json          @AndreHahm
 /release-please-config.json      @AndreHahm

@@ -8,7 +8,6 @@
     "url": "https://github.com/AndreHahm"
   },
   "metadata": {
-    "status": "skeleton",
     "rules": [
       "rules/knowledge-notes.md",
       "rules/memory-supersede.md",

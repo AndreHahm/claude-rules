@@ -1,0 +1,11 @@
+{
+  "parts": {
+    "1": [
+      "rules/anti-slop.md",
+      "rules/writing-precision.md",
+      "rules/normative-keywords.md",
+      "rules/no-ai-process-leak.md",
+      "rules/language.md"
+    ]
+  }
+}

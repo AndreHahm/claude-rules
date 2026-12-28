@@ -1,12 +1,21 @@
 # compliance-pack
 
-GDPR-grade privacy, WCAG 2.2 AA+ accessibility, ePrivacy cookies, cybersecurity, anti-spam, and AI compliance defaults, planned as a single plugin.
+GDPR-grade privacy, WCAG 2.2 AA+ accessibility, ePrivacy cookies, cybersecurity, anti-spam, and AI compliance defaults in one pack.
 
-## Status
+<!-- BEGIN GENERATED: install -->
+## Install
 
-**Not installable yet.** Installing this plugin from the marketplace loads no rules, standards, hooks, agents or skills, because Claude Code does not read the `metadata` key. Use the full setup from [`SETUP.md`](../../SETUP.md) until the packs ship their files.
+```text
+/plugin marketplace add AndreHahm/claude-rules
+/plugin install compliance-pack@andres-claude-rules
+```
+<!-- END GENERATED: install -->
 
-**Skeleton.** The manifest at [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) lists the files this plugin would distribute under its `metadata` key, but the files themselves still live in the top-level config tree. The flat layout works; the plugin extraction is a deferred follow-up.
+## How it runs
+
+Installing this pack adds its rules to the session context at start, runs its hooks through the pack launcher, offers its agents, and ships the standards and other files those cite.
+
+The symlink setup from [`SETUP.md`](../../SETUP.md) covers everything this pack does. When both are active, the setup wins: a hook script or rule file that the setup runs or holds byte for byte loads only from the setup. [`plugins/README.md`](../README.md) explains how packs load and lists their limits.
 
 ## Policy
 
@@ -17,7 +26,7 @@ Two master rules govern every file in this bundle:
 
 ## What is included
 
-See [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) for the full file list. Files live under [`rules/`](../../rules/), [`standards/`](../../standards/), [`hooks/`](../../hooks/), and [`agents/`](../../agents/) until the migration ships. Domains covered:
+The pack ships its own copies under [`rules/`](rules/), [`standards/`](standards/), [`hooks/`](hooks/), [`checklists/`](checklists/) and [`agents/`](agents/). The `metadata` lists in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) name the files it starts from. Domains covered:
 
 | Domain | Coverage |
 |---|---|
@@ -29,15 +38,6 @@ See [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) for the full file
 | AI compliance | EU AI Act risk tiers, disclosure labels, deepfake watermarking, automated-decision rights |
 | Children | UK Children's Code + California AADC + COPPA + GDPR Art. 8 + LGPD Art. 14 |
 | Consumer | EU CRD 14-day withdrawal; Brazil CDC; FTC Click-to-Cancel; fake-review prohibition |
-
-## Migration plan
-
-When the flat-to-plugin migration ships:
-
-1. Move the files listed under `metadata` in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) into this directory under matching subpaths.
-2. Update the top-level rule loader to discover via the plugin manifest.
-3. Register the moved hooks in `hooks/hooks.json`, and point the manifest's `agents` and `skills` fields at the moved files with `./` paths.
-4. Remove `status` from `metadata`. The version stays as release-please writes it.
 
 ## Disclaimer
 

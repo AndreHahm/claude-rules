@@ -8,7 +8,6 @@
     "url": "https://github.com/AndreHahm"
   },
   "metadata": {
-    "status": "skeleton",
     "rules": [
       "rules/compliance-defaults.md",
       "rules/accessibility-defaults.md",

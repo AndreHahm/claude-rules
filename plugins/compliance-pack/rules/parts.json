@@ -1,0 +1,15 @@
+{
+  "parts": {
+    "1": [
+      "rules/compliance-defaults.md",
+      "rules/accessibility-defaults.md",
+      "rules/privacy-defaults.md",
+      "rules/cookie-discipline.md",
+      "rules/cybersecurity-baseline.md",
+      "rules/anti-spam-defaults.md",
+      "rules/ai-compliance-defaults.md",
+      "rules/children-privacy-defaults.md",
+      "rules/consumer-defaults.md"
+    ]
+  }
+}

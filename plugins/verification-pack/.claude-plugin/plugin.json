@@ -8,7 +8,6 @@
     "url": "https://github.com/AndreHahm"
   },
   "metadata": {
-    "status": "skeleton",
     "rules": [
       "rules/verification.md",
       "rules/found-fix.md",
