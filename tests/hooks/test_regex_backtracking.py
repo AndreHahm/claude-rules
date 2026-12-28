@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import importlib.util
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -136,19 +135,48 @@ def test_script_body_closes_on_every_end_tag_a_browser_accepts(markup: str) -> N
     assert match.group(1) == "a"
 
 
-def test_emoji_class_covers_the_same_characters() -> None:
+@pytest.mark.parametrize(
+    ("point", "found"),
+    [
+        (0x1F300, True),
+        (0x1F600, True),
+        (0x1FAFF, True),
+        (0x2600, True),
+        (0x2705, True),
+        (0x27BF, True),
+        (0x1F1E6, True),
+        (0x1F1FF, True),
+        (0xFE0F, True),
+        (0x200D, True),
+        (0x1F2FF, False),
+        (0x1FB00, False),
+        (0x25FF, False),
+        (0x27C0, False),
+        (0x1F1E5, False),
+        (0x41, False),
+    ],
+)
+def test_first_emoji_keeps_each_range_boundary(point: int, found: bool) -> None:
     # Arrange
     module = _load("banned-prose-chars.py")
-    expected = re.compile(
-        "[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e6-\U0001f1ff\ufe0f\u200d]"
-    )
+    text = "ab" + chr(point)
 
     # Act
-    mismatches = [
-        hex(point)
-        for point in range(0x1F000, 0x1FB00)
-        if bool(module.EMOJI_RE.match(chr(point))) != bool(expected.match(chr(point)))
-    ]
+    index = module.first_emoji(text)
 
     # Assert
-    assert mismatches == []
+    assert index == (2 if found else None)
+
+
+@pytest.mark.parametrize(
+    "command", ["git -c push", "git -C push", "git -c push origin"]
+)
+def test_author_guard_reads_the_word_after_c_as_its_value(command: str) -> None:
+    # Arrange
+    module = _load("git-author-guard.py")
+
+    # Act
+    match = module.PUSH_TRIGGER.search(command)
+
+    # Assert
+    assert match is None

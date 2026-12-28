@@ -21,17 +21,22 @@ FENCE_PREFIXES = ("```", "~~~")
 
 BOX_DRAWING_RE = re.compile(r"[\u2500-\u257F]")
 
-EMOJI_RE = re.compile(
-    "["
-    "\U0001f300-\U0001f3ff"
-    "\U0001f400-\U0001f7ff"
-    "\U0001f800-\U0001faff"
-    "\U00002600-\U000027bf"
-    "\U0001f1e6-\U0001f1ff"
-    "\U0000fe0f"
-    "\U0000200d"
-    "]"
+EMOJI_RANGES = (
+    (0x1F300, 0x1FAFF),
+    (0x2600, 0x27BF),
+    (0x1F1E6, 0x1F1FF),
+    (0xFE0F, 0xFE0F),
+    (0x200D, 0x200D),
 )
+
+
+def first_emoji(text: str) -> int | None:
+    for index, char in enumerate(text):
+        point = ord(char)
+        if any(low <= point <= high for low, high in EMOJI_RANGES):
+            return index
+    return None
+
 
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
@@ -62,11 +67,9 @@ def find_violations(text: str) -> list[tuple[str, str]]:
     if box_match:
         findings.append(("box-drawing character", _snippet(text, box_match.start())))
 
-    emoji_match = EMOJI_RE.search(text)
-    if emoji_match:
-        findings.append(
-            ("emoji / decorative unicode", _snippet(text, emoji_match.start()))
-        )
+    emoji_index = first_emoji(text)
+    if emoji_index is not None:
+        findings.append(("emoji / decorative unicode", _snippet(text, emoji_index)))
 
     return findings
 
