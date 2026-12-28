@@ -639,3 +639,17 @@ def test_fails_when_two_packs_inject_the_same_rule(
         "FAILED: rule rules/a.md is injected by more than one pack: demo-pack, twin-pack"
         in out
     )
+
+
+def test_check_accepts_the_directory_listing_keys(gen: ModuleType, repo: Path) -> None:
+    # Arrange
+    manifest(repo, icon="./.claude-plugin/icon.png", network={"hosts": []})
+    track(repo)
+    assert gen.run(repo, check=False) == 0
+    track(repo)
+
+    # Act
+    code = gen.run(repo, check=True)
+
+    # Assert
+    assert code == 0

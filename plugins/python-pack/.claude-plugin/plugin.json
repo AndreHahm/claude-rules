@@ -7,6 +7,10 @@
     "name": "AndreHahm",
     "url": "https://github.com/AndreHahm"
   },
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": []
+  },
   "metadata": {
     "rules": [
       "rules/lang/python.md"

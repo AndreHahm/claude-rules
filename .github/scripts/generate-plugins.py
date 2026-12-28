@@ -36,7 +36,16 @@ from plugin_pack_sources import (  # noqa: E402
 
 PLUGINS: Final = "plugins"
 MANIFEST_KEYS: Final = frozenset(
-    {"$schema", "name", "version", "description", "author", "metadata"}
+    {
+        "$schema",
+        "name",
+        "version",
+        "description",
+        "author",
+        "icon",
+        "network",
+        "metadata",
+    }
 )
 SIZE_LIMIT: Final = 8 * 1024 * 1024
 CACHE_PARTS: Final = ("__pycache__",)
