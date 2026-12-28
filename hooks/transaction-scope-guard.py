@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
 from _lib.hook_warning import emit_warning  # noqa: E402
 
@@ -191,8 +192,8 @@ WHY = (
     "Network or timer calls inside one turn a third-party stall into lock\n"
     "contention and connection-pool exhaustion. Array-mode transactions run\n"
     "independent statements, so a dependent second write is not protected by\n"
-    "the failure of the first. See ~/.claude/standards/database.md and\n"
-    "~/.claude/standards/concurrency.md."
+    f"the failure of the first. See {cited('standards/database.md')} and\n"
+    f"{cited('standards/concurrency.md')}."
 )
 
 FIX = (
@@ -264,7 +265,7 @@ def _block(tool: str, detected: str) -> int:
     print(
         block(
             hook=HOOK_ID,
-            rule_anchor="standards/database.md#transactions-and-atomic-writes",
+            rule_anchor=f"{cited('standards/database.md#transactions-and-atomic-writes')}",
             detected=detected,
             why=WHY,
             fix=FIX,

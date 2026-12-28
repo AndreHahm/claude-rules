@@ -9,6 +9,7 @@ from typing import Final
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
@@ -20,7 +21,7 @@ from _lib.worktree_location import is_sibling, main_root, sibling_path  # noqa: 
 
 HOOK: Final = "worktree-location-guard"
 BYPASS_ENV: Final = "WORKTREE_LOCATION_DISABLE"
-RULE_ANCHOR: Final = "rules/disk-hygiene.md"
+RULE_ANCHOR: Final = f"{cited('rules/disk-hygiene.md')}"
 GLOBAL_OPTIONS_WITH_VALUE: Final = frozenset(
     {
         "-C",

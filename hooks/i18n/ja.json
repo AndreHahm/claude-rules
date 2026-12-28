@@ -1,6 +1,6 @@
 {
   "locale": "ja",
-  "blocked_header": "ブロック: インプレース変更を検出しました。ルール: ~/.claude/rules/code-style.md \"Immutability\"。",
+  "blocked_header": "ブロック: インプレース変更を検出しました。ルール: {rule_root}/rules/code-style.md \"Immutability\"。",
   "fix_references_header": "修正リファレンス:",
   "fix_references": [
     "配列: arr.toSorted / toReversed / toSpliced / with (ES2023) またはスプレッド構文を使用してください。",

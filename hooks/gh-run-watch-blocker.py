@@ -7,6 +7,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -66,7 +67,7 @@ def _block_reason(offender: str) -> str:
     return (
         f"BLOCKED: `{offender}` polls every 3 seconds and burns the GitHub "
         f"API rate budget (~1200 requests/hour).\n"
-        f"Rule: ~/.claude/rules/git-workflow.md CI/CD Monitoring.\n"
+        f"Rule: {cited('rules/git-workflow.md')} CI/CD Monitoring.\n"
         f"Fix one of:\n"
         f"  - One-shot snapshot: `gh run view <run-id>`\n"
         f"  - One-shot failure logs: `gh run view <run-id> --log-failed`\n"

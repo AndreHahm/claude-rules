@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -91,7 +92,7 @@ def workspace_note(workspace: Path | None) -> list[str]:
     return [
         f"Local workspace: `{workspace}/`. It is excluded from git and never "
         f"committed. Keep `{pw.PROMPT_NAME}` there current per "
-        "~/.claude/rules/project-workspace.md.",
+        f"{cited('rules/project-workspace.md')}.",
         "",
     ]
 

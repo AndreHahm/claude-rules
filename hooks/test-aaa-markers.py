@@ -8,6 +8,7 @@ from collections.abc import Mapping
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.aaa_structure import violations  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.edit_resolution import resolved_change  # noqa: E402
@@ -24,7 +25,7 @@ from _lib.audit_log import record as _audit  # noqa: E402
 
 HOOK = "test-aaa-markers"
 BYPASS_ENV = "TEST_AAA_MARKERS_DISABLE"
-RULE_ANCHOR = "standards/testing.md (Test Structure)"
+RULE_ANCHOR = f"{cited('standards/testing.md')} (Test Structure)"
 WHY = (
     "Every test reads the same way: three blocks, each opened by its bare marker, "
     "so a reviewer finds the setup, the one call, and the checks without reading "

@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.analyzer_batch import AnalyzerBatch, cache_dir  # noqa: E402
 from _lib.analyzer_parsers import RawFinding  # noqa: E402
 from _lib.analyzer_runs import Analyzer, analyzers_for, run  # noqa: E402
@@ -29,7 +30,7 @@ SHELL_ALLOWED_SEGMENTS = ("/bin/",)
 HEADER = (
     "Analyzers found problems in files edited this turn. Fix every blocking item, "
     "or add the tool's own suppression comment naming why. See "
-    "~/.claude/standards/immutability.md, Enforcement and Analyzer Catalog, "
+    f"{cited('standards/immutability.md')}, Enforcement and Analyzer Catalog, "
     "for mutation rules and bug checks."
 )
 

@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 from _lib.hook_warning import emit_warning  # noqa: E402
 
@@ -168,7 +169,7 @@ def _block_message(failures: list[str]) -> str:
     return (
         "Blocked: subagent prompt fails "
         f"{len(failures)} of 4 quality heuristics. "
-        'Rule: ~/.claude/standards/smart-questions.md "Briefing Subagents".\n'
+        f'Rule: {cited("standards/smart-questions.md")} "Briefing Subagents".\n'
         + "\n".join(f"  - {m}" for m in failures)
         + "\n\nFix: rewrite the prompt with scope, file:line refs from prior "
         "investigation, prior attempts with errors, expected output shape, "
@@ -182,7 +183,7 @@ def _block_message(failures: list[str]) -> str:
 def _advise(tool: str, failure: str) -> int:
     emit_warning(
         f"Subagent brief: {failure}.\n"
-        'Rule: ~/.claude/standards/smart-questions.md "Briefing Subagents".'
+        f'Rule: {cited("standards/smart-questions.md")} "Briefing Subagents".'
     )
     _audit(
         hook="subagent-brief-quality",

@@ -11,6 +11,7 @@ import time
 from collections.abc import Callable
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import bypass_command  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -111,7 +112,7 @@ def _handle_pre(data: dict) -> int:
         f"BLOCKED: MCP server `{server}` is unhealthy ({int(failures)} consecutive "
         f"failures).\nWait at least {TTL_SECONDS // 60} minutes before retrying, or "
         "restart the MCP server. To skip this check for one server outage, register "
-        "a TTL-bound pass with `python3 ~/.claude/scripts/bypass.py set "
+        f"a TTL-bound pass with `{bypass_command()} set "
         "mcp-health-check`; MCP_HEALTH_DISABLE=1 in the parent shell disables it "
         "for the whole session.",
         file=sys.stderr,

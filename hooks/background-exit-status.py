@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit_record  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
@@ -116,7 +117,7 @@ def find_masking_reporter(command: str) -> str | None:
 def _message(reporter: str) -> str:
     return _block(
         hook=HOOK_NAME,
-        rule_anchor="rules/agent-operating-limits.md",
+        rule_anchor=f"{cited('rules/agent-operating-limits.md')}",
         detected=(
             f"A background command ends in `{reporter}`, after the step it runs.\n"
             f"The task notification reports the exit status of `{reporter}`, not of that step."

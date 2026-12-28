@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -225,7 +226,7 @@ def _findings(texts: list[tuple[str, str]]) -> list[str]:
 def _report(tool: str, findings: list[str]) -> int:
     print(
         "Blocked: 'found, did not fix' rationalization detected in artifact.\n"
-        "Rule: ~/.claude/rules/found-fix.md.\n"
+        f"Rule: {cited('rules/found-fix.md')}.\n"
         "A problem surfaced by a verification surface is in scope for the\n"
         "current task regardless of when it was introduced. Fix it, then\n"
         "rewrite the artifact without the inaction language.\n\n"

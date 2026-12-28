@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -50,7 +51,7 @@ AUTH_SWITCH_MESSAGE = (
     "and affects all terminals.\n"
     "Use GH_TOKEN=$(gh auth token --user <account>) gh <command> instead.\n"
     "Check the git remote to determine the correct account.\n"
-    "See: standards/multi-account-cli.md"
+    f"See: {cited('standards/multi-account-cli.md')}"
 )
 
 MISSING_TOKEN_MESSAGE = (
@@ -60,7 +61,7 @@ MISSING_TOKEN_MESSAGE = (
     "Prefix with: GH_TOKEN=$(gh auth token --user <account>) gh ...\n"
     "Or export it: export GH_TOKEN=$(gh auth token --user <account>)\n"
     "Check git remote get-url origin to determine the correct account.\n"
-    "See: standards/multi-account-cli.md\n"
+    f"See: {cited('standards/multi-account-cli.md')}\n"
 )
 
 

@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
@@ -23,7 +24,7 @@ from _lib.staged_blobs import (  # noqa: E402
 
 HOOK = "machine-leak-guard"
 BYPASS_ENV = "MACHINE_LEAK_DISABLE"
-RULE_ANCHOR = "rules/machine-agnostic.md"
+RULE_ANCHOR = f"{cited('rules/machine-agnostic.md')}"
 WHY = (
     "Committed and published text must read the same on any machine. A home path, "
     "a host name, a local folder or window name, a session id or the owner's name "

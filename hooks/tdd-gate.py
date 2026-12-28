@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.project_scope import walk_up  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 from _lib.test_paths import is_test_file  # noqa: E402
@@ -276,7 +277,7 @@ def _block_reason(target: Path) -> str:
     return (
         f"BLOCKED: creating production source `{target.name}` without a "
         f"companion test.\n"
-        f"Rule: ~/.claude/rules/testing.md.\n"
+        f"Rule: {cited('rules/testing.md')}.\n"
         f"Fix: write a failing test at one of these paths first:\n"
         f"  - {target.parent}/{target.stem}.test{target.suffix}\n"
         f"  - {target.parent}/__tests__/{target.stem}.test{target.suffix}\n"
@@ -302,7 +303,7 @@ def _weakening_reason(file_path: str, findings: list[str]) -> str:
     return (
         f"BLOCKED: this change weakens the test file `{Path(file_path).name}`.\n"
         f"{listed}\n"
-        f"Rule: ~/.claude/rules/testing.md. A test or assertion is never weakened, "
+        f"Rule: {cited('rules/testing.md')}. A test or assertion is never weakened, "
         f"skipped, or deleted to make a change pass.\n"
         f"Fix: keep every assertion and test case; fix the code instead. When the "
         f"behavior was removed on purpose or the test moved to another file, ask the "

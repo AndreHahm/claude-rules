@@ -9,6 +9,7 @@ from typing import Any
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import citation_root  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -114,8 +115,8 @@ def _build_message(findings: list[str]) -> str:
     bundle = _load_i18n(locale)
     header: str = bundle.get(
         "blocked_header",
-        'Blocked: in-place mutation detected. Rule: ~/.claude/rules/code-style.md "Immutability".',
-    )
+        'Blocked: in-place mutation detected. Rule: {rule_root}/rules/code-style.md "Immutability".',
+    ).replace("{rule_root}", citation_root())
     title = header + "\n" + "\n".join(findings)
     if _concise_mode():
         return title

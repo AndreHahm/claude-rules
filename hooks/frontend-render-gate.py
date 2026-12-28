@@ -9,6 +9,7 @@ from typing import cast
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
 from _lib.commit_scope import repo_dir  # noqa: E402
@@ -109,7 +110,7 @@ BLOCK_MESSAGE = (
     "asserting the computed result on the element in question. When the\n"
     "surface is genuinely unreachable, say so explicitly rather than\n"
     "reporting the change as verified.\n\n"
-    "Rule: rules/frontend-render-gate.md\n"
+    f"Rule: {cited('rules/frontend-render-gate.md')}\n"
     f"Bypass for a genuine false positive: export {BYPASS_ENV}=1"
 )
 
@@ -158,7 +159,7 @@ EVIDENCE_MESSAGE = (
     "A thread reply cannot attach: upload with gh pr edit <n> --attach, read the\n"
     "URL back with gh pr view <n> --json body, and embed it as\n"
     "![After: <what>](<url>).\n\n"
-    "Rule: rules/frontend-render-gate.md\n"
+    f"Rule: {cited('rules/frontend-render-gate.md')}\n"
     f"Bypass for a genuine false positive: export {BYPASS_ENV}=1"
 )
 
@@ -168,7 +169,7 @@ BEFORE_HINT = (
     "screen, then git worktree remove ../<repo>-before.\n\n"
 )
 
-ASK_MESSAGE = "{channel}: {reason}.\n{advice}\nRule: rules/frontend-render-gate.md"
+ASK_MESSAGE = f"{{channel}}: {{reason}}.\n{{advice}}\nRule: {cited('rules/frontend-render-gate.md')}"
 UNKNOWN_DIFF = Verdict(
     Action.ASK,
     (

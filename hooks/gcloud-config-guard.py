@@ -4,6 +4,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -37,7 +38,7 @@ ACTIVATE_MESSAGE = (
     "`gcloud --configuration=<name> ...`\n"
     "Or pass `--account=<email>` and `--project=<id>` directly "
     "on each gcloud call.\n"
-    "See: standards/multi-account-cli.md\n"
+    f"See: {cited('standards/multi-account-cli.md')}\n"
 )
 
 SET_MESSAGE = (
@@ -48,7 +49,7 @@ SET_MESSAGE = (
     "`gcloud config set --configuration=<name> <key> <value>`\n"
     "Or use the per-command form on actual gcloud calls: "
     "`gcloud --account=<email> --project=<id> ...`\n"
-    "See: standards/multi-account-cli.md\n"
+    f"See: {cited('standards/multi-account-cli.md')}\n"
 )
 
 

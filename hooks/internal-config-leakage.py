@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -61,7 +62,7 @@ Item = tuple[str, str, str, str]
 
 BLOCK_HEADER = (
     "Blocked: internal Claude config or templated scaffolding leaking into "
-    'external output. Rule: ~/.claude/standards/code-review.md "No Internal '
+    f'external output. Rule: {cited("standards/code-review.md")} "No Internal '
     'Config Leakage".\n'
 )
 

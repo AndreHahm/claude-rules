@@ -208,7 +208,7 @@ def test_block_message_follows_canonical_schema(
     # Assert
     _code, stderr = assert_blocked(
         result,
-        "BLOCKED by user-supplied-artifact-guard (standards/artifact-identity.md (Never Become a",
+        "BLOCKED by user-supplied-artifact-guard (~/.claude/standards/artifact-identity.md (Never Become a",
     )
     assert validate_block_message(stderr) == []
 

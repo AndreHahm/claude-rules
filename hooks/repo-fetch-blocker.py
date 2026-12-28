@@ -7,6 +7,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -78,7 +79,7 @@ def _block_reason(label: str, why: str) -> str:
     return (
         f"BLOCKED: {label}.\n"
         f"{why}\n"
-        f"Rule: ~/.claude/rules/repo-analysis.md.\n" + _FIX_GUIDANCE
+        f"Rule: {cited('rules/repo-analysis.md')}.\n" + _FIX_GUIDANCE
     )
 
 

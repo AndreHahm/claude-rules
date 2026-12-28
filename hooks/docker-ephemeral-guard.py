@@ -10,6 +10,7 @@ from typing import Final
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit_record  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
@@ -107,7 +108,7 @@ def _message(flag: str) -> str:
     action = "a container started" if flag == "--rm" else "an image build"
     return _block(
         hook=HOOK_NAME,
-        rule_anchor="rules/docker-dependencies.md",
+        rule_anchor=f"{cited('rules/docker-dependencies.md')}",
         detected=f"Docker: {action} without {flag}.",
         why=(
             "Docker state on this machine is ephemeral. A container is removed when it "

@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from .config_root import cited
 from .mutation_detectors_core import Match, mask_lines
 from .mutation_scan_helpers import iter_masked_lines, looks_like_declaration, make_match
 
@@ -66,11 +67,11 @@ _CANONICAL_FILTERED_DETECTORS: frozenset[str] = frozenset(
 _PARAM_REASSIGN_FIX = (
     "Never mutate function arguments. Copy at function entry: "
     "`const localOpts = { ...opts };`. Or accept the parameter as `Readonly<T>` and "
-    'return a new object. Rule: ~/.claude/standards/code-style.md "Immutability".'
+    f'return a new object. Rule: {cited("standards/code-style.md")} "Immutability".'
 )
 _LET_FIX = (
     "`let` that is never reassigned must be `const`. Rule: "
-    '~/.claude/standards/typescript-immutability.md "Behavioral Rules".'
+    f'{cited("standards/typescript-immutability.md")} "Behavioral Rules".'
 )
 _STATIC_BLOCK_FIX = (
     "Class `static {}` blocks should perform one-time initialization in a single "

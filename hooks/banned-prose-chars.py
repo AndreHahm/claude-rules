@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -186,7 +187,7 @@ def _findings(texts: list[tuple[str, str]], markdown: bool = False) -> list[str]
 def _block(tool: str, all_findings: list[str]) -> int:
     print(
         "Blocked: payload contains characters banned by "
-        '~/.claude/standards/tone-and-writing.md "Writing Style".\n'
+        f'{cited("standards/tone-and-writing.md")} "Writing Style".\n'
         + "\n".join(all_findings)
         + BLOCK_FIX,
         file=sys.stderr,

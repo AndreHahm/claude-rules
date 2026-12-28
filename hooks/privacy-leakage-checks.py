@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -203,7 +204,7 @@ def _block(tool_name: str, path: str, all_findings: list[tuple[int, str]]) -> in
         bypass_env="PRIVACY_CHECKS_DISABLE",
     )
     print(
-        "Blocked: privacy leakage patterns detected. Rule: ~/.claude/rules/privacy-defaults.md\n"
+        f"Blocked: privacy leakage patterns detected. Rule: {cited('rules/privacy-defaults.md')}\n"
         f"\n{bullet_lines}{extra}\n\n"
         "Wrap personal data writes/logs/cookies/trackers in a consent check and use the project logger with identifiers only. "
         "Bypass: PRIVACY_CHECKS_DISABLE=1 in the parent shell.",

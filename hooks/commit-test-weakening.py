@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.assertion_weakening import TEST_CASE_RE, weakening_findings  # noqa: E402
 from _lib.audit_log import record as _audit_record  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
@@ -81,7 +82,7 @@ def findings(directory: str) -> list[str]:
 def _message(found: list[str]) -> str:
     return _block(
         hook=HOOK_NAME,
-        rule_anchor="rules/testing.md",
+        rule_anchor=f"{cited('rules/testing.md')}",
         detected="Across every changed test file, against the last commit:\n"
         + "\n".join(f"  {finding}" for finding in found),
         why=(

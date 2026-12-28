@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import bypass_command, cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -168,8 +169,8 @@ def _collect_findings(items: list[tuple[str, str, str]]) -> list[str]:
 def _block_message(findings: list[str]) -> str:
     return (
         "Blocked: tactical-debt marker in source code. "
-        'Rule: ~/.claude/rules/code-style.md "Completeness" and '
-        "~/.claude/rules/found-fix.md, which says a code marker is never a fix.\n"
+        f'Rule: {cited("rules/code-style.md")} "Completeness" and '
+        f"{cited('rules/found-fix.md')}, which says a code marker is never a fix.\n"
         + "\n".join(findings)
         + "\n\nFix options:\n"
         "  1. Complete the work now.\n"
@@ -178,7 +179,7 @@ def _block_message(findings: list[str]) -> str:
         "work, the code does not need to.\n"
         "Third-party tool directives (eslint-disable, @ts-expect-error) are honored.\n"
         "Bypass (rare): set TODO_MARKER_DISABLE=1, "
-        "or register a TTL-bound pass with `python3 ~/.claude/scripts/bypass.py "
+        f"or register a TTL-bound pass with `{bypass_command()} "
         "set todo-marker-blocker`."
     )
 

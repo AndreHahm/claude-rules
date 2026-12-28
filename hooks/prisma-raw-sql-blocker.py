@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -62,7 +63,7 @@ from _lib.hook_profile import should_run  # noqa: E402
 
 BLOCK_MESSAGE_HEAD = (
     "Blocked: Prisma raw SQL is banned in application code. "
-    'Rule: ~/.claude/standards/code-style.md "Fundamentals".\n'
+    f'Rule: {cited("standards/code-style.md")} "Fundamentals".\n'
 )
 BLOCK_MESSAGE_TAIL = (
     "\n\nFix: express the query using Prisma's typed methods "

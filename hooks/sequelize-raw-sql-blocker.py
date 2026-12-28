@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -82,7 +83,7 @@ def _collect_findings(items: list[tuple[str, str, str]]) -> list[str]:
 def _block_message(findings: list[str]) -> str:
     return (
         "Blocked: Sequelize raw .query() is banned in application code. "
-        'Rule: ~/.claude/standards/code-style.md "Fundamentals".\n'
+        f'Rule: {cited("standards/code-style.md")} "Fundamentals".\n'
         + "\n".join(findings)
         + "\n\nFix: express the query using Sequelize's model methods "
         "(findAll, findOne, update, destroy, bulkCreate). Raw .query() is only "

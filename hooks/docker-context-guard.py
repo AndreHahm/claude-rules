@@ -4,6 +4,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -38,7 +39,7 @@ def _block(command: str) -> None:
         "Use the per-command flag instead: `docker --context <name> ...`\n"
         "Or set the env var for the script: "
         "`export DOCKER_CONTEXT=<name>` then run docker commands.\n"
-        "See: standards/multi-account-cli.md\n"
+        f"See: {cited('standards/multi-account-cli.md')}\n"
         f"Command: {command}",
         file=sys.stderr,
     )

@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -87,7 +88,7 @@ from _lib.hook_profile import should_run  # noqa: E402
 
 BLOCK_MESSAGE_HEAD = (
     "Blocked: mocking internal infrastructure. "
-    'Rule: ~/.claude/standards/testing.md "Mocks Policy (STRICT)".\n'
+    f'Rule: {cited("standards/testing.md")} "Mocks Policy (STRICT)".\n'
 )
 BLOCK_MESSAGE_TAIL = (
     "\n\nFix: use a real database, real Redis, real services. Add them to "

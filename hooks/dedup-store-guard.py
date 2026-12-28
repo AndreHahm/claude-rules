@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.dedup_detectors import find, is_dedup_source  # noqa: E402
 from _lib.guard_runner import Edit, Finding, GuardSpec, run_guard  # noqa: E402
 
@@ -13,7 +14,7 @@ WHY = (
     "A process-local collection is empty after every deploy, every crash, and on\n"
     "every replica that did not handle the first delivery. The duplicate the code\n"
     "appears to prevent is processed anyway, and the failure only appears under\n"
-    "the conditions that matter. See ~/.claude/standards/idempotency.md, Storage."
+    f"the conditions that matter. See {cited('standards/idempotency.md')}, Storage."
 )
 
 FIX = (
@@ -40,7 +41,7 @@ def _find(edit: Edit) -> tuple[Finding, ...]:
 SPEC = GuardSpec(
     hook_id="dedup-store-guard",
     env_disable="DEDUP_STORE_DISABLE",
-    rule_anchor="standards/idempotency.md#storage",
+    rule_anchor=f"{cited('standards/idempotency.md#storage')}",
     intro="Deduplication state held in process memory:",
     why=WHY,
     fix=FIX,

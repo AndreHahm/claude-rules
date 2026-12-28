@@ -7,6 +7,7 @@ from pathlib import PurePosixPath
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.guard_runner import Edit, Finding, GuardSpec, run_guard  # noqa: E402
 from _lib.polyglot_mutation_jvm import JVM_FINDERS  # noqa: E402
 from _lib.polyglot_mutation_native import NATIVE_FINDERS  # noqa: E402
@@ -18,7 +19,7 @@ WHY = (
     "Shared mutable state is the source of aliasing bugs and data races: a value one\n"
     "part of the program still holds changes under it, and a static or package-level\n"
     "container is shared by every caller and every thread. The language has an\n"
-    "immutable form for each finding below. See ~/.claude/standards/immutability.md."
+    f"immutable form for each finding below. See {cited('standards/immutability.md')}."
 )
 
 FIX = (
@@ -48,7 +49,7 @@ def find(edit: Edit) -> tuple[Finding, ...]:
 SPEC = GuardSpec(
     hook_id="polyglot-immutability-guard",
     env_disable="POLYGLOT_IMMUTABILITY_DISABLE",
-    rule_anchor="standards/immutability.md#per-language-expression",
+    rule_anchor=f"{cited('standards/immutability.md#per-language-expression')}",
     intro="Shared mutable state:",
     why=WHY,
     fix=FIX,

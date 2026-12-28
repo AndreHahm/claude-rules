@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _lib.config_root import cited  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
 from _lib.shell_segments import command_head, quoted_segments  # noqa: E402
 
@@ -25,7 +26,7 @@ from _lib import project_workspace as pw  # noqa: E402
 
 HOOK = "knowledge-note-guard"
 ENV_VAR = "KNOWLEDGE_NOTE_DISABLE"
-RULE_ANCHOR = "rules/knowledge-notes.md"
+RULE_ANCHOR = f"{cited('rules/knowledge-notes.md')}"
 MAX_REPORTED = 12
 REMOVAL_COMMANDS = ("rm", "unlink", "shred", "trash")
 

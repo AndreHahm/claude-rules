@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _lib.config_root import cited  # noqa: E402
 from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
 
 from _lib.audit_log import record as _audit_record  # noqa: E402
@@ -75,7 +76,7 @@ def _block_message(strays: list[str]) -> str:
     )
     return _block(
         hook=HOOK_NAME,
-        rule_anchor="standards/git-workflow.md",
+        rule_anchor=f"{cited('standards/git-workflow.md')}",
         detected=detected,
         why=(
             "git commit records the whole index, so a file staged by an earlier "

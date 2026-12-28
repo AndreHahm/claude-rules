@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -102,7 +103,7 @@ from _lib.hook_profile import should_run  # noqa: E402
 
 BLOCK_MESSAGE_HEAD = (
     "Blocked: migration is not idempotent. "
-    'Rule: ~/.claude/standards/git-workflow.md "Migration Idempotency".\n'
+    f'Rule: {cited("standards/git-workflow.md")} "Migration Idempotency".\n'
 )
 BLOCK_MESSAGE_TAIL = (
     "\n\nFix: CREATE TABLE, INDEX, EXTENSION, MATERIALIZED VIEW, SCHEMA and SEQUENCE "

@@ -6,6 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -195,7 +196,7 @@ from _lib.hook_profile import should_run  # noqa: E402
 
 
 META_QUESTION_FIX = (
-    'Rule: ~/.claude/standards/smart-questions.md "Briefing Subagents" '
+    f'Rule: {cited("standards/smart-questions.md")} "Briefing Subagents" '
     'and "Ship the Question".\n'
     "Fix: replace the meta-prompt with the actual instruction. "
     "Include scope, file:line refs from prior investigation, prior "
@@ -258,7 +259,7 @@ def _findings(items: list[tuple[str, str]]) -> list[str]:
 def _block_phrases(tool: str, findings: list[str]) -> int:
     print(
         "Blocked: banned phrase detected in external output. "
-        'Rule: ~/.claude/CLAUDE.md "Banned Phrases".\n'
+        f'Rule: {cited("CLAUDE.md")} "Banned Phrases".\n'
         + "\n".join(findings)
         + BANNED_PHRASE_FIX,
         file=sys.stderr,

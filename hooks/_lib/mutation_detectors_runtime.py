@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from .config_root import cited
 from .mutation_allowlists import has_temporal_usage
 from .mutation_detectors_core import Match, mask_text
 from .mutation_scan_helpers import ScannedLine, iter_stripped_lines, make_match
@@ -86,7 +87,7 @@ _DATE_TEMPORAL_FIXES = (
     "Date setters mutate the receiver. The file already uses Temporal; prefer "
     "`Temporal.PlainDate.from(d).with({ month: m })`, `instant.add({ hours: 1 })`, or "
     "`zoned.subtract({ days: 7 })`. Temporal returns are immutable. Rule: "
-    "~/.claude/rules/code-style.md Date and Time Handling.",
+    f"{cited('rules/code-style.md')} Date and Time Handling.",
     "`new Date(d.setMonth(...))` mutates `d` AND uses the mutated value as a constructor "
     "argument; the resulting Date and the original now share state. The file uses Temporal; "
     "prefer `Temporal.PlainDate.from(d.toISOString()).with({ month: m })` or convert the "
@@ -97,7 +98,7 @@ _DATE_FNS_FIXES = (
     "`addDays(d, 7)`, `setHours` from date-fns returns a new Date. The Temporal API "
     "(Stage 4 / ES2027) is the long-term replacement; consider adopting "
     "`@js-temporal/polyfill` for new code. Rule: "
-    "~/.claude/rules/code-style.md Date and Time Handling.",
+    f"{cited('rules/code-style.md')} Date and Time Handling.",
     "`new Date(d.setMonth(...))` mutates `d` AND uses the mutated value as a constructor "
     "argument; the resulting Date and the original now share state. Use `addMonths(d, n)` "
     "or `setMonth(d, m)` from date-fns instead. Temporal API is Stage 4 / ES2027.",

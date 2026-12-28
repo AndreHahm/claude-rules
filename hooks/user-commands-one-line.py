@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
@@ -29,7 +30,7 @@ REASON = (
     'non-zero on a bad state> && <change> && rm -rf "${{S:?}}/tmp")`. A check whose '
     "output the user must read before a risky step is not chained: run it first, "
     "or hand it alone and the change in the next turn. Full rule: "
-    "~/.claude/standards/user-commands-one-line.md."
+    f"{cited('standards/user-commands-one-line.md')}."
 )
 
 

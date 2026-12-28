@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import PurePath
+from .config_root import cited
 
 POLICY_STEMS = frozenset(
     {
@@ -25,7 +26,7 @@ LICENSE_TEXT_DIRECTORY = "licenses"
 ASK_REASON = (
     "{name} is a legal policy file: it decides what the project may copy, ship, "
     "or claim, and it changes only with the maintainer's approval. Approve this "
-    "edit only if you asked for it. Rule: rules/clean-room.md"
+    f"edit only if you asked for it. Rule: {cited('rules/clean-room.md')}"
 )
 
 

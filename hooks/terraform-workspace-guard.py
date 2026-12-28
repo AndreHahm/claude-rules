@@ -4,6 +4,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _lib.config_root import cited  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
@@ -44,7 +45,7 @@ def _block(command: str) -> None:
         "TF_WORKSPACE keeps `.terraform/environment` untouched, so "
         "parallel shells targeting different workspaces stay "
         "isolated.\n"
-        "See: standards/multi-account-cli.md\n"
+        f"See: {cited('standards/multi-account-cli.md')}\n"
         f"Command: {command}",
         file=sys.stderr,
     )
