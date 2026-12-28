@@ -13,6 +13,7 @@ import pytest
 from faker import Faker
 
 from _helpers.cov_env import apply_coverage_env
+from _helpers.vault_linter import MISSING_REASON, vault_health_path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = REPO_ROOT / ".github" / "scripts" / "session-mine.py"
@@ -20,7 +21,7 @@ sys.path.insert(0, str(REPO_ROOT / "hooks"))
 
 from hooks._lib import knowledge_notes as kn  # noqa: E402
 
-VAULT_HEALTH = Path.home() / "second-brain" / ".ci" / "vault_health.py"
+VAULT_HEALTH = vault_health_path()
 
 
 def load_path(name: str, path: Path) -> ModuleType:
@@ -42,6 +43,8 @@ def record(**fields: object) -> str:
 
 
 def load_vault_health() -> ModuleType:
+    if VAULT_HEALTH is None:
+        raise FileNotFoundError(MISSING_REASON)
     if str(VAULT_HEALTH.parent) not in sys.path:
         sys.path.insert(0, str(VAULT_HEALTH.parent))
     return load_path("vh_mine", VAULT_HEALTH)
@@ -275,8 +278,8 @@ def test_apply_never_overwrites_an_existing_note(projects, vault, faker: Faker):
 
 
 @pytest.mark.skipif(
-    not VAULT_HEALTH.exists(),
-    reason=f"external vault linter {VAULT_HEALTH} is not installed on this machine",
+    VAULT_HEALTH is None,
+    reason=MISSING_REASON,
 )
 def test_generated_notes_pass_the_structural_linter(projects, vault):
     # Arrange
