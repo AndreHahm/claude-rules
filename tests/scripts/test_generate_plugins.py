@@ -653,3 +653,60 @@ def test_check_accepts_the_directory_listing_keys(gen: ModuleType, repo: Path) -
 
     # Assert
     assert code == 0
+
+
+def test_a_linked_script_ships_with_the_sibling_modules_it_imports(
+    gen: ModuleType, repo: Path
+) -> None:
+    # Arrange
+    write(
+        repo,
+        ".github/scripts/audit.py",
+        "import sys\nfrom pathlib import Path\n"
+        "sys.path.insert(0, str(Path(__file__).resolve().parent))\n"
+        "import shared\nfrom phrases import WORDS\nprint(WORDS)\n",
+    )
+    write(repo, ".github/scripts/phrases.py", "import shared\nWORDS = 'ok'\n")
+    write(repo, ".github/scripts/shared.py", "")
+    write(repo, ".github/scripts/unrelated.py", "")
+    write(repo, "standards/b.md", "# B\n\nRun [audit](../.github/scripts/audit.py).\n")
+    track(repo)
+
+    # Act
+    code = gen.run(repo, check=False)
+
+    # Assert
+    scripts = repo / "plugins" / "demo" / ".github" / "scripts"
+    ran = subprocess.run(
+        [sys.executable, "-I", "-B", str(scripts / "audit.py")],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    assert code == 0
+    assert sorted(p.name for p in scripts.iterdir()) == [
+        "audit.py",
+        "phrases.py",
+        "shared.py",
+    ]
+    assert ran.stdout == "ok\n"
+
+
+def test_sibling_imports_reads_every_top_level_import_form() -> None:
+    # Arrange
+    from plugin_pack_sources import sibling_imports  # noqa: PLC0415
+
+    source = (
+        "import os\nimport alpha.inner\nfrom beta import x\nfrom gamma.sub import y\n"
+        "from . import delta\nfrom .epsilon import z\nimport absent\n"
+    )
+    tracked = frozenset(
+        f"tools/{name}.py" for name in ("alpha", "beta", "gamma", "delta", "epsilon")
+    )
+
+    # Act
+    found = sibling_imports("tools/run.py", source, tracked)
+
+    # Assert
+    assert found == {"tools/alpha.py", "tools/beta.py", "tools/gamma.py"}

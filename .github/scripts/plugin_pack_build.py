@@ -25,6 +25,7 @@ from plugin_pack_sources import (  # noqa: E402
     markdown_links,
     placeholder_targets,
     relative_target,
+    script_closure,
     skill_files,
     string_constants,
     tool_targets,
@@ -356,6 +357,7 @@ def build_pack(ctx: Context, spec: PackSpec) -> PackBuild:
         for p in sorted(cited - ctx.tracked)
     )
     references = {p for p in cited & ctx.tracked if ships_as_reference(p)}
+    references |= script_closure(ctx.root, ctx.tracked, sorted(references))
     copy_documents(ctx, {*listed_documents(ctx, spec), *references}, build)
     rules = [(p, _read(ctx, p)) for p in spec.rules if p in ctx.tracked]
     parts = rule_parts(rules, build)

@@ -144,6 +144,39 @@ def import_closure(root: Path, seeds: Iterable[str]) -> tuple[set[str], set[str]
     return shipped, missing
 
 
+def _top_level_imports(source: str) -> set[str]:
+    names: set[str] = set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            names.update(alias.name.split(".", 1)[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names.add(node.module.split(".", 1)[0])
+    return names
+
+
+def sibling_imports(path: str, source: str, tracked: frozenset[str]) -> set[str]:
+    folder = posixpath.dirname(path)
+    candidates = (
+        posixpath.join(folder, f"{name}.py") for name in _top_level_imports(source)
+    )
+    return {candidate for candidate in candidates if candidate in tracked}
+
+
+def script_closure(
+    root: Path, tracked: frozenset[str], seeds: Iterable[str]
+) -> set[str]:
+    found: set[str] = set()
+    pending = [seed for seed in seeds if seed.endswith(".py")]
+    while pending:
+        path = pending.pop()
+        if path in found:
+            continue
+        found.add(path)
+        source = (root / path).read_text(encoding="utf-8")
+        pending.extend(sibling_imports(path, source, tracked))
+    return found
+
+
 def _string_arguments(source: str, function: str) -> Iterator[str]:
     for node in ast.walk(ast.parse(source)):
         if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)):
