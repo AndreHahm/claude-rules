@@ -99,6 +99,16 @@ def gen() -> ModuleType:
     return module
 
 
+@pytest.fixture(scope="module")
+def pack_sources(gen: ModuleType) -> ModuleType:
+    return sys.modules["plugin_pack_sources"]
+
+
+@pytest.fixture(scope="module")
+def pack_build(gen: ModuleType) -> ModuleType:
+    return sys.modules["plugin_pack_build"]
+
+
 def write(root: Path, relative: str, text: str) -> Path:
     target = root / relative
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -231,14 +241,14 @@ def test_rewrites_links_that_leave_the_pack(generated: Path) -> None:
     assert f"[shared]({blob}agents/_shared.md)" in agent
 
 
-def test_rewrites_a_directory_link_to_a_tree_url() -> None:
+def test_rewrites_a_directory_link_to_a_tree_url(pack_build: ModuleType) -> None:
     # Arrange
-    from plugin_pack_build import rewrite_links  # noqa: PLC0415
-
     text = "[gone](../nowhere/) and [kept](../rules/)"
 
     # Act
-    result = rewrite_links("standards/b.md", text, {"rules/a.md"}, frozenset())
+    result = pack_build.rewrite_links(
+        "standards/b.md", text, {"rules/a.md"}, frozenset()
+    )
 
     # Assert
     assert result == (
@@ -551,18 +561,16 @@ def test_flags_hooks_that_resolve_repo_paths_through_their_location(
     )
 
 
-def test_lib_imports_reads_every_import_form() -> None:
+def test_lib_imports_reads_every_import_form(pack_sources: ModuleType) -> None:
     # Arrange
-    from plugin_pack_sources import lib_imports  # noqa: PLC0415
-
     source = (
         "import os\nimport _lib.a\nfrom _lib import b\nfrom _lib.c import x\n"
         "from .d import y\nfrom . import e\nfrom os import path\n"
     )
 
     # Act
-    in_lib = lib_imports(source, in_lib=True)
-    outside = lib_imports(source, in_lib=False)
+    in_lib = pack_sources.lib_imports(source, in_lib=True)
+    outside = pack_sources.lib_imports(source, in_lib=False)
 
     # Assert
     names = {f"hooks/_lib/{n}.py" for n in "abcde"}
@@ -570,14 +578,12 @@ def test_lib_imports_reads_every_import_form() -> None:
     assert outside == names - {"hooks/_lib/d.py", "hooks/_lib/e.py"}
 
 
-def test_relative_target_skips_non_file_links() -> None:
+def test_relative_target_skips_non_file_links(pack_sources: ModuleType) -> None:
     # Arrange
-    from plugin_pack_sources import relative_target  # noqa: PLC0415
-
     urls = ["", "#a", "https://x", "/abs", "./b.md#c", "?q"]
 
     # Act
-    results = [relative_target("rules/a.md", url) for url in urls]
+    results = [pack_sources.relative_target("rules/a.md", url) for url in urls]
 
     # Assert
     assert results == [None, None, None, None, ("rules/b.md", "#c"), ("rules/?q", "")]
@@ -693,10 +699,10 @@ def test_a_linked_script_ships_with_the_sibling_modules_it_imports(
     assert ran.stdout == "ok\n"
 
 
-def test_sibling_imports_reads_every_top_level_import_form() -> None:
+def test_sibling_imports_reads_every_top_level_import_form(
+    pack_sources: ModuleType,
+) -> None:
     # Arrange
-    from plugin_pack_sources import sibling_imports  # noqa: PLC0415
-
     source = (
         "import os\nimport alpha.inner\nfrom beta import x\nfrom gamma.sub import y\n"
         "from . import delta\nfrom .epsilon import z\nimport absent\n"
@@ -706,7 +712,7 @@ def test_sibling_imports_reads_every_top_level_import_form() -> None:
     )
 
     # Act
-    found = sibling_imports("tools/run.py", source, tracked)
+    found = pack_sources.sibling_imports("tools/run.py", source, tracked)
 
     # Assert
     assert found == {"tools/alpha.py", "tools/beta.py", "tools/gamma.py"}
