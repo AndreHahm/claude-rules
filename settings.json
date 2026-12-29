@@ -1598,13 +1598,13 @@
   },
   "enabledPlugins": {
     "cc-plugin-you-should-know@builtin": true,
-    "aseprite@aseprite-ai-artist": true
+    "codacy-skills@codacy": true
   },
   "extraKnownMarketplaces": {
-    "aseprite-ai-artist": {
+    "codacy": {
       "source": {
         "source": "github",
-        "repo": "with-pebbly/aseprite-ai-artist"
+        "repo": "codacy/codacy-skills"
       }
     }
   },

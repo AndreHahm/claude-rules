@@ -1,6 +1,6 @@
 # Marketplaces and Plugins
 
-**TL;DR:** [`settings.json`](../../settings.json) registers one extra plugin marketplace, `aseprite-ai-artist`, and enables two plugins: `aseprite` from that marketplace and the built-in `cc-plugin-you-should-know`. The repository's own marketplace, `andres-claude-rules`, is not registered here. Its nine plugins install one part of this config each, and a full install through the setup script already covers all of them.
+**TL;DR:** [`settings.json`](../../settings.json) registers one extra plugin marketplace, `codacy`, and enables two plugins: `codacy-skills` from that marketplace and the built-in `cc-plugin-you-should-know`. The repository's own marketplace, `andres-claude-rules`, is not registered here. Its nine plugins install one part of this config each, and a full install through the setup script already covers all of them.
 
 ## Registered Marketplaces
 
@@ -8,9 +8,9 @@
 
 | Name | Source | What it offers |
 |:-----|:-------|:---------------|
-| `aseprite-ai-artist` | GitHub, `with-pebbly/aseprite-ai-artist` | One plugin, `aseprite`, that draws pixel art in a live Aseprite window through MCP, with pixel-art rules, `/aseprite:*` skills and review, palette, rig and animation agents |
+| `codacy` | GitHub, `codacy/codacy-skills` | One plugin, `codacy-skills`, with skills that run the Codacy Analysis CLI locally, query Codacy Cloud, add Codacy data to a pull request review, tune the Codacy configuration and set up coverage upload |
 
-Registering a marketplace only makes its plugins available. Each plugin is installed and turned on separately.
+Registering a marketplace only makes its plugins available. Each plugin is installed and turned on separately. A marketplace only one person needs does not belong here. To add one for a single project, run `claude plugin marketplace add <owner>/<repo> --scope local` in that project. The default scope, `user`, writes to `$HOME/.claude/settings.json`, which the setup links to the clone's [`settings.json`](../../settings.json), so it would change a tracked file.
 
 ## Enabled Plugins
 
@@ -18,7 +18,7 @@ Registering a marketplace only makes its plugins available. Each plugin is insta
 
 | Plugin ID | Origin | Notes |
 |:----------|:-------|:------|
-| `aseprite@aseprite-ai-artist` | The marketplace above | Takes effect once the plugin is installed. Without Aseprite on the machine its MCP tools have nothing to connect to |
+| `codacy-skills@codacy` | The marketplace above | Takes effect once the plugin is installed. Its skills call the `codacy` and `codacy-analysis` CLIs, which are installed separately and share one login in `~/.codacy/credentials` |
 | `cc-plugin-you-should-know@builtin` | Built into Claude Code, marked by the `@builtin` suffix | Not in the built-in list that `claude plugin list` prints for Claude Code 2.1.353, so the entry has no effect on that version |
 
 To see what is installed and enabled, and from which scope:
