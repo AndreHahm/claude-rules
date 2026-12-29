@@ -129,6 +129,13 @@ class Machine:
     def tool(self, name: str, version: str) -> None:
         self.stub(name, f'echo "{name} {version}"')
 
+    def set_uv_requirement(self, value: str) -> None:
+        pyproject = self.repo / "pyproject.toml"
+        pyproject.write_text(
+            pyproject.read_text().replace(f'"{UV_RANGE}"', f'"{value}"')
+        )
+        self.git("commit", "-q", "-am", f"uv {value}")
+
     def present_tier1(self) -> None:
         for name in ("curl", "npm"):
             self.tool(name, "1.4.0")
@@ -413,11 +420,7 @@ def test_update_moves_a_release_tool_to_the_newest_release(linux, installed, exp
 def test_the_uv_pin_comes_from_pyproject(linux):
     # Arrange
     linux.present_tier1()
-    pyproject = linux.repo / "pyproject.toml"
-    pyproject.write_text(
-        pyproject.read_text().replace(f'"{UV_RANGE}"', '">=9.9.9,<9.10.0"')
-    )
-    linux.git("commit", "-q", "-am", "bump uv")
+    linux.set_uv_requirement(">=9.9.9,<9.10.0")
 
     # Act
     result = linux.run(LINUX, "install", "--dry-run")
@@ -434,11 +437,7 @@ def test_the_uv_pin_comes_from_pyproject(linux):
 def test_a_uv_inside_the_range_is_left_alone(linux, version):
     # Arrange
     linux.present_tier1()
-    pyproject = linux.repo / "pyproject.toml"
-    pyproject.write_text(
-        pyproject.read_text().replace(f'"{UV_RANGE}"', '">=1.2.3,<1.4.0"')
-    )
-    linux.git("commit", "-q", "-am", "set a test range")
+    linux.set_uv_requirement(">=1.2.3,<1.4.0")
     linux.tool("uv", version)
 
     # Act
@@ -453,11 +452,7 @@ def test_a_uv_inside_the_range_is_left_alone(linux, version):
 def test_a_uv_outside_the_range_gets_the_floor(linux, version):
     # Arrange
     linux.present_tier1()
-    pyproject = linux.repo / "pyproject.toml"
-    pyproject.write_text(
-        pyproject.read_text().replace(f'"{UV_RANGE}"', '">=1.2.3,<1.4.0"')
-    )
-    linux.git("commit", "-q", "-am", "set a test range")
+    linux.set_uv_requirement(">=1.2.3,<1.4.0")
     linux.tool("uv", version)
 
     # Act
@@ -473,11 +468,7 @@ def test_a_uv_outside_the_range_gets_the_floor(linux, version):
 
 def test_an_exact_uv_pin_stops_the_script(linux):
     # Arrange
-    pyproject = linux.repo / "pyproject.toml"
-    pyproject.write_text(
-        pyproject.read_text().replace(f'"{UV_RANGE}"', f'"=={UV_PIN}"')
-    )
-    linux.git("commit", "-q", "-am", "pin uv exactly")
+    linux.set_uv_requirement(f"=={UV_PIN}")
 
     # Act
     result = linux.run(LINUX, "install", "--dry-run")

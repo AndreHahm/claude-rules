@@ -1,0 +1,10 @@
+# Bandit settings, read by Codacy's Bandit engine.
+# pytest checks results with plain assert statements, so B101 stays off in
+# test files only. Everywhere else it still flags an assert, because
+# python -O strips asserts and any check they hold.
+assert_used:
+  skips:
+    - "*tests/*"
+    - "*test_*.py"
+    - "*_test.py"
+    - "*conftest.py"

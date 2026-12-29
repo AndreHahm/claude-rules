@@ -184,6 +184,7 @@ $HOME/.claude/
   examples/              Templates for the machine-local config files, copied to the root and never committed
   pyproject.toml         Python dev toolchain, locked in uv.lock
   package.json           Markdown lint and plugin validation toolchain, locked in pnpm-lock.yaml
+  bandit.yml             Bandit settings for Codacy: the assert check stays off in test files only
   release-please-config.json  Release settings and the initial version; released versions live in .release-please-manifest.json
   .github/workflows/     Lint, validation, hook tests
 ```
