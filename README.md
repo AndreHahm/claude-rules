@@ -150,7 +150,7 @@ To take one slice of the config instead of all of it, install a pack from this r
 | [`permissions.md`](docs/settings-json/permissions.md) | 21 allow rules that skip the prompt, among them whole tools such as `Bash` and `Write`, 51 deny rules that keep Claude out of secret files, 4 denied tools, and the extra entries for the auto mode classifier. The allow list is broad on purpose: the deny rules and the hooks do the blocking |
 | [`hooks.md`](docs/settings-json/hooks.md) | How the 114 hook scripts are registered on nine lifecycle events, with matchers, `if` filters and timeouts, and how `CLAUDE_HOOK_PROFILE` switches groups of hooks on and off. [`docs/hooks.md`](docs/hooks.md) describes each script |
 | [`mcp-servers.md`](docs/settings-json/mcp-servers.md) | A catalog of 34 MCP servers in three transports and the environment variables they read. Nothing in this config needs one, and Claude Code does not load MCP servers from a settings file, so the setup script registers only the servers named with `--mcp` |
-| [`marketplaces-and-plugins.md`](docs/settings-json/marketplaces-and-plugins.md) | The one enabled plugin, and why no marketplace, not even this repository's own, is registered |
+| [`marketplaces-and-plugins.md`](docs/settings-json/marketplaces-and-plugins.md) | The Codacy marketplace, the two enabled plugins, and why this repository's own marketplace is not registered |
 | [`settings.md`](docs/settings-json/settings.md) | Everything else: model and effort per model, environment variables, attribution turned off, workflows, background agents and Remote Control turned off, retention, worktrees, update channel, status line and output style |
 
 ## Project Structure

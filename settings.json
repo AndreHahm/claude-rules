@@ -1597,7 +1597,16 @@
     "command": "python3 ~/.claude/scripts/statusline.py"
   },
   "enabledPlugins": {
-    "cc-plugin-you-should-know@builtin": true
+    "cc-plugin-you-should-know@builtin": true,
+    "codacy-skills@codacy": true
+  },
+  "extraKnownMarketplaces": {
+    "codacy": {
+      "source": {
+        "source": "github",
+        "repo": "codacy/codacy-skills"
+      }
+    }
   },
   "outputStyle": "Concise",
   "language": "english",
