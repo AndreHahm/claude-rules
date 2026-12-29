@@ -131,6 +131,7 @@ Each tool enables one hook, analyzer or skill step. A missing one is skipped wit
 | Tool | Enables | macOS | Linux |
 |:-----|:--------|:------|:------|
 | gh, then `gh auth login` per account | The GitHub hooks and the delivery skills | `brew install gh` | `sudo apt install gh`, or the [GitHub CLI apt repository](https://github.com/cli/cli/blob/trunk/docs/install_linux.md) for a current release |
+| Codacy CLIs, `codacy` and `codacy-analysis`, then `codacy login` once for both | The skills of the `codacy-skills` plugin that [`settings.json`](settings.json) enables | `pnpm add --global @codacy/codacy-cloud-cli @codacy/analysis-cli` | `pnpm add --global @codacy/codacy-cloud-cli @codacy/analysis-cli` |
 | ast-grep, as `sg` or `ast-grep` | Structural search in the hooks that look it up | `brew install ast-grep` | `uv tool install ast-grep-cli` |
 | agent-browser | Rendered-output checks | `brew install agent-browser`, then `agent-browser install` | `pnpm add --global agent-browser`, then `agent-browser install --with-deps` |
 | notify-send | The desktop notification at the end of a turn | Not needed, `osascript` is built in | `sudo apt install libnotify-bin` |
