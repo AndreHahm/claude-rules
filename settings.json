@@ -1597,16 +1597,7 @@
     "command": "python3 ~/.claude/scripts/statusline.py"
   },
   "enabledPlugins": {
-    "cc-plugin-you-should-know@builtin": true,
-    "aseprite@aseprite-ai-artist": true
-  },
-  "extraKnownMarketplaces": {
-    "aseprite-ai-artist": {
-      "source": {
-        "source": "github",
-        "repo": "with-pebbly/aseprite-ai-artist"
-      }
-    }
+    "cc-plugin-you-should-know@builtin": true
   },
   "outputStyle": "Concise",
   "language": "english",

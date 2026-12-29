@@ -1,16 +1,10 @@
 # Marketplaces and Plugins
 
-**TL;DR:** [`settings.json`](../../settings.json) registers one extra plugin marketplace, `aseprite-ai-artist`, and enables two plugins: `aseprite` from that marketplace and the built-in `cc-plugin-you-should-know`. The repository's own marketplace, `andres-claude-rules`, is not registered here. Its nine plugins install one part of this config each, and a full install through the setup script already covers all of them.
+**TL;DR:** [`settings.json`](../../settings.json) registers no extra plugin marketplace and enables one plugin, the built-in `cc-plugin-you-should-know`. The repository's own marketplace, `andres-claude-rules`, is not registered here. Its nine plugins install one part of this config each, and a full install through the setup script already covers all of them.
 
 ## Registered Marketplaces
 
-`extraKnownMarketplaces` maps a marketplace name to its source. Claude Code registers every marketplace in this list that it does not know yet, so nobody has to add it by hand.
-
-| Name | Source | What it offers |
-|:-----|:-------|:---------------|
-| `aseprite-ai-artist` | GitHub, `with-pebbly/aseprite-ai-artist` | One plugin, `aseprite`, that draws pixel art in a live Aseprite window through MCP, with pixel-art rules, `/aseprite:*` skills and review, palette, rig and animation agents |
-
-Registering a marketplace only makes its plugins available. Each plugin is installed and turned on separately.
+`extraKnownMarketplaces` maps a marketplace name to its source, and Claude Code registers every marketplace in it that it does not know yet. [`settings.json`](../../settings.json) sets no such key, because a plugin from another marketplace is a personal choice, not part of the shared config. To add one for a single project, run `claude plugin marketplace add <owner>/<repo> --scope local` in that project. The default scope, `user`, writes to `$HOME/.claude/settings.json`, which the setup links to the clone's [`settings.json`](../../settings.json), so it would change a tracked file.
 
 ## Enabled Plugins
 
@@ -18,7 +12,6 @@ Registering a marketplace only makes its plugins available. Each plugin is insta
 
 | Plugin ID | Origin | Notes |
 |:----------|:-------|:------|
-| `aseprite@aseprite-ai-artist` | The marketplace above | Takes effect once the plugin is installed. Without Aseprite on the machine its MCP tools have nothing to connect to |
 | `cc-plugin-you-should-know@builtin` | Built into Claude Code, marked by the `@builtin` suffix | Not in the built-in list that `claude plugin list` prints for Claude Code 2.1.353, so the entry has no effect on that version |
 
 To see what is installed and enabled, and from which scope:
