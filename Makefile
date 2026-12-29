@@ -136,7 +136,7 @@ PYTEST_OPTS = $(if $(PYTEST_K),-k '$(PYTEST_K)',) $(if $(PYTEST_M),-m '$(PYTEST_
 
 .PHONY: help install test test-fast test-cov test-shard cov-combine durations-combine test-durations test-analyzers test-smoke benchmark mutation-scan test-all \
         lint lint-py lint-yaml lint-actions lint-workflows lint-md lint-skills lint-sh \
-        format format-check typecheck validate validate-structure index index-check plugins plugins-check plugins-validate standard-versions \
+        format format-check typecheck validate validate-structure index index-check agents-md agents-md-check plugins plugins-check plugins-validate standard-versions \
         clean clean-pyc clean-cov
 
 help:
@@ -167,6 +167,8 @@ help:
 	@echo "  typecheck    mypy --strict over TYPECHECK_PATHS"
 	@echo "  index        regenerate rules/index.yml and the checklists/README.md routing tables from frontmatter"
 	@echo "  index-check  fail when rules/index.yml or the checklist routing tables are stale"
+	@echo "  agents-md    write AGENTS.md as an exact copy of CLAUDE.md"
+	@echo "  agents-md-check  fail when AGENTS.md differs from CLAUDE.md"
 	@echo "  plugins      regenerate every plugin pack under plugins/ from the repository"
 	@echo "  plugins-check  fail when a committed plugin pack differs from a fresh generate"
 	@echo "  plugins-validate  claude plugin validate --strict on the marketplace and every pack, with a throwaway HOME"
@@ -260,6 +262,12 @@ index-check:
 	$(PYTHON) .github/scripts/generate-index.py --check
 	$(PYTHON) .github/scripts/generate-checklist-index.py --check
 
+agents-md:
+	$(PYTHON) .github/scripts/generate-agents-md.py
+
+agents-md-check:
+	$(PYTHON) .github/scripts/generate-agents-md.py --check
+
 plugins:
 	$(PYTHON) .github/scripts/generate-plugins.py
 
@@ -277,7 +285,7 @@ standard-versions:
 
 lint-md:
 	pnpm exec markdownlint-cli2 "rules/*.md" "rules/lang/*.md" "standards/*.md" \
-	  "skills/*/SKILL.md" "checklists/*.md" "CLAUDE.md" "README.md" \
+	  "skills/*/SKILL.md" "checklists/*.md" "CLAUDE.md" "README.md" "REVIEW.md" \
 	  "CONTRIBUTING.md" "SETUP.md" "SECURITY.md" "CODE_OF_CONDUCT.md" "docs/*.md" "docs/settings-json/*.md" "docs/templates/*.md" \
 	  "examples/README.md" "plugins/README.md" "scripts/README.md" \
 	  "tests/README.md" "tools/README.md"

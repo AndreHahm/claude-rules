@@ -69,6 +69,19 @@ done
 
 The rules and skills load in the next Claude Code session you open.
 
+[`AGENTS.md`](AGENTS.md) in the clone is a generated copy of [`CLAUDE.md`](CLAUDE.md) for Codex. Codex reads its global instructions from a file of that name in its home folder, `$CODEX_HOME` or `$HOME/.codex` by default, so link it there too. The scripts do this when Codex is installed or its folder exists, and move a real file to the backup folder first. By hand, in the clone:
+
+```bash
+codex_home="${CODEX_HOME:-$HOME/.codex}"
+mkdir -p "$codex_home"
+if [ -e "$codex_home/AGENTS.md" ] && [ ! -L "$codex_home/AGENTS.md" ]; then
+  mkdir -p "$backup/codex" && mv "$codex_home/AGENTS.md" "$backup/codex/"
+fi
+ln -sfn "$(pwd)/AGENTS.md" "$codex_home/AGENTS.md"
+```
+
+Codex reads the file when a session starts. Codex prefers an `AGENTS.override.md` in the same folder, so remove that file if one exists.
+
 ### Register the MCP servers
 
 Nothing in this config needs an MCP server: the rules, skills, hooks and agents work without one. `mcpServers` in [`settings.json`](settings.json) is an optional catalog of 34 servers, and Claude Code does not load MCP servers from a settings file. It reads servers for all your projects from `$HOME/.claude.json`, where `claude mcp add-json --scope user` puts them.

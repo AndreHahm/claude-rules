@@ -277,6 +277,22 @@ ensure_pnpm() {
   fi
 }
 
+# Moves a real file or folder at $1 into the backup folder, or into its
+# subfolder $2 when given, so a link can take its place. A link is left alone.
+back_up_real_entry() {
+  if [ -e "$1" ] && [ ! -L "$1" ]; then
+    if [ -z "$SETUP_BACKUP" ]; then
+      SETUP_BACKUP="$HOME/.claude-backup-$(date -u +%Y%m%dT%H%M%SZ)"
+    fi
+    setup_into="$SETUP_BACKUP${2:+/$2}"
+    run mkdir -p "$setup_into"
+    run mv "$1" "$setup_into/"
+    if [ "$SETUP_DRY_RUN" -eq 0 ]; then
+      log "  moved $1 to $setup_into"
+    fi
+  fi
+}
+
 # The config links: every tracked top-level entry of the clone except the
 # dotfiles, linked into $HOME/.claude, so build output and ignored files stay
 # out. A real file or folder in the way moves to a backup folder.
@@ -304,18 +320,37 @@ ensure_links() {
   run mkdir -p "$HOME/.claude"
   for setup_name in $setup_todo; do
     setup_target="$HOME/.claude/$setup_name"
-    if [ -e "$setup_target" ] && [ ! -L "$setup_target" ]; then
-      if [ -z "$SETUP_BACKUP" ]; then
-        SETUP_BACKUP="$HOME/.claude-backup-$(date -u +%Y%m%dT%H%M%SZ)"
-      fi
-      run mkdir -p "$SETUP_BACKUP"
-      run mv "$setup_target" "$SETUP_BACKUP/"
-      if [ "$SETUP_DRY_RUN" -eq 0 ]; then
-        log "  moved $setup_target to $SETUP_BACKUP"
-      fi
-    fi
+    back_up_real_entry "$setup_target" ""
     run ln -sfn "$SETUP_REPO/$setup_name" "$setup_target"
   done
+}
+
+# The Codex global instructions: $CODEX_HOME/AGENTS.md, $HOME/.codex by
+# default, linked to the clone's AGENTS.md. Skipped when the clone has no
+# AGENTS.md, or when Codex is neither installed nor set up, so no Codex folder
+# appears on a machine without it. A real file in the way moves to the backup
+# folder.
+ensure_codex_link() {
+  setup_codex_home=${CODEX_HOME:-$HOME/.codex}
+  setup_source="$SETUP_REPO/AGENTS.md"
+  setup_target="$setup_codex_home/AGENTS.md"
+  if ! git -C "$SETUP_REPO" ls-tree --name-only HEAD -- AGENTS.md | grep -qx AGENTS.md; then
+    return 0
+  fi
+  if [ ! -d "$setup_codex_home" ] && ! have codex; then
+    if [ "$SETUP_PHASE" = check ]; then
+      log "  skipped  Codex instructions: Codex is not installed"
+    fi
+    return 0
+  fi
+  if [ -L "$setup_target" ] && [ "$(readlink "$setup_target")" = "$setup_source" ]; then
+    present "Codex instructions linked at $setup_target"
+    return 0
+  fi
+  pending "link Codex instructions at $setup_target" || return 0
+  run mkdir -p "$setup_codex_home"
+  back_up_real_entry "$setup_target" codex
+  run ln -sfn "$setup_source" "$setup_target"
 }
 
 # The MCP servers named with --mcp, registered at user scope. Claude Code
@@ -432,6 +467,7 @@ run_steps() {
   ensure_pnpm
   platform_python
   ensure_links
+  ensure_codex_link
   ensure_mcp_servers
   if [ "$SETUP_DEV" -eq 1 ]; then
     platform_tier2

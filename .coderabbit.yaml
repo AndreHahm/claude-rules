@@ -1,0 +1,202 @@
+# CodeRabbit configuration for claude-rules: a Claude Code config of rules,
+# standards, hooks, skills and agents, with Python and POSIX sh tooling.
+# REVIEW.md holds the review rules. CodeRabbit reads REVIEW.md, AGENTS.md and
+# CLAUDE.md as code guidelines by default, so no file pattern is listed here.
+
+language: en-US
+tone_instructions: >
+  Be concise, technical and actionable. Follow REVIEW.md. Cite the file and
+  line of every finding and quote the evidence. Ask instead of assuming.
+
+early_access: false
+
+reviews:
+  # chill keeps the signal to noise ratio usable; assertive floods a pull
+  # request with nitpicks.
+  profile: chill
+  request_changes_workflow: false
+
+  # The author writes the pull request body, which becomes the squash commit.
+  high_level_summary: false
+  high_level_summary_in_walkthrough: false
+  poem: false
+  review_status: false
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  changed_files_summary: false
+
+  auto_review:
+    # CodeRabbit skips automatic reviews on repositories with fewer than ten
+    # stars; the Trigger review checkbox or @coderabbitai review starts one.
+    enabled: true
+    auto_incremental_review: false
+    drafts: false
+    ignore_title_keywords:
+      - "WIP"
+      - "DO NOT REVIEW"
+      - "DO NOT MERGE"
+      - "DRAFT"
+    ignore_usernames:
+      - "dependabot[bot]"
+      - "renovate[bot]"
+      - "github-actions[bot]"
+      - "chatgpt-codex-connector[bot]"
+    base_branches:
+      - main
+
+  # Everything is reviewed except what is generated, vendored or local.
+  path_filters:
+    # Generated from sources that are reviewed directly.
+    - "!plugins/**"
+    - "!AGENTS.md"
+    - "!rules/index.yml"
+    - "!CHANGELOG.md"
+    - "!.release-please-manifest.json"
+    # Local tool folders and build output.
+    - "!.claude/**"
+    - "!.agentkit/**"
+    - "!.idea/**"
+    - "!.vscode/**"
+    - "!**/node_modules/**"
+    - "!**/.venv/**"
+    - "!**/__pycache__/**"
+    - "!**/.pytest_cache/**"
+    - "!**/.ruff_cache/**"
+    - "!**/.mypy_cache/**"
+    - "!htmlcov/**"
+    - "!coverage.xml"
+    - "!.coverage"
+    - "!.test_durations"
+    - "!.durations"
+    - "!plans/**"
+    # Lockfiles.
+    - "!uv.lock"
+    - "!pnpm-lock.yaml"
+
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        Follow REVIEW.md. Report a finding as Critical or Major only if it
+        names the trigger, who is affected and the concrete harm. Do not
+        repeat what CI already checks.
+
+    - path: "hooks/**/*.py"
+      instructions: |
+        - A hook blocks with exit code 2 and fails closed. Flag an error path
+          that exits 0, a broad except, or a default flipped to allow.
+        - Tool input is untrusted. Flag a command, path or regex built from it
+          without quoting or bounds.
+        - Check that a new pattern also catches obvious respellings of the
+          effect it blocks.
+
+    - path: "settings.json"
+      instructions: |
+        - A removed deny entry or a widened allow entry changes every session
+          of every user. Ask for the reason when the pull request gives none.
+        - Permission patterns match a prefix. Check what else a new one matches.
+
+    - path: "scripts/setup/**"
+      instructions: |
+        - The scripts run on macOS and Linux with the user's rights and must
+          stay POSIX sh.
+        - A real file must move to the backup folder before a link replaces it.
+        - A new download must be pinned and checked against a checksum.
+
+    - path: "rules/**/*.md"
+      instructions: &agent_instructions |
+        - These files are instructions an agent follows. Flag guidance written
+          against assumed tool behavior instead of checked behavior.
+        - Flag a rule that contradicts another rule, a standard or a hook, and
+          name both places.
+        - A rule states the current state only. Dates and origins belong in the
+          work record.
+    - path: "standards/**/*.md"
+      instructions: *agent_instructions
+    - path: "checklists/**/*.md"
+      instructions: *agent_instructions
+    - path: "skills/**/*.md"
+      instructions: *agent_instructions
+    - path: "agents/**/*.md"
+      instructions: *agent_instructions
+
+    - path: "CLAUDE.md"
+      instructions: |
+        - AGENTS.md is a generated copy; the change belongs here.
+        - The file stays under 200 lines, because it loads in every session.
+
+    - path: "tests/**/*.py"
+      instructions: |
+        - Check that assertions can fail and that error paths are tested.
+        - Flag a skip or xfail left in committed code.
+
+    - path: ".github/workflows/**"
+      instructions: |
+        - Every action is pinned to a full commit SHA with a version comment.
+        - Flag pull_request_target, or a job that combines a write permission
+          with code from the pull request.
+        - Treat a change to the release or bot-merge conditions as high risk.
+
+  pre_merge_checks:
+    custom_checks: []
+
+  tools:
+    ruff:
+      enabled: true
+    shellcheck:
+      enabled: true
+    markdownlint:
+      enabled: true
+    yamllint:
+      enabled: true
+    actionlint:
+      enabled: true
+    zizmor:
+      enabled: true
+    gitleaks:
+      enabled: true
+    github-checks:
+      enabled: true
+    languagetool:
+      enabled: true
+      level: default
+    # The repository lints Python with ruff only.
+    flake8:
+      enabled: false
+    pylint:
+      enabled: false
+    # Languages and stacks this repository does not use.
+    biome:
+      enabled: false
+    eslint:
+      enabled: false
+    oxc:
+      enabled: false
+    hadolint:
+      enabled: false
+    swiftlint:
+      enabled: false
+    detekt:
+      enabled: false
+    golangci-lint:
+      enabled: false
+    rubocop:
+      enabled: false
+    phpstan:
+      enabled: false
+
+chat:
+  auto_reply: true
+  art: false
+
+issue_enrichment:
+  auto_enrich:
+    enabled: true
+
+knowledge_base:
+  opt_out: false
+  learnings:
+    scope: auto
+  issues:
+    scope: auto
+  code_guidelines:
+    enabled: true
