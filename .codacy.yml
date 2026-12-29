@@ -1,0 +1,7 @@
+---
+# Codacy Cloud settings. Codacy reads this file from the default branch.
+# The test suites are left out of every Codacy tool: pytest checks results
+# with plain assert statements, and the suites run their own lint in CI.
+exclude_paths:
+  - "tests/**"
+  - "analyzers/tests/**"

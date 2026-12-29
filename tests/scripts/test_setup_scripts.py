@@ -48,18 +48,23 @@ GIT_ENV = {
 BLOCKING_HOOK = "import sys\nsys.exit(2)\n"
 
 
-def _pin(name: str) -> str:
-    text = (REPO_ROOT / name).read_text()
-    if name == "pyproject.toml":
-        line = next(
-            line for line in text.splitlines() if line.startswith("required-version")
-        )
-        return line.split('"==')[1].rstrip('"')
-    return text.split('"packageManager": "pnpm@')[1].split('"')[0]
+def _uv_range() -> tuple[str, str]:
+    text = (REPO_ROOT / "pyproject.toml").read_text()
+    line = next(
+        line for line in text.splitlines() if line.startswith("required-version")
+    )
+    floor, ceiling = line.split('"')[1].split(",")
+    return floor.removeprefix(">="), ceiling.removeprefix("<")
 
 
-UV_PIN = _pin("pyproject.toml")
-PNPM_PIN = _pin("package.json")
+UV_PIN, UV_CEILING = _uv_range()
+UV_RANGE = f">={UV_PIN},<{UV_CEILING}"
+PNPM_PIN = (
+    (REPO_ROOT / "package.json")
+    .read_text()
+    .split('"packageManager": "pnpm@')[1]
+    .split('"')[0]
+)
 
 
 class Machine:
@@ -123,6 +128,13 @@ class Machine:
 
     def tool(self, name: str, version: str) -> None:
         self.stub(name, f'echo "{name} {version}"')
+
+    def set_uv_requirement(self, value: str) -> None:
+        pyproject = self.repo / "pyproject.toml"
+        pyproject.write_text(
+            pyproject.read_text().replace(f'"{UV_RANGE}"', f'"{value}"')
+        )
+        self.git("commit", "-q", "-am", f"uv {value}")
 
     def present_tier1(self) -> None:
         for name in ("curl", "npm"):
@@ -408,16 +420,64 @@ def test_update_moves_a_release_tool_to_the_newest_release(linux, installed, exp
 def test_the_uv_pin_comes_from_pyproject(linux):
     # Arrange
     linux.present_tier1()
-    pyproject = linux.repo / "pyproject.toml"
-    pyproject.write_text(pyproject.read_text().replace(f'"=={UV_PIN}"', '"==9.9.9"'))
-    linux.git("commit", "-q", "-am", "bump uv")
+    linux.set_uv_requirement(">=9.9.9,<9.10.0")
 
     # Act
     result = linux.run(LINUX, "install", "--dry-run")
 
     # Assert
-    assert f"missing  uv 9.9.9, found {UV_PIN}" in result.stdout
+    assert (
+        f"missing  uv 9.9.9, the floor of >=9.9.9,<9.10.0, found {UV_PIN}"
+        in result.stdout
+    )
     assert "+ uv self update 9.9.9" in result.stdout
+
+
+@pytest.mark.parametrize("version", ["1.2.3", "1.2.99", "1.3.0", "1.3.9"])
+def test_a_uv_inside_the_range_is_left_alone(linux, version):
+    # Arrange
+    linux.present_tier1()
+    linux.set_uv_requirement(">=1.2.3,<1.4.0")
+    linux.tool("uv", version)
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert f"present  uv {version}" in result.stdout
+    assert "uv self update" not in result.stdout
+
+
+@pytest.mark.parametrize("version", ["1.2.2", "1.4.0", "2.0.0"])
+def test_a_uv_outside_the_range_gets_the_floor(linux, version):
+    # Arrange
+    linux.present_tier1()
+    linux.set_uv_requirement(">=1.2.3,<1.4.0")
+    linux.tool("uv", version)
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert (
+        f"missing  uv 1.2.3, the floor of >=1.2.3,<1.4.0, found {version}"
+        in result.stdout
+    )
+    assert "+ uv self update 1.2.3" in result.stdout
+
+
+def test_an_exact_uv_pin_stops_the_script(linux):
+    # Arrange
+    linux.set_uv_requirement(f"=={UV_PIN}")
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert (
+        result.returncode,
+        "no uv required-version in pyproject.toml" in result.stderr,
+    ) == (1, True)
 
 
 def test_install_puts_pnpm_at_the_pin_into_local_bin(linux):

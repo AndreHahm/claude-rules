@@ -6,7 +6,9 @@
     "pre-commit",
     "custom.regex"
   ],
-  "dependencyDashboard": false,
+  "dependencyDashboard": {
+    "enabled": false
+  },
   "semanticCommits": "enabled",
   "semanticCommitType": "build",
   "semanticCommitScope": "deps",
@@ -33,18 +35,29 @@
     },
     {
       "customType": "regex",
-      "description": "uv pinned by required-version in pyproject.toml, which the pep621 manager does not read",
+      "description": "uv range in required-version of pyproject.toml, which the pep621 manager does not read",
       "managerFilePatterns": [
         "/^pyproject\\.toml$/"
       ],
       "matchStrings": [
-        "required-version = \"==(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
+        "required-version = \"(?<currentValue>>=\\d+\\.\\d+\\.\\d+,<\\d+\\.\\d+\\.\\d+)\""
       ],
       "depNameTemplate": "uv",
-      "datasourceTemplate": "pypi"
+      "datasourceTemplate": "pypi",
+      "versioningTemplate": "pep440"
     }
   ],
   "packageRules": [
+    {
+      "description": "Move the uv range only once a release passes its ceiling, to the next minor",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchPackageNames": [
+        "uv"
+      ],
+      "rangeStrategy": "replace"
+    },
     {
       "matchManagers": [
         "github-actions"
