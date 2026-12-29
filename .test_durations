@@ -8649,7 +8649,7 @@
     "tests/scripts/test_python_mutation_detectors.py::test_find_treats_a_with_target_as_a_rebinding": 0.0019856779999969376,
     "tests/scripts/test_python_mutation_detectors.py::test_is_python_source_skips_test_and_stub_files": 0.0011538969999946858,
     "tests/scripts/test_renovate_custom_managers.py::test_each_custom_manager_finds_exactly_one_pin[actionlint pinned in .mise.toml, which the workflow-lint job installs]": 0.0014180719999998814,
-    "tests/scripts/test_renovate_custom_managers.py::test_each_custom_manager_finds_exactly_one_pin[uv pinned by required-version in pyproject.toml, which the pep621 manager does not read]": 0.002472324999999387,
+    "tests/scripts/test_renovate_custom_managers.py::test_each_custom_manager_finds_exactly_one_pin[uv range in required-version of pyproject.toml, which the pep621 manager does not read]": 0.002472324999999387,
     "tests/scripts/test_session_mine.py::test_a_leading_dot_is_stripped_from_the_note_name": 0.003334469999998646,
     "tests/scripts/test_session_mine.py::test_a_line_that_is_not_a_json_object_is_skipped": 0.003051972000008618,
     "tests/scripts/test_session_mine.py::test_a_long_title_list_is_capped": 0.07714903200002254,

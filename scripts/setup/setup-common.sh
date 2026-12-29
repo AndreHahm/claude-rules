@@ -158,7 +158,8 @@ read_pin() {
 read_pins() {
   PIN_PYTHON=$(read_pin .mise.toml 's/^python = "\([^"]*\)"$/\1/p' "python version")
   PIN_NODE=$(read_pin .mise.toml 's/^node = "\([^"]*\)"$/\1/p' "node version")
-  PIN_UV=$(read_pin pyproject.toml 's/^required-version = "==\([^"]*\)"$/\1/p' "uv required-version")
+  PIN_UV=$(read_pin pyproject.toml 's/^required-version = ">=\([0-9.]*\),<[0-9.]*"$/\1/p' "uv required-version")
+  BELOW_UV=$(read_pin pyproject.toml 's/^required-version = ">=[0-9.]*,<\([0-9.]*\)"$/\1/p' "uv required-version")
   PIN_PNPM=$(read_pin package.json 's/.*"packageManager": "pnpm@\([^"]*\)".*/\1/p' "pnpm packageManager")
   MIN_PYTHON=$(read_pin pyproject.toml 's/^requires-python = ">=\([^"]*\)"$/\1/p' "requires-python")
 }
@@ -238,14 +239,20 @@ cpu_arch() {
   esac
 }
 
-# uv at the pin, from its versioned release: uv, then uvx.
+# Succeeds when version $1 is set, at least $2 and below $3.
+in_range() {
+  at_least "$1" "$2" && ! version_ge "$1" "$3"
+}
+
+# A uv inside the required range stays. Any other gets the floor of the range,
+# the oldest tested release, from its versioned release: uv, then uvx.
 ensure_uv() {
   setup_have=$(tool_version uv --version)
-  if [ "$setup_have" = "$PIN_UV" ]; then
-    present "uv $PIN_UV"
+  if in_range "$setup_have" "$PIN_UV" "$BELOW_UV"; then
+    present "uv $setup_have"
     return 0
   fi
-  pending "uv $PIN_UV, found ${setup_have:-none}" || return 0
+  pending "uv $PIN_UV, the floor of >=$PIN_UV,<$BELOW_UV, found ${setup_have:-none}" || return 0
   if [ -n "$setup_have" ] && run uv self update "$PIN_UV"; then
     return 0
   fi

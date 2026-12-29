@@ -45,7 +45,7 @@ macOS and Linux. The Linux commands name the Debian and Ubuntu package; other di
 | Python as `python3` on `PATH` | `requires-python` in [`pyproject.toml`](pyproject.toml) | `brew install python`, since the system `python3` is older | `uv python install <version> --default`, with the version from [`.mise.toml`](.mise.toml), when the system `python3` is older |
 | Node with `npm` | Any current release | `brew install node` | `sudo apt install nodejs npm` |
 | pnpm | `packageManager` in [`package.json`](package.json) or newer; in the clone pnpm switches itself to that exact version | `npm install --global --prefix ~/.local pnpm@<version>` | `npm install --global --prefix ~/.local pnpm@<version>`, so the apt `npm` never writes to `/usr/local` |
-| uv with `uvx` | `required-version` in [`pyproject.toml`](pyproject.toml) | The release archive from [astral-sh/uv](https://github.com/astral-sh/uv/releases), unpacked into `~/.local/bin` | The release archive from [astral-sh/uv](https://github.com/astral-sh/uv/releases), unpacked into `~/.local/bin` |
+| uv with `uvx` | The range in `required-version` of [`pyproject.toml`](pyproject.toml); the script installs its floor when uv is missing or outside it | The release archive from [astral-sh/uv](https://github.com/astral-sh/uv/releases), unpacked into `~/.local/bin` | The release archive from [astral-sh/uv](https://github.com/astral-sh/uv/releases), unpacked into `~/.local/bin` |
 
 Every hook and the status line run as `python3` from [`settings.json`](settings.json), so the `python3` that comes first on `PATH` is the one that counts. Ubuntu 24.04 ships Python 3.12, which is below the minimum; `uv python install --default` puts a newer `python3` into `~/.local/bin`, which must come before `/usr/bin` on `PATH`.
 
@@ -100,7 +100,7 @@ claude mcp list
 | make | Any | `xcode-select --install` | `sudo apt install make` |
 | mise, recommended | Latest | `brew install mise` | The release archive from [jdx/mise](https://github.com/jdx/mise/releases) |
 | Python, Node and actionlint | [`.mise.toml`](.mise.toml) | `mise install` in the clone | `sudo apt install libatomic1`, which the Node build needs, then `mise install` in the clone |
-| uv | `required-version` in [`pyproject.toml`](pyproject.toml) | `uv self update <version>` | `uv self update <version>` |
+| uv | The range in `required-version` of [`pyproject.toml`](pyproject.toml) | `uv self update <version>`, with any version inside the range | `uv self update <version>`, with any version inside the range |
 | poppler | Any current release | `brew install poppler` | `sudo apt install poppler-utils` |
 | Image downscaler | Any | Not needed, `sips` is built in | `sudo apt install imagemagick` |
 | ShellCheck | Any current release | `brew install shellcheck` | `sudo apt install shellcheck` |
@@ -177,7 +177,7 @@ A contributor then runs `make test-all`, the same gate CI runs.
 
 | Symptom | Cause and fix |
 |:--------|:--------------|
-| `Required uv version ... does not match the running version` | uv is not at the pin. Run `uv self update <version>` with the `required-version` of `pyproject.toml`; a uv from Homebrew updates through `brew upgrade uv` |
+| `Required uv version ... does not match the running version` | uv is outside the range in `required-version` of `pyproject.toml`. Run `uv self update <version>` with a version inside it, such as its floor; a uv from Homebrew updates through `brew upgrade uv` when the newest release is inside the range |
 | `pnpm: command not found` | Node 26 no longer bundles corepack, and the stdio MCP servers fail to start without pnpm. Rerun the install script, or run `npm install --global --prefix ~/.local pnpm@<version>` with the `packageManager` version, and put `~/.local/bin` on `PATH` |
 | A hook fails with a syntax or import error on macOS | The system `python3` is first on `PATH`. Put the Homebrew `bin` folder before `/usr/bin` |
 | A hook fails the same way on Ubuntu | `/usr/bin/python3` is 3.12. Run `uv python install <version> --default` and put `~/.local/bin` before `/usr/bin` |

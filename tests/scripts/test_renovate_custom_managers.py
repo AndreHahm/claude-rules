@@ -38,3 +38,30 @@ def test_each_custom_manager_finds_exactly_one_pin(manager: dict[str, object]) -
     # Assert
     assert len(matches) == 1
     assert matches[0].group("currentValue")
+
+
+def test_the_uv_manager_captures_the_whole_range_and_replaces_it() -> None:
+    # Arrange
+    manager = next(m for m in CUSTOM_MANAGERS if m.get("depNameTemplate") == "uv")
+    pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    declared = next(
+        line.split('"')[1]
+        for line in pyproject.splitlines()
+        if line.startswith("required-version")
+    )
+    rules = [
+        rule
+        for rule in RENOVATE_CONFIG["packageRules"]
+        if rule.get("matchPackageNames") == ["uv"]
+    ]
+
+    # Act
+    match = _python_pattern(manager["matchStrings"][0]).search(pyproject)
+
+    # Assert
+    assert match is not None
+    assert (match.group("currentValue"), manager["versioningTemplate"]) == (
+        declared,
+        "pep440",
+    )
+    assert [rule["rangeStrategy"] for rule in rules] == ["replace"]
