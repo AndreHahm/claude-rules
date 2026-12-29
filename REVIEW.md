@@ -61,7 +61,7 @@ The list never lowers a defect with its own trigger and harm. Untrusted input re
 
 ### Generated files
 
-- [`plugins/`](plugins), [`rules/index.yml`](rules/index.yml), the routing tables in [`checklists/README.md`](checklists/README.md) and [`AGENTS.md`](AGENTS.md) are generated. A hand edit there is wrong. The change belongs in the source, followed by the matching `make` target. [`AGENTS.md`](AGENTS.md) is a copy of [`CLAUDE.md`](CLAUDE.md).
+- [`plugins/`](plugins), [`rules/index.yml`](rules/index.yml), the routing tables in [`checklists/README.md`](checklists/README.md) are generated. A hand edit there is wrong. The change belongs in the source, followed by the matching `make` target.
 
 ## Rules, standards, skills and agents
 
@@ -70,7 +70,8 @@ These files are instructions an agent follows. Review them the way you review co
 - An instruction written against assumed tool behavior instead of checked behavior is the most common defect. Before you accept or raise a claim about how a CLI, an API or Claude Code behaves, check the tool's docs or run it.
 - A rule that contradicts another rule, a standard, or a hook makes the agent choose. Name both places.
 - A rule must state the current state only. Dates, origins and the request behind a change belong in the work record, not in the rule.
-- [`CLAUDE.md`](CLAUDE.md) and [`AGENTS.md`](AGENTS.md) stay under 200 lines. Growth there costs context in every session; detail belongs in [`standards/`](standards) or a path-scoped rule.
+- [`AGENTS.md`](AGENTS.md) holds only tool-neutral rules, because Codex and other agents load it as their global instructions. A skill, hook, agent, standard or Claude-only path named there is a defect. A rule change that applies to every agent goes into both it and [`CLAUDE.md`](CLAUDE.md).
+- Both files stay under 200 lines. Growth there costs context in every session; detail belongs in [`standards/`](standards) or a path-scoped rule.
 
 ## Trust boundary
 

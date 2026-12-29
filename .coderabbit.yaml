@@ -48,7 +48,6 @@ reviews:
   path_filters:
     # Generated from sources that are reviewed directly.
     - "!plugins/**"
-    - "!AGENTS.md"
     - "!rules/index.yml"
     - "!CHANGELOG.md"
     - "!.release-please-manifest.json"
@@ -121,8 +120,14 @@ reviews:
 
     - path: "CLAUDE.md"
       instructions: |
-        - AGENTS.md is a generated copy; the change belongs here.
         - The file stays under 200 lines, because it loads in every session.
+        - A rule change that applies to every agent belongs in AGENTS.md too.
+
+    - path: "AGENTS.md"
+      instructions: |
+        - Codex and other agents load this file as global instructions. Flag
+          any skill, hook, agent, standard or Claude-only path named here.
+        - The file stays under 200 lines.
 
     - path: "tests/**/*.py"
       instructions: |

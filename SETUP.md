@@ -69,7 +69,7 @@ done
 
 The rules and skills load in the next Claude Code session you open.
 
-[`AGENTS.md`](AGENTS.md) in the clone is a generated copy of [`CLAUDE.md`](CLAUDE.md) for Codex. Codex reads its global instructions from a file of that name in its home folder, `$CODEX_HOME` or `$HOME/.codex` by default, so link it there too. The scripts do this when Codex is installed or its folder exists, and move a real file to the backup folder first. By hand, in the clone:
+[`AGENTS.md`](AGENTS.md) in the clone holds the tool-neutral rules for Codex. Codex reads its global instructions from a file of that name in its home folder, `$CODEX_HOME` or `$HOME/.codex` by default, so link it there too. The scripts do this when Codex is installed or its folder exists, and move a real file to the backup folder first. By hand, in the clone:
 
 ```bash
 codex_home="${CODEX_HOME:-$HOME/.codex}"
