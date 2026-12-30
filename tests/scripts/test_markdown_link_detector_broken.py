@@ -376,3 +376,14 @@ def test_detect_broken_link_targets_respects_skip_dirs(tmp_path):
 
     # Assert
     assert findings == []
+
+
+def test_detect_broken_link_targets_reports_a_nul_target_as_broken(tmp_path):
+    # Arrange
+    text = "See [nul](a\x00b.md) here.\n"
+
+    # Act
+    findings = detect_broken_link_targets(text, "doc.md", tmp_path, tracked=set())
+
+    # Assert
+    assert [(f.link_target, f.correct_path) for f in findings] == [("a\x00b.md", None)]
