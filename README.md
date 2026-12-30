@@ -187,7 +187,7 @@ $HOME/.claude/
   examples/              Templates for the machine-local config files, copied to the root and never committed
   pyproject.toml         Python dev toolchain, locked in uv.lock
   package.json           Markdown lint and plugin validation toolchain, locked in pnpm-lock.yaml
-  .codacy.yml            Codacy settings: the test suites are excluded from analysis
+  .codacy.yml            Codacy settings: the test suites and the agent instruction files are excluded from analysis
   .coderabbit.yaml       CodeRabbit settings: what it reviews and which tools it runs
   release-please-config.json  Release settings and the initial version; released versions live in .release-please-manifest.json
   .github/workflows/     Lint, validation, hook tests

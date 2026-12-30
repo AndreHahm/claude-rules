@@ -12,7 +12,7 @@ CI runs the jobs in [`.github/workflows/ci.yml`](.github/workflows/ci.yml): Lint
 |:--|:--|:--|
 | CodeRabbit | The Trigger review checkbox in its pull request comment, or `@coderabbitai review`. It skips automatic reviews on this repository | This file, [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) and [`.coderabbit.yaml`](.coderabbit.yaml) |
 | Codex connector | Opening a pull request, or `@codex review` | `## Code Review Rules` in [`AGENTS.md`](AGENTS.md) |
-| Codacy | Every pull request | [`.codacy.yml`](.codacy.yml), which leaves the test suites out |
+| Codacy | Every pull request | [`.codacy.yml`](.codacy.yml), which leaves out the test suites, this file, [`CLAUDE.md`](CLAUDE.md) and [`AGENTS.md`](AGENTS.md) |
 | The maintainer | The GitHub review page | Everything. A bot approval never replaces the maintainer's decision to merge |
 
 ## Severity and verdict
