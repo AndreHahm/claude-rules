@@ -1,0 +1,74 @@
+name: Pin freshness
+
+# Dependabot has no ecosystem for the actionlint pin in .mise.toml, the uv
+# range in pyproject.toml or the Ubuntu runner label, so this weekly check
+# compares them with their upstream. While one is behind, a single issue
+# labelled pin-freshness carries the report; it closes once all are current.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Pin freshness
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare the pins with their upstream
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          python3 .github/scripts/check-pin-freshness.py > report.md
+          code=$?
+          set -e
+          cat report.md
+          if [ "$code" -gt 1 ]; then
+            exit "$code"
+          fi
+          echo "behind=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Open, update or close the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BEHIND: ${{ steps.check.outputs.behind }}
+        run: |
+          set -euo pipefail
+          number="$(gh issue list --repo "$REPO" --state open --label pin-freshness \
+            --json number -q '.[0].number // empty')"
+          if [ "$BEHIND" = "1" ]; then
+            gh label create pin-freshness --repo "$REPO" --force \
+              --color c5def5 --description "A pin no Dependabot ecosystem covers is behind"
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --repo "$REPO" --body-file report.md
+            else
+              gh issue create --repo "$REPO" --label pin-freshness \
+                --title "Pinned tools are behind their upstream releases" \
+                --body-file report.md
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --repo "$REPO" \
+              --comment "Every pin matches its upstream again."
+          fi

@@ -28,6 +28,53 @@ updates:
     cooldown:
       default-days: 7
 
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    # The indirect packages in uv.lock move too, so the lock stays fresh
+    # without a separate lock refresh.
+    allow:
+      - dependency-type: all
+    commit-message:
+      prefix: build
+      include: scope
+    labels:
+      - dependencies
+      - python
+    groups:
+      # One pull request for the routine bumps of direct and indirect
+      # packages. A major bump leaves the group and is reviewed on its own.
+      python-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    labels:
+      - dependencies
+      - pre-commit
+    cooldown:
+      default-days: 7
+
   - package-ecosystem: npm
     directory: /
     schedule:

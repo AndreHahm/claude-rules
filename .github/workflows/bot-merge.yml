@@ -10,7 +10,6 @@ on:  # zizmor: ignore[dangerous-triggers]
     # the job condition still decides whether the run may merge.
     branches:
       - "dependabot/**"
-      - "renovate/**"
 
 permissions:
   contents: read

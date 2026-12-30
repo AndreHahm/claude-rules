@@ -59,10 +59,10 @@ vulnerability in this repository even though no code executes.
 
 | Control | Where |
 |---------|-------|
-| GitHub's own actions pinned to a release tag, third-party actions to a full commit SHA, enforced by zizmor | [`.github/workflows/`](.github/workflows), [`.github/zizmor.yml`](.github/zizmor.yml) |
+| Every action pinned to a full commit SHA, enforced by zizmor | [`.github/workflows/`](.github/workflows), [`.github/zizmor.yml`](.github/zizmor.yml) |
 | Network egress of every job recorded by harden-runner in audit mode | [`.github/workflows/`](.github/workflows) |
-| Automated action and Node bumps | [`.github/dependabot.yml`](.github/dependabot.yml) |
-| Automated Python, pre-commit and runner image bumps | [`renovate.json`](renovate.json) |
+| Automated action, Node, Python and pre-commit bumps, plus security updates for vulnerable packages | [`.github/dependabot.yml`](.github/dependabot.yml) |
+| Weekly check of the actionlint pin, the uv range and the runner label, which no Dependabot ecosystem covers | [`.github/workflows/pin-freshness.yml`](.github/workflows/pin-freshness.yml) |
 | Static analysis of the workflows themselves | `zizmor` in the CI lint job |
 | Code scanning, while the repository is public | CodeQL, `security-extended` query suite |
 | Dependency advisories on every pull request, while the repository is public | `actions/dependency-review-action` |
