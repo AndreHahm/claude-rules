@@ -239,15 +239,19 @@ run.
 | `BOTM_AUTO_MERGE_MAJOR` | `1` | `0` leaves a pull request with a semver-major update open, read from the `update-type` lines Dependabot writes into the commit message |
 | `BOTM_INCLUDE_PYTHON` | `0` | `1` lets the Python pull requests, the `dependabot/uv/` and `dependabot/pip/` branches, merge on their own as well |
 
-To change one in the browser, open the repository on GitHub, then Settings,
-then Secrets and variables, then Actions, and choose the Variables tab. Edit
-the variable and save. The next bot-merge run reads the new value.
+The maintainer sets these variables for this repository. A contributor cannot
+change them here, but every fork has its own variables, and bot-merge in a
+fork reads the fork's values. To set them in your fork, open the fork on
+GitHub, then Settings, then Secrets and variables, then Actions, and choose
+the Variables tab. Add or edit the variable and save. The next bot-merge run
+in the fork reads the new value.
 
-On the command line:
+On the command line, with `<your-account>` standing for the account that owns
+the fork:
 
 ```bash
-gh variable list --repo AndreHahm/claude-rules
-gh variable set BOTM_INCLUDE_PYTHON --body 1 --repo AndreHahm/claude-rules
+gh variable list --repo <your-account>/claude-rules
+gh variable set BOTM_INCLUDE_PYTHON --body 1 --repo <your-account>/claude-rules
 ```
 
 ## Releases
