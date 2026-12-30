@@ -499,6 +499,50 @@ jobs:
       - name: Every release-please version field matches the current version
         run: python3 .github/scripts/validate-release-config.py
 
+  fuzz:
+    name: Fuzz
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the Python version from .mise.toml
+        id: mise
+        run: |
+          version="$(python3 .github/scripts/mise-tool-version.py python)"
+          echo "python=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: ${{ steps.mise.outputs.python }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install the locked toolchain with Atheris
+        run: uv sync --locked --group fuzz
+
+      - name: Fuzz every target for 60 seconds
+        run: make fuzz
+
+      - name: Keep the crashing input
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: fuzz-crashes
+          path: .fuzz/
+          if-no-files-found: ignore
+          retention-days: 14
+
   # Code scanning and dependency review need GitHub Advanced Security on a
   # private repository, which a personal account cannot enable. Both jobs run
   # once the repository is public and are skipped, visibly, until then.
