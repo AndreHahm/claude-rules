@@ -23,8 +23,10 @@ jobs:
     name: merge a green bot pull request
     # The release pull request is opened by a bot too, but cutting a release
     # is a maintainer decision, so its branch never merges on its own.
+    # BOTM_ENABLED, a repository variable, switches the whole job off with 0.
     if: >-
-      github.event.workflow_run.conclusion == 'success'
+      vars.BOTM_ENABLED != '0'
+      && github.event.workflow_run.conclusion == 'success'
       && github.event.workflow_run.event == 'pull_request'
       && endsWith(github.event.workflow_run.actor.login, '[bot]')
       && !startsWith(github.event.workflow_run.head_branch, 'release-please--')
@@ -45,12 +47,30 @@ jobs:
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          # Repository variables, each 0 or 1; an unset one takes its default.
+          BOTM_ENABLED: ${{ vars.BOTM_ENABLED }}
+          BOTM_AUTO_MERGE_MAJOR: ${{ vars.BOTM_AUTO_MERGE_MAJOR }}
+          BOTM_INCLUDE_PYTHON: ${{ vars.BOTM_INCLUDE_PYTHON }}
           WORKFLOW_FILES: >-
             .github/workflows/ci.yml
             .github/workflows/mutation-method-scan.yml
             .github/workflows/release.yml
         run: |
           set -euo pipefail
+          enabled="${BOTM_ENABLED:-1}"
+          auto_merge_major="${BOTM_AUTO_MERGE_MAJOR:-1}"
+          include_python="${BOTM_INCLUDE_PYTHON:-0}"
+          for setting in "BOTM_ENABLED=${enabled}" \
+            "BOTM_AUTO_MERGE_MAJOR=${auto_merge_major}" \
+            "BOTM_INCLUDE_PYTHON=${include_python}"; do
+            case "${setting#*=}" in
+              0 | 1) ;;
+              *)
+                echo "::error::${setting%%=*} must be 0 or 1, not '${setting#*=}'"
+                exit 1
+                ;;
+            esac
+          done
           number="$(gh pr list --repo "${REPO}" --head "${BRANCH}" --state open \
             --json number,author,headRefOid \
             -q "[.[] | select(.author.is_bot and .headRefOid == \"${HEAD_SHA}\")]
@@ -58,6 +78,23 @@ jobs:
           if [ -z "${number}" ]; then
             echo "no open bot pull request at ${HEAD_SHA} on ${BRANCH}"
             exit 0
+          fi
+          case "${BRANCH}" in
+            dependabot/uv/* | dependabot/pip/*)
+              if [ "${include_python}" = "0" ]; then
+                echo "::notice::#${number} updates Python packages and" \
+                  "BOTM_INCLUDE_PYTHON is 0, so it waits for a maintainer"
+                exit 0
+              fi
+              ;;
+          esac
+          if [ "${auto_merge_major}" = "0" ]; then
+            message="$(gh api "repos/${REPO}/commits/${HEAD_SHA}" --jq .commit.message)"
+            if grep -q 'update-type: version-update:semver-major' <<< "${message}"; then
+              echo "::notice::#${number} contains a major update and" \
+                "BOTM_AUTO_MERGE_MAJOR is 0, so it waits for a maintainer"
+              exit 0
+            fi
           fi
           waiting="$(gh pr view "${number}" --repo "${REPO}" \
             --json statusCheckRollup \

@@ -6,17 +6,19 @@ Three pins have no Dependabot ecosystem: the actionlint version in
 Ubuntu runner label in every workflow's runs-on. This script compares each
 with its upstream and prints a Markdown report.
 
-Exit code 0 means every pin is current, 1 means at least one is behind, and
+Exit code 0 means every pin is current and 3 means at least one is behind.
 2 means an upstream or a pin could not be read, so the check failed closed.
+Any other code is a crash, which a caller must treat as a failure too.
 """
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
 import sys
-import urllib.request
+import urllib.parse
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,7 +35,10 @@ ACTIONLINT_PIN = re.compile(r'^"aqua:rhysd/actionlint" = "(\d+\.\d+\.\d+)"$', re
 UV_RANGE_PIN = re.compile(
     r'^required-version = ">=(\d+\.\d+\.\d+),<(\d+\.\d+\.\d+)"$', re.M
 )
-RUNS_ON_UBUNTU = re.compile(r"^\s*runs-on:\s*ubuntu-(\d\d)\.(\d\d)\s*$", re.M)
+RUNS_ON_UBUNTU = re.compile(
+    r"^\s*runs-on:\s*([\"']?)ubuntu-(?P<year>\d\d)\.(?P<month>\d\d)\1\s*(?:#.*)?$",
+    re.M,
+)
 SEMVER = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 LTS_LABEL = re.compile(r"`ubuntu-(\d\d)\.04`")
 
@@ -68,16 +73,26 @@ def single_match(pattern: re.Pattern[str], text: str, where: str) -> re.Match[st
 
 
 def http_fetch(url: str) -> str:
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or not parts.hostname or not parts.path:
+        raise FreshnessError(f"only https URLs with a path are fetched, not {url}")
     headers = {"Accept": "application/json", "User-Agent": "pin-freshness-check"}
     token = os.environ.get("GITHUB_TOKEN")
-    if token and url.startswith("https://api.github.com/"):
+    if token and parts.hostname == "api.github.com":
         headers["Authorization"] = f"Bearer {token}"
-    request = urllib.request.Request(url, headers=headers)
+    target = f"{parts.path}?{parts.query}" if parts.query else parts.path
+    connection = http.client.HTTPSConnection(parts.hostname, timeout=30)
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            return response.read().decode("utf-8")
-    except OSError as error:
+        connection.request("GET", target, headers=headers)
+        response = connection.getresponse()
+        body = response.read()
+        if response.status != 200:
+            raise FreshnessError(f"{url} answered HTTP {response.status}")
+        return body.decode("utf-8")
+    except (OSError, http.client.HTTPException, UnicodeDecodeError) as error:
         raise FreshnessError(f"cannot fetch {url}: {error}") from error
+    finally:
+        connection.close()
 
 
 def fetch_json_field(fetch: Fetch, url: str, *path: str) -> str:
@@ -150,10 +165,11 @@ def check_runner_labels(root: Path, fetch: Fetch) -> Result:
     newest = newest_lts_label(fetch(RUNNER_IMAGES_README_URL))
     newest_label = f"ubuntu-{newest[0]}.{newest[1]:02d}"
     used: dict[str, tuple[int, int]] = {}
-    for workflow in sorted((root / location).glob("*.yml")):
+    workflows = [*(root / location).glob("*.yml"), *(root / location).glob("*.yaml")]
+    for workflow in sorted(workflows):
         text = workflow.read_text(encoding="utf-8")
         labels = [
-            (int(match.group(1)), int(match.group(2)))
+            (int(match.group("year")), int(match.group("month")))
             for match in RUNS_ON_UBUNTU.finditer(text)
         ]
         if labels:
@@ -201,7 +217,7 @@ def main(argv: list[str], root: Path = REPO_ROOT, fetch: Fetch = http_fetch) -> 
         print(f"FAILED: {error}", file=sys.stderr)
         return 2
     sys.stdout.write(report(results))
-    return 0 if all(r.current for r in results) else 1
+    return 0 if all(r.current for r in results) else 3
 
 
 if __name__ == "__main__":

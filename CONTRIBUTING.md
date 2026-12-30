@@ -224,6 +224,32 @@ configuration rather than source, and do carry explanatory comments.
   enforces, and a new rule's row to [`docs/rules.md`](docs/rules.md), which no
   check enforces.
 
+## Bot Pull Requests
+
+[`.github/workflows/bot-merge.yml`](.github/workflows/bot-merge.yml)
+squash-merges a pull request from Dependabot once every check on its head
+commit is green. The release pull request never merges this way. Three
+repository variables decide what else it merges. Each takes `0` for no or `1`
+for yes; an unset variable takes its default, and any other value fails the
+run.
+
+| Variable | Default | Effect |
+|:---------|:--------|:-------|
+| `BOTM_ENABLED` | `1` | `0` turns bot-merge off, so every bot pull request waits for a maintainer |
+| `BOTM_AUTO_MERGE_MAJOR` | `1` | `0` leaves a pull request with a semver-major update open, read from the `update-type` lines Dependabot writes into the commit message |
+| `BOTM_INCLUDE_PYTHON` | `0` | `1` lets the Python pull requests, the `dependabot/uv/` and `dependabot/pip/` branches, merge on their own as well |
+
+To change one in the browser, open the repository on GitHub, then Settings,
+then Secrets and variables, then Actions, and choose the Variables tab. Edit
+the variable and save. The next bot-merge run reads the new value.
+
+On the command line:
+
+```bash
+gh variable list --repo AndreHahm/claude-rules
+gh variable set BOTM_INCLUDE_PYTHON --body 1 --repo AndreHahm/claude-rules
+```
+
 ## Releases
 
 You do not tag anything. Every push to `main` runs

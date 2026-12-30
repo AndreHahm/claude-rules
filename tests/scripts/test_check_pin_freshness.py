@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import importlib.util
-import io
 import json
 import os
 import subprocess
 import sys
-import urllib.request
 from pathlib import Path
 from types import ModuleType
 
@@ -106,12 +104,38 @@ def test_single_match_requires_exactly_one_pin(text: str) -> None:
         pins.single_match(pattern, text, "file")
 
 
-class _Response(io.BytesIO):
-    def __enter__(self) -> _Response:
+class _FakeConnection:
+    instances: list[_FakeConnection] = []
+
+    def __init__(self, host: str, timeout: int) -> None:
+        self.host = host
+        self.calls: list[tuple[str, str, dict[str, str]]] = []
+        self.closed = False
+        self.status = 200
+        self.body = b"body"
+        self.error: Exception | None = None
+        _FakeConnection.instances.append(self)
+
+    def request(self, method: str, target: str, headers: dict[str, str]) -> None:
+        self.calls.append((method, target, headers))
+        if self.error is not None:
+            raise self.error
+
+    def getresponse(self) -> _FakeConnection:
         return self
 
-    def __exit__(self, *_: object) -> None:
-        self.close()
+    def read(self) -> bytes:
+        return self.body
+
+    def close(self) -> None:
+        self.closed = True
+
+
+@pytest.fixture
+def connection(monkeypatch: pytest.MonkeyPatch) -> type[_FakeConnection]:
+    _FakeConnection.instances = []
+    monkeypatch.setattr(pins.http.client, "HTTPSConnection", _FakeConnection)
+    return _FakeConnection
 
 
 @pytest.mark.parametrize(
@@ -123,34 +147,81 @@ class _Response(io.BytesIO):
     ],
 )
 def test_http_fetch_sends_the_token_only_to_the_github_api(
-    monkeypatch: pytest.MonkeyPatch, token: str, url: str, authorized: bool
+    monkeypatch: pytest.MonkeyPatch,
+    connection: type[_FakeConnection],
+    token: str,
+    url: str,
+    authorized: bool,
 ) -> None:
     # Arrange
-    seen: list[urllib.request.Request] = []
-
-    def fake_urlopen(request: urllib.request.Request, timeout: int) -> _Response:
-        seen.append(request)
-        return _Response(b"body")
-
     monkeypatch.setenv("GITHUB_TOKEN", token)
-    monkeypatch.setattr(pins.urllib.request, "urlopen", fake_urlopen)
 
     # Act
     body = pins.http_fetch(url)
 
     # Assert
+    sent = connection.instances[0]
     assert body == "body"
-    assert seen[0].has_header("Authorization") is authorized
+    assert ("Authorization" in sent.calls[0][2]) is authorized
+    assert sent.closed is True
 
 
-def test_http_fetch_turns_a_network_error_into_a_freshness_error(
+def test_http_fetch_keeps_the_query_string(connection: type[_FakeConnection]) -> None:
+    # Act
+    pins.http_fetch("https://example.org/path?per_page=1")
+
+    # Assert
+    assert connection.instances[0].calls[0][:2] == ("GET", "/path?per_page=1")
+
+
+@pytest.mark.parametrize(
+    "url", ["http://pypi.org/pypi/uv/json", "file:///etc/passwd", "https://pypi.org"]
+)
+def test_http_fetch_refuses_anything_but_an_https_url_with_a_path(
+    connection: type[_FakeConnection], url: str
+) -> None:
+    # Act / Assert
+    with pytest.raises(pins.FreshnessError, match="only https URLs"):
+        pins.http_fetch(url)
+    assert connection.instances == []
+
+
+def test_http_fetch_fails_closed_on_a_status_other_than_200(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # Arrange
-    def failing_urlopen(request: urllib.request.Request, timeout: int) -> _Response:
-        raise OSError("connection refused")
+    class NotFound(_FakeConnection):
+        def __init__(self, host: str, timeout: int) -> None:
+            super().__init__(host, timeout)
+            self.status = 404
 
-    monkeypatch.setattr(pins.urllib.request, "urlopen", failing_urlopen)
+    monkeypatch.setattr(pins.http.client, "HTTPSConnection", NotFound)
+
+    # Act / Assert
+    with pytest.raises(pins.FreshnessError, match="answered HTTP 404"):
+        pins.http_fetch(pins.UV_PYPI_URL)
+
+
+@pytest.mark.parametrize(
+    ("error", "body"),
+    [
+        (OSError("connection refused"), b"body"),
+        (pins.http.client.IncompleteRead(b"par"), b"body"),
+        (None, b"\xff\xfe not utf-8"),
+    ],
+    ids=["network error", "truncated response", "invalid utf-8"],
+)
+def test_http_fetch_turns_every_read_failure_into_a_freshness_error(
+    monkeypatch: pytest.MonkeyPatch, error: Exception | None, body: bytes
+) -> None:
+    # Arrange
+    class Broken(_FakeConnection):
+        def __init__(self, host: str, timeout: int) -> None:
+            super().__init__(host, timeout)
+            self.error = error
+            self.body = body
+
+    monkeypatch.setattr(pins.http.client, "HTTPSConnection", Broken)
 
     # Act / Assert
     with pytest.raises(pins.FreshnessError, match="cannot fetch"):
@@ -265,6 +336,9 @@ def test_check_runner_labels_names_each_workflow_behind(tmp_path: Path) -> None:
         workflows={
             "ci.yml": "jobs:\n  a:\n    runs-on: ubuntu-26.04\n  b:\n    runs-on: ubuntu-24.04\n",
             "lint.yml": "jobs:\n  a:\n    runs-on: ubuntu-26.04\n",
+            "quoted.yml": 'jobs:\n  a:\n    runs-on: "ubuntu-24.04"\n',
+            "commented.yml": "jobs:\n  a:\n    runs-on: ubuntu-24.04  # pinned\n",
+            "release.yaml": "jobs:\n  a:\n    runs-on: 'ubuntu-24.04'\n",
         },
     )
 
@@ -273,7 +347,10 @@ def test_check_runner_labels_names_each_workflow_behind(tmp_path: Path) -> None:
 
     # Assert
     assert result.current is False
-    assert result.detail.endswith("behind: .github/workflows/ci.yml")
+    assert result.detail.endswith(
+        "behind: .github/workflows/ci.yml, .github/workflows/commented.yml, "
+        ".github/workflows/quoted.yml, .github/workflows/release.yaml"
+    )
 
 
 def test_check_runner_labels_fails_closed_without_an_ubuntu_label(
@@ -302,7 +379,7 @@ def test_main_prints_the_report_and_exits_0_when_every_pin_is_current(
     assert out.count("| current |") == 3
 
 
-def test_main_exits_1_when_a_pin_is_behind(
+def test_main_exits_3_when_a_pin_is_behind(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     # Arrange
@@ -312,7 +389,7 @@ def test_main_exits_1_when_a_pin_is_behind(
     code = pins.main([], root, _fetch(actionlint="v1.9.0"))
 
     # Assert
-    assert code == 1
+    assert code == 3
     assert "| actionlint | `.mise.toml` | behind |" in capsys.readouterr().out
 
 
@@ -376,7 +453,8 @@ def test_this_repository_has_exactly_one_pin_for_each_pattern(
 
 def test_every_workflow_of_this_repository_names_an_ubuntu_label() -> None:
     # Arrange
-    workflows = sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml"))
+    folder = REPO_ROOT / ".github" / "workflows"
+    workflows = sorted([*folder.glob("*.yml"), *folder.glob("*.yaml")])
 
     # Act
     unlabelled = [

@@ -59,7 +59,7 @@ vulnerability in this repository even though no code executes.
 
 | Control | Where |
 |---------|-------|
-| Every action pinned to a full commit SHA, enforced by zizmor | [`.github/workflows/`](.github/workflows), [`.github/zizmor.yml`](.github/zizmor.yml) |
+| Every action pinned to the full hash of a commit, enforced by zizmor | [`.github/workflows/`](.github/workflows), [`.github/zizmor.yml`](.github/zizmor.yml) |
 | Network egress of every job recorded by harden-runner in audit mode | [`.github/workflows/`](.github/workflows) |
 | Automated action, Node, Python and pre-commit bumps, plus security updates for vulnerable packages | [`.github/dependabot.yml`](.github/dependabot.yml) |
 | Weekly check of the actionlint pin, the uv range and the runner label, which no Dependabot ecosystem covers | [`.github/workflows/pin-freshness.yml`](.github/workflows/pin-freshness.yml) |

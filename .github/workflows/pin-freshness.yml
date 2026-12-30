@@ -44,10 +44,11 @@ jobs:
           code=$?
           set -e
           cat report.md
-          if [ "$code" -gt 1 ]; then
-            exit "$code"
-          fi
-          echo "behind=$code" >> "$GITHUB_OUTPUT"
+          case "$code" in
+            0) echo "behind=0" >> "$GITHUB_OUTPUT" ;;
+            3) echo "behind=1" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$code" ;;
+          esac
 
       - name: Open, update or close the tracking issue
         env:
