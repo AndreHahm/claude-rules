@@ -7,7 +7,7 @@ tags: [infrastructure]
 core: null
 triggers: [infrastructure, terraform, kubernetes, docker, aws, gcp, cloud, deploy, ci, cd, helm, github actions, workflow, runs-on, runner, harden-runner, concurrency, cancel-in-progress, action pin]
 enforced-by: [hooks/workflow-guard.py]
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Infrastructure
@@ -170,7 +170,7 @@ Every GitHub Actions workflow follows these defaults, enforced at write time by 
 
 | Default | Why |
 |---|---|
-| `runs-on` names the newest GA Ubuntu LTS label, `ubuntu-26.04` (as of 2026-10-29), never `ubuntu-latest` or another `-latest` label | A moving label changes the image without a commit. Renovate's `github-runners` manager bumps the pin when a newer LTS goes GA |
+| `runs-on` names the newest GA Ubuntu LTS label, `ubuntu-26.04` (as of 2026-10-29), never `ubuntu-latest` or another `-latest` label | A moving label changes the image without a commit. Dependabot has no ecosystem for the label, so a scheduled check reports when a newer LTS goes GA |
 | macOS only for a job that needs it: a Homebrew tap, an Xcode build, codesigning or notarization, a disk-image tool, or a project that only runs on macOS; pin the label, such as `macos-15` | It is slow and costly. The guard stays silent in a `homebrew-*` repository or a workflow that uses a macOS-only tool such as `brew`, `xcodebuild`, `xcrun`, `codesign`, `notarytool`, `hdiutil` or `diskutil`, and warns otherwise without blocking |
 | `step-security/harden-runner` is the first step of every job | Egress is audited before any third-party code runs |
 | `actions/*` and `github/*` on a version tag; every other action on a full 40-character commit SHA with the version in a trailing comment | A tag on a third-party action can be repointed by its owner |

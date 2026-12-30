@@ -29,9 +29,9 @@ package = false
 # The uv versions local work and CI accept: from the oldest tested release up
 # to the next minor that has not been reviewed. uv refuses to run outside the
 # range, setup-uv installs its newest release, the setup scripts install its
-# floor, and a custom manager in renovate.json moves the range once a release
-# passes the ceiling. Keep the form ">=X.Y.Z,<X.Y.Z" on one line, because the
-# setup scripts and that manager match it.
+# floor, and .github/scripts/check-pin-freshness.py reports a release that
+# reaches the ceiling, since Dependabot never moves this range. Keep the form
+# ">=X.Y.Z,<X.Y.Z" on one line, because the setup scripts and that check match it.
 required-version = ">=0.13.15,<0.15.0"
 
 # Native TOML configuration, so values keep their types instead of being read
