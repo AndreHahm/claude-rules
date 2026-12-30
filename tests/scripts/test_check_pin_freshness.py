@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import ssl
 import subprocess
 import sys
 from pathlib import Path
@@ -107,8 +108,9 @@ def test_single_match_requires_exactly_one_pin(text: str) -> None:
 class _FakeConnection:
     instances: list[_FakeConnection] = []
 
-    def __init__(self, host: str, timeout: int) -> None:
+    def __init__(self, host: str, timeout: int, context: ssl.SSLContext) -> None:
         self.host = host
+        self.context = context
         self.calls: list[tuple[str, str, dict[str, str]]] = []
         self.closed = False
         self.status = 200
@@ -164,6 +166,8 @@ def test_http_fetch_sends_the_token_only_to_the_github_api(
     assert body == "body"
     assert ("Authorization" in sent.calls[0][2]) is authorized
     assert sent.closed is True
+    assert sent.context.verify_mode == ssl.CERT_REQUIRED
+    assert sent.context.check_hostname is True
 
 
 def test_http_fetch_keeps_the_query_string(connection: type[_FakeConnection]) -> None:
@@ -191,8 +195,8 @@ def test_http_fetch_fails_closed_on_a_status_other_than_200(
 ) -> None:
     # Arrange
     class NotFound(_FakeConnection):
-        def __init__(self, host: str, timeout: int) -> None:
-            super().__init__(host, timeout)
+        def __init__(self, host: str, timeout: int, context: ssl.SSLContext) -> None:
+            super().__init__(host, timeout, context)
             self.status = 404
 
     monkeypatch.setattr(pins.http.client, "HTTPSConnection", NotFound)
@@ -216,8 +220,8 @@ def test_http_fetch_turns_every_read_failure_into_a_freshness_error(
 ) -> None:
     # Arrange
     class Broken(_FakeConnection):
-        def __init__(self, host: str, timeout: int) -> None:
-            super().__init__(host, timeout)
+        def __init__(self, host: str, timeout: int, context: ssl.SSLContext) -> None:
+            super().__init__(host, timeout, context)
             self.error = error
             self.body = body
 

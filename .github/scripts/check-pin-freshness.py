@@ -17,6 +17,7 @@ import http.client
 import json
 import os
 import re
+import ssl
 import sys
 import urllib.parse
 from collections.abc import Callable
@@ -81,7 +82,9 @@ def http_fetch(url: str) -> str:
     if token and parts.hostname == "api.github.com":
         headers["Authorization"] = f"Bearer {token}"
     target = f"{parts.path}?{parts.query}" if parts.query else parts.path
-    connection = http.client.HTTPSConnection(parts.hostname, timeout=30)
+    connection = http.client.HTTPSConnection(  # nosemgrep: python.lang.security.audit.httpsconnection-detected.httpsconnection-detected
+        parts.hostname, timeout=30, context=ssl.create_default_context()
+    )
     try:
         connection.request("GET", target, headers=headers)
         response = connection.getresponse()
