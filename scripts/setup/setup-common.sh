@@ -328,8 +328,9 @@ ensure_links() {
 # The Codex global instructions: $CODEX_HOME/AGENTS.md, $HOME/.codex by
 # default, linked to the clone's AGENTS.md. Skipped when the clone has no
 # AGENTS.md, or when Codex is neither installed nor set up, so no Codex folder
-# appears on a machine without it. A real file in the way moves to the backup
-# folder.
+# appears on a machine without it, and when the Codex folder is the clone
+# itself, so the source file stays in place. A real file in the way moves to
+# the backup folder.
 ensure_codex_link() {
   setup_codex_home=${CODEX_HOME:-$HOME/.codex}
   setup_source="$SETUP_REPO/AGENTS.md"
@@ -341,6 +342,10 @@ ensure_codex_link() {
     if [ "$SETUP_PHASE" = check ]; then
       log "  skipped  Codex instructions: Codex is not installed"
     fi
+    return 0
+  fi
+  if [ -d "$setup_codex_home" ] && [ "$(cd "$setup_codex_home" && pwd -P)" = "$(cd "$SETUP_REPO" && pwd -P)" ]; then
+    present "Codex instructions: $setup_codex_home is the clone itself"
     return 0
   fi
   if [ -L "$setup_target" ] && [ "$(readlink "$setup_target")" = "$setup_source" ]; then

@@ -426,6 +426,25 @@ def test_a_correct_codex_link_is_reported_present(linux):
     assert "Nothing to change." in result.stdout
 
 
+def test_a_codex_home_that_is_the_clone_is_left_alone(linux):
+    # Arrange
+    linux.present_tier1()
+    source = linux.track_agents_md()
+    original = source.read_text()
+
+    # Act
+    result = linux.run(
+        LINUX, "install", "--yes", extra_env={"CODEX_HOME": str(linux.repo)}
+    )
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert "is the clone itself" in result.stdout
+    assert not source.is_symlink()
+    assert source.read_text() == original
+    assert not list(linux.home.glob(".claude-backup-*/codex"))
+
+
 def test_a_config_folder_that_is_the_clone_is_left_alone(linux):
     # Arrange
     linux.present_tier1()
