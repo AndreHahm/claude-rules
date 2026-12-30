@@ -5,6 +5,12 @@ on:  # zizmor: ignore[dangerous-triggers]
   workflow_run:
     workflows: ["CI", "Mutation method scan"]
     types: [completed]
+    # Only bot branches start a run, so pushes to main and human pull
+    # requests add no skipped run to the Actions list. The actor check in
+    # the job condition still decides whether the run may merge.
+    branches:
+      - "dependabot/**"
+      - "renovate/**"
 
 permissions:
   contents: read
@@ -43,6 +49,7 @@ jobs:
           WORKFLOW_FILES: >-
             .github/workflows/ci.yml
             .github/workflows/mutation-method-scan.yml
+            .github/workflows/release.yml
         run: |
           set -euo pipefail
           number="$(gh pr list --repo "${REPO}" --head "${BRANCH}" --state open \
@@ -67,9 +74,12 @@ jobs:
             --match-head-commit "${HEAD_SHA}" \
             --subject "${title} (#${number})" \
             --body "Bot update, merged after every check passed on ${HEAD_SHA}."
+          failed=0
           for workflow in ${WORKFLOW_FILES}; do
             if ! gh workflow run "${workflow}" --repo "${REPO}" \
               --ref "${DEFAULT_BRANCH}"; then
-              echo "${workflow} has no on-demand trigger; the next push runs it"
+              echo "::error::could not start ${workflow} on ${DEFAULT_BRANCH}"
+              failed=1
             fi
           done
+          exit "${failed}"
