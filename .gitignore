@@ -138,6 +138,7 @@ __pycache__/
 .mypy_cache/
 .coverage/
 .durations/
+.fuzz/
 coverage.xml
 htmlcov/
 .tox/

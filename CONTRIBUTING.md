@@ -45,6 +45,12 @@ That expands to:
 | `make typecheck` | mypy --strict |
 | `make validate` | `make validate-structure`, which parses every tracked JSON file and the rule index, checks the index paths and unclosed code fences, then the plugin pack checks `make plugins-check` and `make plugins-validate`, then every gating `validate-*` script under [`.github/scripts/`](.github/scripts). [`validate-clarity.py`](.github/scripts/validate-clarity.py) is advisory, always exits 0, and runs by hand |
 
+`make fuzz` runs each Atheris target under [`fuzz/`](fuzz/) for 60 seconds,
+or `FUZZ_SECONDS`, against the hook parsers that read text the model wrote. It
+is not part of `make test-all`. Atheris ships wheels for Linux x86_64 only, so
+elsewhere the target skips and the Fuzz job in CI covers it. A crash leaves
+its input under `.fuzz/`.
+
 Run `make format` before `make lint` if the formatter complains. Individual
 targets are listed by `make help`.
 

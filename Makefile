@@ -12,7 +12,7 @@ MYPY       := $(call tool,mypy)
 
 # Must match the paths the CI Lint job passes to ruff. When the two drift,
 # a lint failure only ever surfaces after a push.
-LINT_PATHS := hooks scripts tools skills .github/scripts tests analyzers
+LINT_PATHS := hooks scripts tools skills .github/scripts tests analyzers fuzz
 
 # The modules held to mypy --strict. The rest of the tree does not pass yet, so
 # widening this list is a deliberate change that comes with the fixes. CI calls
@@ -134,7 +134,7 @@ DURATIONS_DIR  := .durations
 
 PYTEST_OPTS = $(if $(PYTEST_K),-k '$(PYTEST_K)',) $(if $(PYTEST_M),-m '$(PYTEST_M)',)
 
-.PHONY: help install test test-fast test-cov test-shard cov-combine durations-combine test-durations test-analyzers test-smoke benchmark mutation-scan test-all \
+.PHONY: help install test test-fast test-cov test-shard cov-combine durations-combine test-durations test-analyzers test-smoke benchmark mutation-scan fuzz test-all \
         lint lint-py lint-yaml lint-actions lint-workflows lint-md lint-skills lint-sh \
         format format-check typecheck validate validate-structure index index-check plugins plugins-check plugins-validate standard-versions \
         clean clean-pyc clean-cov
@@ -153,6 +153,7 @@ help:
 	@echo "  test-smoke   Run every hook against its smoke fixtures, as CI does"
 	@echo "  benchmark    Hold every hook under 500 ms, as CI does"
 	@echo "  mutation-scan  Scan tracked JS and TS files for in-place mutation, as CI does"
+	@echo "  fuzz         Run every fuzz/ target for FUZZ_SECONDS each, as CI does; Linux x86_64 only"
 	@echo "  test-all     test-cov + test-smoke + benchmark + mutation-scan + lint + typecheck + validate"
 	@echo "  lint         All linters: ruff + actionlint + yamllint + zizmor + markdownlint + lint-skills + shellcheck"
 	@echo "  lint-sh      ShellCheck over the setup scripts; fails when ShellCheck is not installed"
@@ -240,6 +241,23 @@ MUTATION_SCAN_GLOBS := '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.mts' '*.
 mutation-scan:
 	git ls-files -- $(MUTATION_SCAN_GLOBS) ':!:tests/corpus/' \
 		| MUTATION_METHOD_BATCH_MODE=1 $(PYTHON) hooks/mutation-method-blocker.py
+
+# Atheris ships wheels for Linux x86_64 only, so other machines skip the run
+# and leave fuzzing to the CI job.
+FUZZ_SECONDS   ?= 60
+FUZZ_TARGETS   := $(sort $(wildcard fuzz/fuzz-*.py))
+FUZZ_ARTIFACTS := .fuzz
+
+fuzz:
+ifeq ($(shell uname -sm),Linux x86_64)
+	mkdir -p $(FUZZ_ARTIFACTS)
+	for target in $(FUZZ_TARGETS); do \
+		uv run --locked --group fuzz python "$$target" -max_total_time=$(FUZZ_SECONDS) \
+			-timeout=10 -artifact_prefix=$(FUZZ_ARTIFACTS)/ || exit 1; \
+	done
+else
+	@echo "fuzzing needs Linux x86_64, where Atheris ships wheels; skipping"
+endif
 
 test-all: test-cov test-smoke benchmark mutation-scan lint typecheck validate
 
@@ -347,7 +365,7 @@ typecheck:
 	$(MYPY) --strict $(TYPECHECK_PATHS)
 
 clean: clean-pyc clean-cov
-	rm -rf .ruff_cache .mypy_cache .pytest_cache htmlcov coverage.xml
+	rm -rf .ruff_cache .mypy_cache .pytest_cache htmlcov coverage.xml .fuzz
 
 clean-pyc:
 	$(PYTHON) -c "import pathlib, shutil; [shutil.rmtree(p, ignore_errors=True) for p in pathlib.Path('.').rglob('__pycache__')]"

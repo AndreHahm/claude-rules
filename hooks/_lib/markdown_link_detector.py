@@ -379,7 +379,11 @@ def _link_finding(
     cleaned = _relative_link_target(url)
     if cleaned is None:
         return None
-    if _target_exists((ctx.doc_dir / cleaned).resolve(), ctx.repo_root, ctx.tracked):
+    # No file name holds a NUL, and resolving one raises, so it is broken.
+    nameable = "\x00" not in cleaned
+    if nameable and _target_exists(
+        (ctx.doc_dir / cleaned).resolve(), ctx.repo_root, ctx.tracked
+    ):
         return None
     return BrokenLinkFinding(
         file=ctx.rel,
@@ -387,7 +391,7 @@ def _link_finding(
         column=m.start("url") + 1,
         link_text=m.group("text"),
         link_target=url,
-        correct_path=_suggested_path(cleaned, ctx),
+        correct_path=_suggested_path(cleaned, ctx) if nameable else None,
     )
 
 
