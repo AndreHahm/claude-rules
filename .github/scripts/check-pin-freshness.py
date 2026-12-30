@@ -73,20 +73,29 @@ def single_match(pattern: re.Pattern[str], text: str, where: str) -> re.Match[st
     return matches[0]
 
 
-def http_fetch(url: str) -> str:
+def https_target(url: str) -> tuple[str, str]:
     parts = urllib.parse.urlsplit(url)
     if parts.scheme != "https" or not parts.hostname or not parts.path:
         raise FreshnessError(f"only https URLs with a path are fetched, not {url}")
+    target = f"{parts.path}?{parts.query}" if parts.query else parts.path
+    return parts.hostname, target
+
+
+def request_headers(hostname: str) -> dict[str, str]:
     headers = {"Accept": "application/json", "User-Agent": "pin-freshness-check"}
     token = os.environ.get("GITHUB_TOKEN")
-    if token and parts.hostname == "api.github.com":
+    if token and hostname == "api.github.com":
         headers["Authorization"] = f"Bearer {token}"
-    target = f"{parts.path}?{parts.query}" if parts.query else parts.path
+    return headers
+
+
+def http_fetch(url: str) -> str:
+    hostname, target = https_target(url)
     connection = http.client.HTTPSConnection(  # nosemgrep: python.lang.security.audit.httpsconnection-detected.httpsconnection-detected
-        parts.hostname, timeout=30, context=ssl.create_default_context()
+        hostname, timeout=30, context=ssl.create_default_context()
     )
     try:
-        connection.request("GET", target, headers=headers)
+        connection.request("GET", target, headers=request_headers(hostname))
         response = connection.getresponse()
         body = response.read()
         if response.status != 200:
