@@ -40,6 +40,13 @@ jobs:
       - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
         with:
           egress-policy: audit
+      # workflow_run runs on the default branch, so this reads the trusted
+      # copy of the classifier, never a file from the bot's branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/dependabot-update-kind.py
+          sparse-checkout-cone-mode: false
       - name: Merge the pull request once every check on its commit passed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -90,8 +97,9 @@ jobs:
           esac
           if [ "${auto_merge_major}" = "0" ]; then
             message="$(gh api "repos/${REPO}/commits/${HEAD_SHA}" --jq .commit.message)"
-            if grep -q 'update-type: version-update:semver-major' <<< "${message}"; then
-              echo "::notice::#${number} contains a major update and" \
+            kind="$(python3 .github/scripts/dependabot-update-kind.py <<< "${message}")"
+            if [ "${kind}" != "minor-or-patch" ]; then
+              echo "::notice::#${number} is a ${kind} update and" \
                 "BOTM_AUTO_MERGE_MAJOR is 0, so it waits for a maintainer"
               exit 0
             fi

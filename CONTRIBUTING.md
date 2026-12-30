@@ -236,7 +236,7 @@ run.
 | Variable | Default | Effect |
 |:---------|:--------|:-------|
 | `BOTM_ENABLED` | `1` | `0` turns bot-merge off, so every bot pull request waits for a maintainer |
-| `BOTM_AUTO_MERGE_MAJOR` | `1` | `0` leaves a pull request with a semver-major update open, read from the `update-type` lines Dependabot writes into the commit message |
+| `BOTM_AUTO_MERGE_MAJOR` | `1` | `0` leaves a pull request with a semver-major update open, read from the `update-type` lines and the `from X to Y` versions in the commit message; a message with neither also stays open |
 | `BOTM_INCLUDE_PYTHON` | `0` | `1` lets the Python pull requests, the `dependabot/uv/` and `dependabot/pip/` branches, merge on their own as well |
 
 The maintainer sets these variables for this repository. A contributor cannot
