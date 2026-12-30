@@ -142,6 +142,13 @@ class Machine:
         self.tool("uv", UV_PIN)
         self.tool("pnpm", PNPM_PIN)
 
+    def track_agents_md(self) -> Path:
+        source = self.repo / "AGENTS.md"
+        source.write_text("# Rules\n")
+        self.git("add", "AGENTS.md")
+        self.git("commit", "-q", "-m", "agents")
+        return source.resolve()
+
     def present_tier2(self) -> None:
         self.stub("dpkg", "exit 0")
         for name in ("make", "pdftoppm", "convert", "shellcheck", "ssh-keygen"):
@@ -152,11 +159,15 @@ class Machine:
         )
 
     def run(
-        self, script: str, *args: str, stdin: str = ""
+        self,
+        script: str,
+        *args: str,
+        stdin: str = "",
+        extra_env: dict[str, str] | None = None,
     ) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             ["/bin/sh", str(self.repo / "scripts" / "setup" / script), *args],
-            env=self.env(),
+            env={**self.env(), **(extra_env or {})},
             input=stdin,
             capture_output=True,
             text=True,
@@ -331,6 +342,107 @@ def test_a_real_file_in_the_config_folder_moves_to_a_backup(linux):
     assert len(backups) == 1
     assert (backups[0] / "settings.json").read_text() == "mine\n"
     assert (claude / "settings.json").is_symlink()
+
+
+def test_install_links_the_codex_instructions_into_an_existing_codex_home(linux):
+    # Arrange
+    linux.present_tier1()
+    source = linux.track_agents_md()
+    (linux.home / ".codex").mkdir()
+
+    # Act
+    result = linux.run(LINUX, "install", "--yes")
+
+    # Assert
+    target = linux.home / ".codex" / "AGENTS.md"
+    assert result.returncode == 0, result.stderr
+    assert os.readlink(target) == str(source)
+
+
+def test_the_codex_link_follows_codex_home(linux):
+    # Arrange
+    linux.present_tier1()
+    source = linux.track_agents_md()
+    linux.stub("codex", "exit 0")
+    codex_home = linux.home / "custom-codex"
+
+    # Act
+    result = linux.run(
+        LINUX, "install", "--yes", extra_env={"CODEX_HOME": str(codex_home)}
+    )
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert os.readlink(codex_home / "AGENTS.md") == str(source)
+    assert not (linux.home / ".codex").exists()
+
+
+def test_a_real_codex_instructions_file_moves_to_the_backup(linux):
+    # Arrange
+    linux.present_tier1()
+    linux.track_agents_md()
+    target = linux.home / ".codex" / "AGENTS.md"
+    target.parent.mkdir()
+    target.write_text("mine\n")
+
+    # Act
+    result = linux.run(LINUX, "install", "--yes")
+
+    # Assert
+    backups = list(linux.home.glob(".claude-backup-*"))
+    assert result.returncode == 0, result.stderr
+    assert len(backups) == 1
+    assert (backups[0] / "codex" / "AGENTS.md").read_text() == "mine\n"
+    assert target.is_symlink()
+
+
+def test_no_codex_folder_appears_without_codex(linux):
+    # Arrange
+    linux.present_tier1()
+    linux.track_agents_md()
+
+    # Act
+    result = linux.run(LINUX, "install", "--dry-run")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert "skipped  Codex instructions: Codex is not installed" in result.stdout
+    assert not (linux.home / ".codex").exists()
+
+
+def test_a_correct_codex_link_is_reported_present(linux):
+    # Arrange
+    linux.present_tier1()
+    linux.track_agents_md()
+    (linux.home / ".codex").mkdir()
+    linux.run(LINUX, "install", "--yes")
+
+    # Act
+    result = linux.run(LINUX, "install")
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert "present  Codex instructions linked at" in result.stdout
+    assert "Nothing to change." in result.stdout
+
+
+def test_a_codex_home_that_is_the_clone_is_left_alone(linux):
+    # Arrange
+    linux.present_tier1()
+    source = linux.track_agents_md()
+    original = source.read_text()
+
+    # Act
+    result = linux.run(
+        LINUX, "install", "--yes", extra_env={"CODEX_HOME": str(linux.repo)}
+    )
+
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert "is the clone itself" in result.stdout
+    assert not source.is_symlink()
+    assert source.read_text() == original
+    assert not list(linux.home.glob(".claude-backup-*/codex"))
 
 
 def test_a_config_folder_that_is_the_clone_is_left_alone(linux):

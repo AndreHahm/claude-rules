@@ -53,21 +53,46 @@ pnpm and uv start the stdio MCP servers of the catalog, through `pnpm --silent d
 
 ### Link the config
 
-Claude Code reads its config from `$HOME/.claude`. Link every tracked top-level entry of the clone except the dotfiles into it, so a `git pull` updates the config and build output stays out. Move anything already there out of the way first, because `ln -sf` replaces a real file without asking. Run this in the clone:
+Claude Code reads its config from `$HOME/.claude`. Link every tracked top-level entry of the clone except the dotfiles into it, so a `git pull` updates the config and build output stays out. Move anything already there out of the way first, because `ln -sf` replaces a real file without asking; a file whose backup fails stays in place and keeps no link. Run this in the clone:
 
 ```bash
 mkdir -p "$HOME/.claude"
 backup="$HOME/.claude-backup-$(date -u +%Y%m%dT%H%M%SZ)"
-for name in $(git ls-tree --name-only HEAD | grep -v '^[.]'); do
-  target="$HOME/.claude/$name"
-  if [ -e "$target" ] && [ ! -L "$target" ]; then
-    mkdir -p "$backup" && mv "$target" "$backup/"
-  fi
-  ln -sfn "$(pwd)/$name" "$target"
-done
+if [ "$(cd "$HOME/.claude" && pwd -P)" = "$(pwd -P)" ]; then
+  echo "skipped: $HOME/.claude is the clone itself"
+else
+  for name in $(git ls-tree --name-only HEAD | grep -v '^[.]'); do
+    target="$HOME/.claude/$name"
+    if [ -e "$target" ] && [ ! -L "$target" ] &&
+      ! { mkdir -p "$backup" && mv "$target" "$backup/"; }; then
+      echo "backup failed, kept $target"
+      continue
+    fi
+    ln -sfn "$(pwd)/$name" "$target"
+  done
+fi
 ```
 
 The rules and skills load in the next Claude Code session you open.
+
+[`AGENTS.md`](AGENTS.md) in the clone holds the tool-neutral rules for Codex. Codex reads its global instructions from a file of that name in its home folder, `$CODEX_HOME` or `$HOME/.codex` by default, so link it there too. The scripts do this when Codex is installed or its folder exists, and move a real file to the backup folder first. By hand, in the clone:
+
+```bash
+codex_home="${CODEX_HOME:-$HOME/.codex}"
+backup="${backup:-$HOME/.claude-backup-$(date -u +%Y%m%dT%H%M%SZ)}"
+target="$codex_home/AGENTS.md"
+mkdir -p "$codex_home"
+if [ "$(cd "$codex_home" && pwd -P)" = "$(pwd -P)" ]; then
+  echo "skipped: $codex_home is the clone itself"
+elif [ -e "$target" ] && [ ! -L "$target" ] &&
+  ! { mkdir -p "$backup/codex" && mv "$target" "$backup/codex/"; }; then
+  echo "backup failed, kept $target"
+else
+  ln -sfn "$(pwd)/AGENTS.md" "$target"
+fi
+```
+
+Codex reads the file when a session starts. Codex prefers an `AGENTS.override.md` in the same folder, so remove that file if one exists.
 
 ### Register the MCP servers
 

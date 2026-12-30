@@ -277,7 +277,7 @@ standard-versions:
 
 lint-md:
 	pnpm exec markdownlint-cli2 "rules/*.md" "rules/lang/*.md" "standards/*.md" \
-	  "skills/*/SKILL.md" "checklists/*.md" "CLAUDE.md" "README.md" \
+	  "skills/*/SKILL.md" "checklists/*.md" "CLAUDE.md" "AGENTS.md" "README.md" "REVIEW.md" \
 	  "CONTRIBUTING.md" "SETUP.md" "SECURITY.md" "CODE_OF_CONDUCT.md" "docs/*.md" "docs/settings-json/*.md" "docs/templates/*.md" \
 	  "examples/README.md" "plugins/README.md" "scripts/README.md" \
 	  "tests/README.md" "tools/README.md"

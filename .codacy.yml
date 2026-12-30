@@ -2,6 +2,11 @@
 # Codacy Cloud settings. Codacy reads this file from the default branch.
 # The test suites are left out of every Codacy tool: pytest checks results
 # with plain assert statements, and the suites run their own lint in CI.
+# The agent instruction files are left out too: they state hard rules on
+# purpose, which the prompt checks report as missing escape hatches.
 exclude_paths:
   - "tests/**"
   - "analyzers/tests/**"
+  - "AGENTS.md"
+  - "CLAUDE.md"
+  - "REVIEW.md"

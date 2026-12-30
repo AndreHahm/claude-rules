@@ -54,6 +54,12 @@ rule, standard, hook, skill or agent, or the `metadata` lists in a pack's
 packs with the change. `make plugins-check` fails while a pack is stale.
 [`plugins/README.md`](plugins/README.md) explains what the generator copies.
 
+[`AGENTS.md`](AGENTS.md) holds the tool-neutral rules for Codex and other
+agents, and [`CLAUDE.md`](CLAUDE.md) the full rules for Claude Code. They are
+written separately: `AGENTS.md` names no skill, hook, agent or Claude-only
+path. A rule change that applies to every agent goes into both. Both files stay
+under 200 lines.
+
 CI runs the suite in four shards balanced by
 [`.test_durations`](.test_durations). After adding or removing many tests,
 refresh it from the `test-durations` artifact of a green CI run on `main`, as

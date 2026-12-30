@@ -88,6 +88,7 @@ graph LR
 | Layer | What it enforces | When it runs |
 |:------|:-----------------|:-------------|
 | [`CLAUDE.md`](CLAUDE.md) + [`rules/`](rules) | Always-on engineering rules, tone, anti-hallucination, verification gates | Every conversation |
+| [`AGENTS.md`](AGENTS.md) | The tool-neutral subset of the rules for Codex and other agents, plus the review section; setup links it as the Codex global instructions | Every Codex session |
 | [`standards/`](standards) + [`rules/index.yml`](rules/index.yml) | Domain expertise that loads on trigger keywords | When the task needs it |
 | [`settings.json`](settings.json) | Permission deny and allow rules, hook registration, plugins, session settings | Loads at session start; its permission rules apply to every tool call |
 | [`hooks/`](hooks) | Guardrails: runtime blocks for destructive commands, secrets, banned patterns | Before and after tool calls, and when Claude stops |
@@ -161,6 +162,8 @@ To take one slice of the config instead of all of it, install a pack from this r
 ```
 $HOME/.claude/
   CLAUDE.md              Core engineering rules, always loaded
+  AGENTS.md              Tool-neutral rules for Codex and other agents, plus the review section
+  REVIEW.md              Review rules for pull requests against this repository
   settings.json          Permissions, hooks, plugins, MCP server catalog, session settings
   checklists/            918-item review checklist across 80 categories in 19 scoped documents, with a generated routing index
   rules/                 52 short rule cores, each linking to its full text
@@ -184,7 +187,8 @@ $HOME/.claude/
   examples/              Templates for the machine-local config files, copied to the root and never committed
   pyproject.toml         Python dev toolchain, locked in uv.lock
   package.json           Markdown lint and plugin validation toolchain, locked in pnpm-lock.yaml
-  .codacy.yml            Codacy settings: the test suites are excluded from analysis
+  .codacy.yml            Codacy settings: the test suites and the agent instruction files are excluded from analysis
+  .coderabbit.yaml       CodeRabbit settings: what it reviews and which tools it runs
   release-please-config.json  Release settings and the initial version; released versions live in .release-please-manifest.json
   .github/workflows/     Lint, validation, hook tests
 ```
@@ -281,7 +285,8 @@ validate`, the drift gate that fails when a registry and the files on disk
 disagree. Every pull request runs nine CI jobs, the Python suite among them
 in four shards combined at 100% branch coverage.
 [`tests/README.md`](tests/README.md) covers the test layout, the drift gate
-and the CI jobs.
+and the CI jobs. [`REVIEW.md`](REVIEW.md) holds the rules that CodeRabbit,
+the Codex connector and human reviewers apply to a pull request.
 
 Each top-level folder documents itself:
 
