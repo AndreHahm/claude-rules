@@ -172,14 +172,14 @@ Guards for docker, kubectl, gcloud, aws, terraform, mise and colima act only on 
 
 | Item | Where |
 |:-----|:------|
-| Machine-local settings | `$HOME/.claude/settings.local.json`, which git ignores; it layers over [`settings.json`](settings.json) |
+| Machine-local settings | Claude Code reads no user-level local file. A setting for one project goes in that project's `.claude/settings.local.json`, which overrides [`settings.json`](settings.json) there only |
 | Machine-local lists: comment waivers, machine identifiers, solo repositories | Copy the templates in [`examples/`](examples/README.md) |
 | Git identity | `user.name` and `user.email` from `~/.gitconfig`, per repository through `includeIf`, as [`standards/git-identity.md`](standards/git-identity.md) describes. [`hooks/git-author-guard.py`](hooks/git-author-guard.py) rejects a placeholder or host-derived address, an identity set on the command line, and an unsigned commit where `commit.gpgsign` is true |
 | Knowledge vault, optional | `SECOND_BRAIN_VAULT`, the path of the vault folder |
 | MCP credentials, only for the servers you use | `GITHUB_TOKEN`, `BROWSERBASE_API_KEY`, `BROWSER_USE_API_KEY`, `CLOUDFLARE_API_TOKEN`, `DISCORD_TOKEN`, `EXA_API_KEY`, `FAL_KEY`, `FIRECRAWL_API_KEY`, `LANGSMITH_API_KEY`, `OBSIDIAN_VAULT_PATH`, `PERPLEXITY_API_KEY`, `RESEND_API_KEY`, `TODOIST_API_TOKEN` |
 | Hook switches and profiles | [`docs/hooks.md`](docs/hooks.md) |
 
-Set credentials in your shell profile or in the `env` block of `settings.local.json`. Never put a value in a tracked file.
+Set credentials in your shell profile. For one project only, the `env` block of that project's `.claude/settings.local.json` works too. Claude Code keeps that file out of git only when it creates the file itself, so add a file you make by hand to that project's git ignore rules. Never put a value in a tracked file.
 
 ## Verify
 

@@ -7,7 +7,7 @@ tags: [typescript]
 core: rules/lang/typescript-immutability.md
 triggers: [typescript, ts, tsx, immutable, immutability, mutation, mutating, mutability, readonly, freeze, splice, reverse, pop, shift, unshift, fill, copywithin, map.set, set.add, object.assign, defineproperty, setprototypeof, delete, valtio, jotai, recoil, xstate, solid, nanostores, legendapp, tanstack, effect-ts, temporal, composites, sarif, lsp, language server, vscode-extension, jetbrains-plugin, eslint-plugin, pre-commit, husky, lefthook, biome, "toSorted", "toReversed", "toSpliced", with, "groupBy", "Object.groupBy", "Map.groupBy", "structuredClone", "Records and Tuples", "@js-temporal", date, date-fns, instant, plaindate, plaindatetime, zoneddatetime, duration, url-search-params, urlsearchparams, headers, formdata, angular, angular-signals, qwik, qwik-signals, preact, preact-signals, useformstate, useactionstate, useoptimistic, usereducer, usesyncexternalstore, use server, react server actions, tc39-signals, signal-polyfill, effect-ref, fp-ts, pipe, flow, asynciterator, async iterator, iterator helpers, for-await-push, "Array.fromAsync", "Promise.try", "Promise.withResolvers", "RegExp.escape", "Error.isError", "Atomics.pause", "Float16Array", "Uint8Array.fromBase64", "Uint8Array.fromHex", pipeline-operator, iterator.range, dataview, atomics, sharedarraybuffer, webassembly, wasm, "WebAssembly.Memory.grow", "WebAssembly.Memory.prototype.grow", private field, private-field, "#field", symbol key, symbol-key, static block, static-block, static-initializer, proxy, proxy trap, weakref, weakref-deref, finalizationregistry, codemod, ts-morph, whole-program, confidence, otel, audit-log, perf-budget, allowlist, fix-suggestion, suppression, allow-mutation]
 enforced-by: [hooks/mutation-method-blocker.py]
-version: 1.3.1
+version: 1.4.0
 ---
 
 # TypeScript Immutability
@@ -239,7 +239,7 @@ The hook is personal tooling, so the opt-out belongs to the machine, never to th
 | Single Claude Code session | Export `MUTATION_METHOD_DISABLE=1` in the parent shell before launching the CLI |
 | Bounded window inside a live session | `python3 ~/.claude/scripts/bypass.py set mutation-method-blocker`, which writes a TTL-bound entry that expires on its own |
 | Per-project, machine-side | A `.envrc` in the local checkout with `export MUTATION_METHOD_DISABLE=1`. Loaded by `direnv`. The `.envrc` is not committed |
-| Always-on for one workspace | The `env` block in `~/.claude/settings.local.json` for that workspace |
+| Always-on for one workspace | The `env` block in that workspace's `.claude/settings.local.json` |
 
 Per the bypass philosophy shared with `BANNED_PROSE_CHARS_DISABLE` and `CONFIG_LEAKAGE_DISABLE`: every channel is audit-logged. Each one leaves the project's own files untouched, which is the point.
 
